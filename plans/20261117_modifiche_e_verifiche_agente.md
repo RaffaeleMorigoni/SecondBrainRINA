@@ -859,3 +859,84 @@ L'ipotesi iniziale (confronto maiuscole/minuscole) **non ha trovato conferma** i
 delle azioni lette: nessuna confronta stringhe di legal entity. La divisione avviene per
 differenza di insiemi di codici. Il problema, se è dove penso, è a monte: una query che non
 guarda la società giusta.
+
+## 18. `Lista articoli`: trovato il punto dove si decide tutto
+
+**Flusso integro**: *Modified Oct 30, 2026, 05:50 PM*. Letto con la **vista codice**
+dell'azione (`Code view` nel pannello laterale): è il modo giusto per leggere queste
+espressioni, molto meglio dei campi del form.
+
+### Il codice, in chiaro
+
+```json
+{
+  "type": "OpenApiConnection",
+  "inputs": { "parameters": {
+    "dataset": "rina-uat-clm.sandbox.operations.eu.dynamics.com",
+    "table": "ReleasedProductsV2",
+    "$filter": "@concat('dataAreaId eq ''',
+        if(empty(trim(coalesce(triggerBody()?['text_2'],''))),
+           toLower(string(first(coalesce(outputs('Lista_system_user')?['body/value'], json('[]')))?['Company'])),
+           toLower(trim(triggerBody()?['text_2']))),
+        ''' and (',
+        if(empty(union(body('Componi_clausole'), body('Componi_clausole_prodotti'))),
+           'ItemNumber eq ''ZZNONEZZ''',
+           join(union(body('Componi_clausole'), body('Componi_clausole_prodotti')), ' or ')),
+        ')')",
+    "$orderby": "ItemNumber",
+    "$top": 200,
+    "$select": "ItemNumber,SearchName,ProductType,ProjectCategoryId,PurchaseUnitSymbol,PurchasePrice,PrimaryVendorAccountNumber",
+    "cross-company": true
+  } }
+}
+```
+
+### L'ipotesi delle maiuscole è definitivamente chiusa
+
+Il flusso applica **`toLower()`** alla società, in entrambi i rami. `cross-company` è **true**.
+La query è scritta correttamente: `dataAreaId eq 'rsse' and (ItemNumber eq … or …)`.
+
+**Non c'è nessun difetto di maiuscole, e non c'è nessun difetto nella query.** La mia ipotesi,
+portata avanti per tre passaggi, era sbagliata dall'inizio. Il flusso quella parte la fa bene.
+
+### Dove sta davvero il problema: *quale* società viene usata
+
+La società nel filtro viene decisa così:
+
+| condizione | società usata |
+|---|---|
+| `text_2` (il `CompanyId` passato dall'agente) **valorizzato** | quella, in minuscolo |
+| `text_2` **vuoto** | `Company` da `Lista_system_user` — cioè la **società predefinita dell'utente** |
+
+E qui tutto torna:
+
+- nel **pannello di prova** `CompanyId` arriva `{}` — **verificato oggi nella traccia**;
+- se arriva vuoto anche **da F&O**, il flusso ripiega sulla società predefinita dell'utenza,
+  che per `C_110912` è **RSPA**;
+- in RSPA `SE356004.0001` e `PS101002.0033` **non sono rilasciati** → la lista dei disponibili
+  esce vuota → tutto finisce fra i "da richiedere";
+- e questo accade **identico** in qualunque società l'utente stia lavorando, perché la società
+  della sessione non viene mai guardata.
+
+Spiega ogni singola osservazione: la prima sezione sempre vuota in RSPA, APPO, RCSM **e**
+RSSE, e il fatto che l'agente dichiari "i risultati sono riferiti alla società RSSE" mentre il
+flusso sta cercando altrove — l'agente lo sa dal proprio contesto, il flusso no.
+
+### La verifica che chiude il punto
+
+Una sola, su una run reale lanciata **da F&O**:
+
+1. aprire la run di `RINA - Search Items` in *Activity*;
+2. leggere l'input **`text_2`** del trigger: è valorizzato o vuoto?
+3. leggere l'output di **`Lista_system_user`**: quale `Company` restituisce?
+
+Se `text_2` è vuoto e `Company` è `rspa`, la causa è accertata e la correzione è a monte del
+flusso: **far arrivare il `CompanyId` della sessione** fino al trigger. Il flusso, per come è
+scritto, lo userebbe correttamente.
+
+### Due cose utili imparate sul metodo
+
+- **La vista codice** (`Code view`) è lo strumento giusto per leggere un'azione: mostra il JSON
+  completo con le espressioni, senza ambiguità. Da usare subito, invece di interpretare i campi.
+- La sentinella **`ZZNONEZZ`** compare come fallback quando le clausole sugli articoli sono
+  vuote, coerentemente con `rina-sentinella-none-filtri`.

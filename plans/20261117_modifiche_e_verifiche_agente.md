@@ -940,3 +940,66 @@ scritto, lo userebbe correttamente.
   completo con le espressioni, senza ambiguità. Da usare subito, invece di interpretare i campi.
 - La sentinella **`ZZNONEZZ`** compare come fallback quando le clausole sugli articoli sono
   vuote, coerentemente con `rina-sentinella-none-filtri`.
+
+## 19. La verifica su `text_2`: quasi chiusa, da un indizio molto forte
+
+Tentata la lettura diretta degli input del trigger e dell'output di `Lista_system_user` nella
+run delle **16:14 del 17/11, lanciata da F&O su RSSE**. L'interfaccia della vista esecuzione
+non ha retto: espandendo tutti i gruppi la pagina si blocca, e due volte si è resettata da
+sola. Il dato puntuale non l'ho ottenuto.
+
+**Però l'espansione ha mostrato cosa c'è dentro `Serve la societa`**, e dice quasi tutto:
+
+```
+Serve la societa  (condizione, 21,3s su 23,3)
+└─ Lista utente        → query Fin & Ops
+   └─ Lista system user → query Fin & Ops   ← da qui esce il campo Company
+```
+
+### Perché questo è un indizio forte
+
+`Serve la societa` è una **condizione**, e il suo nome dice cosa decide: *serve andare a
+cercare la società?* Le due query dentro di essa esistono per un solo motivo — ricavare da
+F&O la società dell'utente quando non è stata passata.
+
+Nella run del 17/11 da F&O su RSSE **quel ramo è stato eseguito**: `Lista utente` e
+`Lista system user` compaiono nella traccia, e insieme costano 21,3 secondi dei 23,3 totali.
+
+Se `text_2` (il `CompanyId`) fosse arrivato valorizzato, il flusso non avrebbe avuto alcun
+motivo di spendere ventun secondi per andare a chiedere a F&O chi è l'utente e in quale
+società lavora.
+
+**Quindi: `text_2` arriva vuoto anche da F&O**, e il filtro di `Lista articoli` viene
+costruito con la società restituita da `Lista_system_user`, cioè quella **predefinita
+dell'utenza** — RSPA — invece di quella della sessione.
+
+### Cosa resta da confermare, in due minuti
+
+Su una run qualunque lanciata da F&O, aprire **una sola** azione:
+
+- **`Lista articoli`** → negli *Inputs* il `$filter` compare **già risolto**: si legge
+  `dataAreaId eq 'xxxx'` con la società effettivamente usata. Se dice `rspa` mentre la
+  sessione era su RSSE, la causa è accertata e documentata nero su bianco.
+
+In alternativa `Lista system user` → *Outputs* → campo `Company`.
+
+**Avvertenza pratica:** non usare *Expand all action groups*, che blocca la pagina. Espandere
+solo `Cerca articoli` e scorrere fino all'azione.
+
+### Il quadro, se confermato
+
+Il difetto **non è nel flusso**, che è scritto correttamente: `cross-company: true`,
+`toLower()` sulla società, fallback sensato. Il difetto è che **il `CompanyId` della sessione
+non arriva mai al flusso**, e quindi ogni ricerca viene fatta nella società predefinita
+dell'utente.
+
+Due conseguenze pratiche:
+
+1. **La correzione è a monte**, nel passaggio del `CompanyId` dall'agente al flusso — lo
+   stesso tipo di problema di `CurrentUserRequest`, risolto stamattina impostando
+   `Activity.Text`. Qui va capito cosa deve valorizzare `CompanyId` e perché arriva vuoto.
+2. **Si guadagnano anche 21 secondi su ogni ricerca**: con la società passata dal chiamante,
+   il ramo `Serve la societa` non ha più ragione di eseguire le sue due query. È il 91% del
+   tempo del flusso.
+
+Un difetto solo, e risolve insieme il problema più grave e quello più visibile.

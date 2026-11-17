@@ -393,3 +393,63 @@ commessa: è un'informazione gestionale che non si ricava dall'anagrafica e che 
 | istruzioni del figlio | **31.085 caratteri** (ricerca bilingue + nota PS/SE) |
 
 Sei correzioni, sei cause distinte, ognuna verificata con una prova prima e dopo.
+
+---
+
+## 10. Correzione: le prove su RCSM e APPO si possono fare
+
+Avevo scritto che servivano utenze di quelle società. **Non è così**, ed è un errore mio che
+vale la pena spiegare, perché cambia il metodo di prova.
+
+**Verificato il 17/11:** l'utenza di test `C_110912` entra senza problemi sia in **RCSM**
+(*RINA Consulting – Centro Sviluppo Materiali*) sia in **APPO** (*RINA Consulting SpA*),
+cambiando legal entity. E da dentro F&O l'agente riceve la società della sessione.
+
+**Il limite era del pannello di prova di Copilot Studio.** Nella traccia di esecuzione
+l'input `CompanyId (Record)` arriva **vuoto**, `{}`: il flusso allora deduce la società
+dall'utente, e viene fuori sempre RSPA. Nel pannello non c'è modo di simulare un'altra
+società; in F&O la società la passa l'interfaccia.
+
+**Metodo, da qui in avanti:** ogni caso che dipende dalla società va provato **in F&O**,
+mai nel pannello. Il pannello resta utile per leggere le tracce di esecuzione, non per
+giudicare una risposta legata alla legal entity.
+
+### Prova su APPO, da F&O
+
+Domanda: *"Quale articolo devo usare per i corsi di formazione professionale?"*
+
+> MMD | **Articoli disponibili nella tua società** Nessun articolo pertinente risulta
+> rilasciato nella tua società.
+> **Articoli presenti in Dynamics ma da richiedere**
+> `SE356004.0001` - Corsi formazione professionale - Servizio - categoria Training - non
+> rilasciato nella tua società, quindi da richiedere/estendere.
+> **Il prefisso SE identifica un servizio destinato all'operatività interna dell'azienda,
+> contabilizzato come costo indiretto.**
+> Per `SE356004.0001` l'unica contabilizzazione prevista è: 1 - I - Costo OPEX indiretto;
+> conto 411400 - Corsi formazione del personale (Expense); categoria progetto Training.
+
+Tre conferme in una risposta sola: le due sezioni con l'etichetta *non rilasciato*
+funzionano in F&O; **la nota PS/SE funziona anche fuori dal pannello di prova**; il formato
+regge nell'ambiente reale.
+
+## 11. Le citazioni della knowledge in F&O: c'è un difetto
+
+Verificato nella stessa sessione, con la domanda CAPEX/OPEX sui solai di un ufficio in
+affitto. La risposta è corretta (CAPEX, migliorie su beni di terzi, disclaimer e rimando a
+Finance), ma:
+
+| | come appare la citazione |
+|---|---|
+| pannello di prova | riquadro **1 reference** → `Summary capex e opex 1 (1).pdf` |
+| **F&O** | un **`1` isolato** in coda alle frasi, senza etichetta |
+
+Non escono caratteri estranei, quindi il timore peggiore è rientrato. Però quel numero è un
+link — `<a title="Citation-1">` — e **cliccandolo si apre una pagina vuota**. Non mostra la
+fonte.
+
+Per l'utente è un numero orfano appeso alle frasi, che non spiega nulla e non porta da
+nessuna parte. Spiega anche il *"marcatore 1 isolato"* annotato il 21/10 fra le cose
+sospette: non era un residuo, è la citazione della knowledge resa male.
+
+**Da decidere:** o si fa in modo che il link mostri la fonte, o conviene togliere le
+citazioni dalle risposte in F&O, perché così com'è il numero confonde e basta.

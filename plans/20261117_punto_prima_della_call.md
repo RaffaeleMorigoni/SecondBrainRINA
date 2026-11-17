@@ -59,11 +59,20 @@ di quello che abbiamo già capito e non ancora corretto.
 
 ## Cosa serve da noi adesso
 
-- **Un'utenza di RCSM e una di APPO** per provare i casi segnalati in quelle società: con
-  l'utenza di test attuale, che è su RSPA, non sono riproducibili.
-- **Verificare in F&O e in Teams i marcatori di citazione della knowledge.** Nel pannello
-  diventano un riquadro "1 reference"; se altrove non vengono convertiti, l'utente legge
-  caratteri strani in coda alle frasi. Controllo veloce ma da fare sull'ambiente reale.
+- **Le prove su RCSM e APPO si possono fare**, e questo punto e' chiuso: non serve
+  un'altra utenza. L'utenza di test entra in entrambe le societa' cambiando legal entity, e
+  **da dentro F&O** l'agente riceve la societa' della sessione. Il limite era del pannello
+  di prova di Copilot Studio, dove `CompanyId` arriva **vuoto** (`{}`) e la societa' viene
+  dedotta dall'utente, quindi esce sempre RSPA. Verificato il 17/11 su APPO: risposta
+  corretta a due sezioni, con l'etichetta *non rilasciato* e la nota SE.
+  **Conseguenza di metodo: i casi legati alla societa' vanno provati in F&O, mai nel
+  pannello.**
+- **I marcatori di citazione della knowledge: verificati in F&O, e c'e' un difetto.** Non
+  escono caratteri strani, ma la citazione compare come un **`1` isolato** in coda alle
+  frasi, senza il riquadro "1 reference" che si vede nel pannello. E' un link
+  (`title="Citation-1"`), ma **cliccandolo si apre una pagina vuota**: non mostra la fonte.
+  Per l'utente e' un numero orfano che non spiega nulla. Da segnalare: spiega anche il
+  "marcatore 1 isolato" annotato il 21/10 come sospetto.
 - **Decidere cosa facciamo sui tempi**, perché ogni regola che aggiungiamo ne costa.
 
 ---
@@ -111,9 +120,9 @@ risposta: i tempi, e le società senza catalogo.
 ## Le domande che faranno, e cosa rispondere
 
 **"Quando andiamo in produzione?"**
-Non dare una data. Mancano tre cose: la prova su RCSM e APPO con utenze loro, la verifica
-delle citazioni in F&O, e le due decisioni di cui sopra. Appena ci sono, il quadro è
-completo.
+Non dare una data. Mancano: le prove sui casi di RCSM e APPO (fattibili da noi, bastano
+poche ore), la sistemazione del link di citazione che in F&O apre una pagina vuota, e le
+due decisioni di cui sopra. Appena ci sono, il quadro è completo.
 
 **"Perché ci sono voluti tanti giri per arrivarci?"**
 Perché le cause erano sei e si mascheravano a vicenda: finché la ricerca girava senza le sue
@@ -136,7 +145,8 @@ su cui serve la loro indicazione.
    importante della call)*
 2. **Roberto**: la formulazione della nota PS/SE è corretta? Per i PS va detto anche che
    serve il riferimento alla commessa?
-3. **Utenze di RCSM e APPO** per completare le prove.
+3. ~~Utenze di RCSM e APPO~~ — **non serve piu'**: le prove si fanno cambiando legal
+   entity da F&O.
 4. **`SE707501.0002`** — codice atteso da un tester che non esiste in nessuna società: da
    dove viene?
 5. **Carbon Credit in RSPA**: cercato in tutte le descrizioni, non esiste. Va creato?

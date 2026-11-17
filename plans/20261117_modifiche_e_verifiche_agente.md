@@ -734,3 +734,70 @@ rilasciati. La **causa non è ancora accertata**: ho escluso il filtro OData cas
 ho escluso le due azioni di selezione finale, e ho ristretto il campo alle query
 `Lista prodotti` e all'azione `Serve la societa`. Non andrei oltre con il Designer: serve la
 definizione esportata.
+
+## 16. Lista prodotti: la scoperta che riorienta tutta la diagnosi
+
+Aperta `Lista prodotti 1` nel Designer, in sola lettura. **Flusso di nuovo verificato integro**
+a fine lavoro: *Modified Oct 30, 2026, 05:50 PM*, e `Undo` disabilitato per tutta la sessione.
+
+### La configurazione
+
+| campo | valore |
+|---|---|
+| Instance | `rina-uat-clm.sandbox.operations.eu.dynamics.com` |
+| **Entity name** | **`ProductsV2`** |
+| Advanced parameters | **3 di 7** impostati |
+| Filter Query | `concat(…)` |
+| Top Count | 40 |
+| Select Query | `ProductNumber` |
+
+### Due fatti che contano
+
+**1. L'entità è `ProductsV2`, non `ReleasedProductsV2`.** È l'anagrafica **globale** dei
+prodotti: contiene tutti i codici del sistema e **non ha il concetto di rilascio per legal
+entity**. Quindi `Lista prodotti` non può in alcun modo dire se un articolo è disponibile
+nella società dell'utente: trova solo candidati per parola chiave.
+
+**2. Dei 7 parametri avanzati ne sono impostati 3**, e sono Filter Query, Top Count e Select
+Query. **`Cross Company` non è fra questi** — coerente con il fatto che su un'entità globale
+non servirebbe.
+
+### Dove si decide davvero la disponibilità
+
+La catena è quindi:
+
+```
+Lista prodotti 1..4   → candidati per parola chiave, da ProductsV2 (globale)
+        ↓
+Filtra hybrid         → filtra per codice
+        ↓
+Codici disponibili    → estrae gli ItemNumber
+        ↓
+Lista altre LE        → query Fin & Ops: in quali legal entity quei codici sono rilasciati
+        ↓
+Filtra non disponibili → QUI si confronta con la società dell'utente
+```
+
+**`Filtra non disponibili` è l'unica azione rimasta in cui può stare il confronto**, ed è
+l'unica che non sono riuscito ad aprire: il pannello di `Lista prodotti` resta agganciato e
+blocca lo scorrimento del canvas.
+
+È lì che va verificata l'ipotesi del confronto sensibile alle maiuscole, fra il `dataAreaId`
+che torna da `Lista altre LE` (minuscolo: `rsse`) e la società risolta da `Serve la societa`
+(maiuscola: `RSSE`).
+
+### Come chiudere il punto, in pratica
+
+Una sola azione da aprire. Due vie, entrambe pulite:
+
+1. **Nel Designer**, aprendo direttamente `Filtra non disponibili` senza aprire prima altri
+   pannelli — il problema di oggi è stato l'ordine, non lo strumento.
+2. **Esportando** il flusso o la solution, con un'utenza che abbia accesso a Dataverse su
+   `operations-rina-uat-clm.crm4.dynamics.com`: oggi quella del browser non ce l'ha.
+
+### Avvertenze per chi ci torna
+
+- Espandere uno scope **accende il pulsante Publish** anche senza modifiche: non salvare,
+  uscire navigando via, e ricontrollare la data di modifica.
+- Il canvas è virtualizzato: le azioni esistono nel DOM solo quando sono in vista.
+- Un pannello aperto blocca lo scorrimento: chiuderlo prima di cercare l'azione successiva.

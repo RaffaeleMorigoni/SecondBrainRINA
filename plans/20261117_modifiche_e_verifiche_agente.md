@@ -512,3 +512,87 @@ della pagina. Va misurata a parte, con un cronometro sull'interfaccia.
 **Il punto che resta non è tecnico.** In tutte e tre le società provate la risposta è
 formalmente corretta e sostanzialmente inutilizzabile: l'articolo c'è, ma va richiesto. È la
 decisione da prendere con il Procurement, non un difetto da correggere.
+
+---
+
+## 13. RSSE: trovato un difetto più grave di tutti quelli corretti oggi
+
+RSSE è l'unica società con il catalogo pieno — **572 codici nuovi** — quindi l'unica in cui
+la prima sezione della risposta, *"articoli disponibili nella tua società"*, **può** contenere
+qualcosa. È il motivo per cui questa prova andava fatta.
+
+### Due casi, due risposte false
+
+| domanda | articolo | rilasciato in RSSE? | cosa risponde l'agente da una sessione RSSE |
+|---|---|---|---|
+| corsi di formazione professionale | `SE356004.0001` | **sì** (rbst, prid, patr, foee, fofi, fouk, fous, **rsse**, rtur) | *"non rilasciato nella tua società, da richiedere"* |
+| ispezione alimentare | `PS101002.0033` | **sì** (estratto dall'anagrafica di RSSE) | *"non rilasciato nella tua società, da richiedere"* |
+
+In entrambi i casi la prima sezione è vuota: *"Nessun articolo pertinente risulta rilasciato
+nella tua società"*. **È falso.** L'agente manda l'utente a chiedere l'estensione di articoli
+che la sua società ha già.
+
+### Non è la società sbagliata
+
+La prima ipotesi era che l'agente stesse usando RSPA, la società predefinita dell'utenza.
+**Smentita, chiedendoglielo direttamente:**
+
+> **"Per quale società mi stai dando questi risultati?"**
+> **"MMD | I risultati sono riferiti alla società RSSE."**
+
+La società arriva, ed è quella giusta. Il difetto è a valle: **articoli rilasciati nella
+società dell'utente vengono classificati come non rilasciati**.
+
+### Perché non lo avevamo mai visto
+
+Perché in **tutte** le prove fatte finora la prima sezione era vuota, e sembrava corretto che
+lo fosse:
+
+| società | codici nuovi | sezione 1 attesa | sezione 1 osservata |
+|---|---|---|---|
+| RSPA | 1 | vuota | vuota — *coerente* |
+| APPO | 2 | vuota | vuota — *coerente* |
+| RCSM | 0 | vuota | vuota — *coerente* |
+| **RSSE** | **572** | **popolata** | **vuota — sbagliata** |
+
+Le prove su RSPA, APPO e RCSM **non potevano accorgersene**: lì tutto è legittimamente da
+richiedere, quindi una lista `Items` sempre vuota dà lo stesso risultato di una lista
+corretta. Solo RSSE discrimina.
+
+**La lista `Items` sembra essere sempre vuota**, in ogni prova di oggi, in ogni società. Con
+572 articoli rilasciati in RSSE questo non può essere giusto.
+
+### È il punto 3 dei feedback dei tester
+
+> *"Articoli dichiarati non disponibili ma presenti."*
+
+È esattamente questo, e non era stato risolto da nessuna delle sei correzioni di oggi, perché
+non sta nelle istruzioni: sta **nel flusso `RINA - Search Items`**, nel modo in cui separa gli
+articoli rilasciati nella società da quelli delle altre.
+
+Si lega anche a quanto osservato stamattina: con `CompanyId` vuoto il flusso restituiva
+`ItemCount = 0`, `Items` vuoto e **77 righe** in `OtherLegalEntities`. Tutto finiva nella
+seconda lista anche allora.
+
+**Ipotesi da verificare nel flusso** (non ancora provata): il confronto sulla legal entity.
+In OData i valori di `dataAreaId` sono **minuscoli** (`rsse`), mentre l'interfaccia passa la
+società in **maiuscolo** (`RSSE`). Un confronto sensibile alle maiuscole non troverebbe mai
+nessuna corrispondenza, e manderebbe ogni articolo in `OtherLegalEntities`. Spiegherebbe tutto
+quello che si vede.
+
+**Non ho toccato il flusso.** Va analizzato prima: è un intervento di natura diversa dalle
+correzioni di configurazione fatte oggi, e merita una verifica dedicata.
+
+### Cosa cambia per il rilascio
+
+Questo difetto è **più grave** di quelli corretti oggi, perché colpisce proprio la società
+che ha il catalogo — cioè quella dove l'agente dovrebbe essere utile — e perché la risposta
+è plausibile e falsa: nessun utente può accorgersene.
+
+Finché resta, **l'agente dice a tutti che non hanno nulla**.
+
+### Tempi, misurati bene
+
+Con un osservatore sul DOM, dal momento dell'invio alla prima comparsa della risposta:
+**53,1 secondi** (corsi di formazione, RSSE, da F&O). È una misura attendibile, a differenza
+delle attese stimate a occhio annotate prima.

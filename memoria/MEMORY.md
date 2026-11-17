@@ -61,3 +61,4 @@
 - [Onsite: elencava tutto perche glielo dicevamo](rina-onsite-elenca-tutto.md) — i codici venivano dalla ricerca, non inventati: era "all items". Risolto, ma la rosa si e ristretta
 - [Rilascio: il padre non si pacchettizza](rina-rilascio-padre-managed.md) — managed di Microsoft con unmanaged layer Active: la solution porta solo figlio e flussi
 - [Timeout di Search Items](rina-timeout-search-items.md) — il timeout client scatta intorno ai 60 secondi, non ai 2 minuti
+- [Search Items era intestato al padre](rina-search-items-padre.md) — causa dei feedback tester del 12/11, corretta il 17/11; controllare sempre a quale agente è intestato lo strumento

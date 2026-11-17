@@ -1,0 +1,322 @@
+# Verifiche e modifiche sull'agente — 17/11/2026
+
+Tutto fatto in UAT (`rina-uat-clm`), con prove registrate dal pannello di test.
+I test dei tester sono terminati lunedì 16/11, quindi l'ambiente era libero.
+
+---
+
+## 1. La causa dei feedback: il padre cercava da solo
+
+Prova raccolta eseguendo *"Quale articolo devo usare per i corsi di formazione
+professionale?"* e leggendo la traccia di esecuzione.
+
+**Com'era:** l'orchestratore padre invocava direttamente `RINA - Search Items`, perché la
+registrazione accesa dello strumento era intestata a lui. Input passati:
+
+| campo | valore |
+|---|---|
+| Keywords | `corsi, formazione, professionale` |
+| CompanyId | `null` |
+| UserLanguage | `it` |
+
+Il flusso ha risolto la società dall'utente (**RSPA**) e ha restituito:
+
+- `ItemCount` = **0**, `Items` **vuoto** — in RSPA non c'è nessun articolo italiano pertinente;
+- `OtherLegalEntities` = **77 righe**, ognuna etichettata
+  *"NOT released in the user company - released in …"*.
+
+**La risposta all'utente è stata:** `MMD | SE356004.0001 | Corsi formazione professionale`.
+
+Cioè: un codice preso dalla lista degli articoli **non rilasciati**, presentato come se fosse
+utilizzabile, senza alcun avviso. `SE356004.0001` esiste in nove società — **non in RSPA**.
+
+Questo è esattamente ciò che i tester hanno segnalato al punto 2: *"articoli proposti diversi
+da quelli attesi"*. Non erano sbagliati: erano **di un'altra società**.
+
+Il motivo è che l'agente `RINA Procurement & MMD Assistant` **non veniva mai invocato**, e con
+lui restavano inapplicate le sue regole, che sono corrette e già scritte:
+
+- costruire tre o quattro parole chiave singole, non una frase;
+- rispondere **sempre in due sezioni**: gli articoli disponibili nella società dell'utente e,
+  separatamente, quelli esistenti ma *da richiedere*;
+- *"If Items is empty but OtherLegalEntities has relevant matches, never say that nothing
+  exists: present those items and state that they are not released in the user's company."*
+
+## 2. Modifiche applicate
+
+| # | modifica | stato |
+|---|---|---|
+| 1 | `RINA - Search Items` → **RINA Procurement & MMD Assistant**: da Off a **On** | applicata |
+| 2 | `RINA - Search Items` → **Copilot for f&o apps** (il padre): da On a **Off** | applicata |
+| 3 | Regola di ricerca bilingue nelle istruzioni del figlio | **annullata**, vedi §4 |
+
+Restano invariate: `RINA - Search Items` → RDA Creation Assistant (On) e la seconda
+registrazione sul padre (già Off).
+
+### Esito, sulla stessa domanda
+
+**Prima:**
+```
+MMD | SE356004.0001 | Corsi formazione professionale
+```
+
+**Dopo:**
+```
+MMD | Articoli disponibili nella tua società
+Non risulta rilasciato nella tua società alcun articolo pertinente per i corsi di
+formazione professionale.
+
+Articoli presenti in Dynamics ma da richiedere
+SE356004.0001 - Corsi formazione professionale - Servizio - non rilasciato nella tua
+società, da richiedere.
+```
+
+Il difetto più grave — proporre come utilizzabile un articolo di un'altra società — **è
+corretto**.
+
+## 3. Baseline versionate
+
+Prima di toccare qualunque cosa, il testo di produzione è stato salvato nel repo:
+
+- `agent/20261117_baseline_istruzioni_padre.md` — 7.989 caratteri, più description,
+  knowledge, tools, agenti collegati
+- `agent/20261117_baseline_istruzioni_figlio_procurement_mmd.txt` — 29.551 caratteri
+
+In ambiente non esiste storico: senza queste copie un errore di incollaggio sarebbe
+irreversibile.
+
+## 4. Modifica annullata: la regola bilingue
+
+Aggiunta in coda alle istruzioni del figlio una sezione che, quando la ricerca italiana non
+trova nulla, impone una seconda ricerca con le parole inglesi equivalenti.
+
+**Effetto collaterale: l'agente ha iniziato a rispondere in inglese a domande italiane.**
+Due prove su due. La sezione terminava dicendo esplicitamente di non cambiare la lingua della
+risposta, e non è bastato.
+
+La modifica è stata **rimossa** e le istruzioni riportate ai 29.551 caratteri esatti della
+baseline, verificati carattere per carattere. Dopo il ripristino la risposta è tornata in
+italiano.
+
+Il problema di fondo resta aperto: in RSPA esistono dieci articoli di formazione
+(`Npform111 Professional qualification training` e seguenti) che la ricerca italiana non
+trova. La regola va riscritta in un punto diverso delle istruzioni, non in coda, e provata di
+nuovo.
+
+## 5. Due cose emerse, da approfondire
+
+**a) Esistono due percorsi di ricerca.** In un test la ricerca è passata dal flusso
+`RINA - Search Items`, in un altro è stato invocato anche il server
+**MCP Dynamics 365 ERP Procurement & MMD**. Sono due strade diverse verso gli stessi dati, e
+non seguono le stesse regole: è una spiegazione molto probabile del non determinismo che
+inseguiamo da settimane.
+
+Guardando cosa espone quel server MCP (`Fin & Ops Apps (Dynamics 365)`, collegato all'agente
+Procurement & MMD):
+
+| strumento | cosa permette |
+|---|---|
+| `data_find_entities_sql` | interrogare le entità F&O con **SQL libero**, filtri, join e aggregazioni |
+| `data_create_entities` | **creare** record |
+| `data_delete_entities` | **cancellare** record |
+| `api_find_actions` / `api_invoke_action` | trovare e invocare azioni dell'ERP |
+
+Due conseguenze. La prima: una ricerca di articoli fatta via SQL **non applica nulla** della
+logica del flusso — né il filtro sulla società dell'utente né la separazione fra articoli
+disponibili e articoli da richiedere. La seconda, più seria in vista della produzione:
+l'agente dispone tecnicamente di **creazione e cancellazione di record**, mentre nella wave 1
+dovrebbe essere solo informativo. Glielo vietano le istruzioni, non la configurazione.
+
+### Esito del test mirato (pomeriggio del 17/11)
+
+Il server MCP **non restituisce nulla**. Nella traccia il suo blocco si ferma a
+*"The agent invoked the MCP server"*, senza input, senza output e senza segno di
+completamento, mentre tutti gli altri passi hanno la spunta. Coerente con la scheda dello
+strumento, che riporta **Connection: Not connected**. L'agente lo interpella e aspetta a
+vuoto: la risposta la costruisce comunque il flusso.
+
+Misure sulla stessa coppia di domande, prima e dopo averlo spento:
+
+| server MCP | tempi registrati | forma della risposta |
+|---|---|---|
+| **acceso** | 39,1s · 80,6s · 86,5s · 100,2s | incostante: a volte le due sezioni, a volte il solo codice |
+| **spento** | **15,0s** · 33,2s · 40,1s | sempre con l'etichetta *non rilasciato, da richiedere* |
+
+Controllo di non regressione: la domanda sui tipi di contabilizzazione continua a funzionare
+senza l'MCP (`MMD | Per SE702501.0001 è disponibile un solo tipo di contabilizzazione: 1 - I
+- Costo OPEX indiretto. Conto 411307…`), perché quel caso passa dai flussi
+`Get Item Accounting Types` e `Category Ledger Accounts`.
+
+**Conseguenza:** spegnere il server MCP sull'agente Procurement & MMD accorcia i tempi fino a
+un quarto, rende le risposte più regolari e **toglie dal perimetro la creazione e la
+cancellazione di record**, che nella wave 1 non devono esserci. I tempi lunghi sono anche il
+candidato più probabile per i `FlowActionTimedOut` visti dai tester.
+
+Lo strumento è stato **spento e pubblicato** il 17/11/2026, su richiesta.
+
+## 7. Istruzioni del padre compattate, e il troncamento corretto
+
+Nuova versione in `agent/20261117_istruzioni_padre_v2.txt`: **7.408 caratteri** contro 7.989,
+cioè **592 di margine invece di 11**. Tutte e undici le sezioni sono presenti e verificate una
+per una dopo l'inserimento; nessuna regola è stata eliminata, solo riscritta più stretta.
+
+Dentro c'è la correzione del troncamento, in coda a PROCUREMENT RESULTS:
+
+> Copy every line of it, including any statement that an item is not released in the user's
+> company and must be requested or extended: that sentence is part of the answer and leaving
+> it out is a defect. Never reduce the answer to the item code and description alone…
+
+**Verifica sul caso FLUENT**, quello che prima perdeva l'avviso:
+
+| | risposta all'utente |
+|---|---|
+| prima | `MMD \| ME302001.0001 - Licenze Perpetue Software - Bene` |
+| dopo | `MMD \| **Articoli disponibili nella tua societa** Nessun articolo pertinente risulta rilasciato nella tua societa per l'acquisto della licenza FLUENT. **Articoli presenti in Dynamics ma da richiedere** ME302001.0001 — Licenze Perpetue Software — Bene — **non rilasciato**` |
+
+Il difetto è chiuso. Resta da sorvegliare il tempo: questa risposta ha impiegato 127 secondi.
+
+### Nota sul metodo di inserimento
+
+Il testo è stato **digitato**, non incollato: due tentativi di incolla hanno portato nel campo
+quello che c'era negli appunti condivisi con l'utente (un comando `sqlcmd` su AxDB e un
+messaggio Teams su UAT5). Entrambi annullati senza salvare, istruzioni verificate intatte.
+Per modifiche a questo campo, gli appunti non sono affidabili se qualcuno sta lavorando.
+
+### Configurazione pubblicata a fine giornata
+
+| elemento | stato |
+|---|---|
+| `RINA - Search Items` → RINA Procurement & MMD Assistant | **On** *(era Off)* |
+| `RINA - Search Items` → Copilot for f&o apps (padre), entrambe | **Off** *(una era On)* |
+| `RINA - Search Items` → RDA Creation Assistant | On, invariato |
+| `MCP Dynamics 365 ERP Procurement & MMD` | **Off** *(era On)* |
+| `MCP Dynamics 365 ERP RDA` | On, invariato |
+| `CurrentUserRequest` (input del figlio) | **valore fisso `Activity.Text`** *(era "Dynamically fill with AI")* |
+| istruzioni del padre | **nuova versione, 7.408 caratteri** con la regola anti-troncamento |
+| istruzioni del figlio | invariate, identiche alla baseline in `agent/` |
+
+Quattro pubblicazioni in giornata, tutte su richiesta esplicita.
+
+**b) La risposta a due sezioni non è stabile.** Alla domanda sulla consulenza organizzativa
+l'agente ha risposto una volta con le due sezioni e l'etichetta *da richiedere*, e una volta
+con il solo codice: `MMD | Per una consulenza organizzativa usa SE702501.0001`. Stessa
+domanda, stesso ambiente, due forme diverse. Da verificare se dipende dal percorso usato (a).
+
+## 6. Prossimi passi
+
+1. Capire quando si usa il flusso e quando l'MCP, e uniformare.
+2. Riscrivere la regola bilingue senza l'effetto sulla lingua della risposta.
+3. Ripetere i casi segnalati dai tester e registrarne l'esito.
+4. Solo dopo, il test sull'uso del PDF richiesto da Enrico.
+
+**Pubblicazione:** fatta il **17/11/2026 alle 11:39**, su richiesta. L'agente risulta
+*Published 11/17/2026* e le correzioni sono attive per gli utenti. Non è stata spuntata
+*Force newest version*, per non interrompere le conversazioni Teams in corso.
+
+---
+
+## 8. Ricerca bilingue — fatta, e stavolta senza effetti sulla lingua
+
+### Perché la regola di prima era sbagliata nella premessa
+
+Le istruzioni del figlio dicevano, nel punto che costruisce le parole chiave:
+
+> *"The item descriptions the search matches are in Italian, so the keywords must always be
+> Italian words … never spend a keyword slot on an English equivalent."*
+
+È una premessa falsa. Contati i codici del catalogo **nuovo** per società:
+
+| società | righe | codici nuovi | di cui descrizione **solo inglese** |
+|---|---|---|---|
+| RSSE | 1.101 | **572** | 48 (più 279 fra sigle e termini tecnici) |
+| APPO | 346 | 2 | — |
+| RSPA | 256 | **1** | — |
+| RCSM | 344 | **0** | — |
+
+Quarantotto articoli nuovi hanno descrizione in inglese e basta: `FOOD INSPECTION`,
+`END OF WASTE`, `PRESSURE EQUIPMENT DEVICE TEST`, `ENVIRONMENTAL PRODUCT CERTIFICATION`.
+Una ricerca fatta solo con parole italiane non li raggiunge mai.
+
+Da notare anche, perché risponde al punto 1 dei tester: in **RCSM non esiste nessun codice
+nuovo**, in RSPA ne esiste **uno**, in APPO **due**. In quelle società non c'è nulla da
+trovare, qualunque lingua si usi.
+
+### La modifica
+
+Un punto aggiunto **dentro la sezione ITEM SEARCH**, subito dopo quello che costruisce le
+parole chiave — non in coda, che stamattina aveva fatto rispondere in inglese. Dice che parte
+del catalogo è scritta solo in inglese, che quando la prima ricerca non trova nulla di
+pertinente va chiamato `RINA - Search Items` una seconda volta nello stesso turno con tre o
+quattro parole inglesi, e che la frase *"non ho trovato nulla"* è ammessa solo dopo che
+entrambe le ricerche sono tornate vuote. Chiude dicendo che la seconda chiamata è una ricerca
+e nient'altro, e non tocca la lingua della risposta.
+
+914 caratteri. Istruzioni da **29.550 a 30.464**. Copia versionata in
+`agent/20261117_istruzioni_figlio_procurement_mmd_v2.txt`.
+
+Inserite posizionando il cursore nel punto esatto e digitando solo il blocco nuovo, invece di
+riscrivere 29.550 caratteri: il resto del testo non è mai stato toccato.
+
+### Verifica
+
+Caso scelto: **ispezione alimentare**. `PS101002.0033 FOOD INSPECTION` è un codice nuovo con
+descrizione solo inglese, e nessuna descrizione dell'intero catalogo contiene la radice
+*aliment*.
+
+| | risposta all'utente | tempo |
+|---|---|---|
+| prima | `PS101001.0019` e `PS101001.0044 PRODOTTO AGROALIMENTARE`, più la frase che quei risultati *"non corrispondono alla richiesta"*. Nessuna traccia di `FOOD INSPECTION` | 35,6s |
+| dopo | `PS101002.0033 – FOOD INSPECTION — Servizio. Non è rilasciato nella tua società e deve essere richiesto`, con la contabilizzazione `2 - D - Costo OPEX diretto — conto 411000` | 116,7s |
+
+Il caso "prima" è il più insidioso di tutti: l'agente non dice di non aver trovato nulla,
+propone due articoli plausibili e sbagliati. L'utente non ha modo di accorgersene.
+
+### Controllo della lingua: quattro prove su quattro
+
+Era il difetto che stamattina mi aveva fatto annullare la prima versione della regola.
+
+| domanda | lingua della risposta | esito |
+|---|---|---|
+| *Che articolo devo usare per un'ispezione alimentare?* | italiano | `PS101002.0033 FOOD INSPECTION`, da richiedere |
+| *Mi serve un PC aziendale, quale articolo uso?* | italiano | `ME301002.0001 Personal Computer`, da richiedere |
+| *Quale articolo per i corsi di formazione professionale?* | italiano | `SE356004.0001`, da richiedere |
+| *Which item should I use for professional training courses?* | **inglese** | `SE356004.0001 Professional training courses [Corsi formazione professionale]` |
+
+Nessuna regressione. La differenza rispetto a stamattina è dove sta la regola — dentro la
+sezione che governa la chiamata allo strumento, non in fondo al prompt — e il fatto che parli
+solo della ricerca.
+
+### Quello che la ricerca bilingue **non** risolve
+
+Il caso della donazione resta aperto, e non è un problema di lingua. In RSPA l'articolo
+esiste ma è `Npprom521 Charitable contributions`: un codice **legacy**. Le istruzioni
+vietano in modo categorico di scriverlo —
+
+> *"Never write an old or legacy material code anywhere in your output, not even to confirm,
+> quote, echo or repeat a code the user has just written"*
+
+— e la regola di formato ammette solo `XX######.####`. Quindi anche trovandolo, l'agente non
+lo può mostrare.
+
+Questa non è una cosa che si sistema nel prompt: è una domanda da fare al Procurement. In
+RCSM, RSPA e APPO il catalogo nuovo praticamente non esiste, quindi **quasi ogni ricerca in
+quelle società può rispondere solo "da richiedere"**. Va deciso se è il comportamento voluto
+per la wave 1, o se quelle società devono ricevere i codici nuovi prima del rilascio.
+
+**Pubblicata** il 17/11/2026, su richiesta: è la **quinta pubblicazione** della giornata.
+*Force newest version* non spuntata, come nelle precedenti.
+
+### Configurazione pubblicata a fine giornata — versione definitiva
+
+| elemento | stato |
+|---|---|
+| `RINA - Search Items` → RINA Procurement & MMD Assistant | **On** *(era Off)* |
+| `RINA - Search Items` → Copilot for f&o apps (padre), entrambe | **Off** *(una era On)* |
+| `RINA - Search Items` → RDA Creation Assistant | On, invariato |
+| `MCP Dynamics 365 ERP Procurement & MMD` | **Off** *(era On)* |
+| `MCP Dynamics 365 ERP RDA` | On, invariato |
+| `CurrentUserRequest` (input del figlio) | **valore fisso `Activity.Text`** *(era "Dynamically fill with AI")* |
+| istruzioni del padre | **7.408 caratteri**, con la regola anti-troncamento |
+| istruzioni del figlio | **30.464 caratteri**, con la ricerca bilingue |
+
+Cinque correzioni, cinque cause distinte, tutte verificate con una prova prima e dopo.

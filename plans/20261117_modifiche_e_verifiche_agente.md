@@ -1003,3 +1003,78 @@ Due conseguenze pratiche:
    tempo del flusso.
 
 Un difetto solo, e risolve insieme il problema più grave e quello più visibile.
+
+---
+
+## 20. Il tipo 7 "Beni destinati alla vendita": esiste, ma in F&O è quasi vuoto
+
+Verifica fatta per capire se la nota PS/SE possa basarsi sul dato invece che sul prefisso.
+
+### Il tipo esiste, ed è configurato
+
+`AccountingTypeConfigs` in F&O elenca otto tipi di contabilizzazione:
+
+| id | descrizione |
+|---|---|
+| 1 | I - Costo OPEX indiretto |
+| 2 | D - Costo OPEX diretto |
+| 3 | I - Investimento CAPEX |
+| 4 | L - Leasing |
+| 5 | P - Costo Promozionale |
+| 6 | R - Costo di rappresentanza |
+| **7** | **V - Beni destinati alla vendita** |
+| 8 | M - Nuovo Costo Ext |
+
+La matrice vive in **`AVACategoryLedgerMatrixEntity`**: una riga per **categoria × legal
+entity**, con `CategoryItemGroup1..8` (il conto per ciascun tipo) e `ProjCategory1..8`.
+
+**Nota importante: la matrice è per categoria, non per articolo.** La destinazione alla
+vendita non è una proprietà del singolo codice, ma della categoria di approvvigionamento, e
+può cambiare da società a società.
+
+### Ma è configurato su quasi nulla
+
+| | |
+|---|---|
+| righe totali nella matrice | **633** |
+| righe con il tipo 7 valorizzato | **19** |
+| categorie distinte coinvolte | **10** |
+
+Le dieci categorie usano due soli conti: **410102** (project category *Goods*) e **411400**
+(*Training*). Ripartizione: ALL 328 righe di cui 9 con il 7; PATR 304 righe di cui 10; APPO 1
+riga, nessuna.
+
+### Lo scollamento con l'Excel
+
+Nell'Excel `old_new_with_matrix.xlsx` la colonna *«7 - Beni destinati alla vendita»* risulta
+valorizzata su **oltre 350 codici** (278 PS, 45 SE, 33 MA, 5 ME). In F&O, che è ciò che
+l'agente legge davvero, il tipo 7 è configurato su **10 categorie**.
+
+Le due fonti non dicono la stessa cosa. Delle due l'una: o l'Excel non è stato riversato
+integralmente in F&O, o quella colonna dell'Excel significa *"conto da usare qualora il tipo
+fosse 7"* e non *"tipo ammesso"*. **Da chiarire con il Procurement o con chi ha caricato la
+matrice: è una domanda sui dati, non sull'agente.**
+
+### Conseguenza sulla nota PS/SE
+
+**Oggi il criterio del tipo 7 non è utilizzabile.** L'agente legge le contabilizzazioni da
+F&O: se il tipo 7 non è configurato sulla categoria dell'articolo, non lo vedrà, e una nota
+che si basasse su quello tacerebbe quasi sempre.
+
+Restano quindi due sole strade, entrambe da far decidere a RINA:
+
+1. **tenere la nota per prefisso** com'è pubblicata, sapendo che è imprecisa sui casi di
+   confine (51 PS non destinati alla vendita, 45 SE che invece lo sono secondo l'Excel);
+2. **completare la configurazione della matrice in F&O** sul tipo 7, e solo dopo basare la
+   nota sul dato — che è la soluzione pulita, ma non dipende da noi.
+
+### Nota a margine: una verifica fallita per un altro difetto
+
+Il primo tentativo era stato chiedere all'agente le contabilizzazioni di
+`SE101001.0001 Manutenzione Edile Ordinaria`, che in Excel ha il tipo 7 ed è rilasciato in
+RSSE. Risposta: *"Non risultano associazioni reperibili nei dati aziendali consultabili per
+questo codice"*.
+
+**Non è un difetto delle contabilizzazioni: è ancora il difetto della società** (§13 e §18).
+L'articolo in RSSE c'è, ma la ricerca guarda altrove. Conferma, se serviva, che quel difetto
+va chiuso per primo: finché c'è, inquina anche le verifiche sugli altri temi.

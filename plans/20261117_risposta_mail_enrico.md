@@ -69,17 +69,24 @@ In altre parole: **il prefisso non è un criterio affidabile**, né per i PS né
 che dicesse *"PS = rivendita, SE = uso interno"* sarebbe imprecisa in entrambe le direzioni, e
 lo sarebbe proprio sui casi di confine, che sono quelli in cui l'utente sbaglia.
 
-**La buona notizia è che il criterio esatto esiste già ed è un dato, non un'interpretazione:**
-è la presenza del tipo di contabilizzazione «7 - Beni destinati alla vendita» fra quelli
-ammessi per l'articolo. L'agente legge già i tipi di contabilizzazione di ogni codice — li
-riporta in ogni risposta — quindi **possiamo fargli dare l'indicazione giusta caso per caso**,
-invece di una regola generale basata sul prefisso.
+**Il criterio esatto esisterebbe**, ed è un dato e non un'interpretazione: fra i tipi di
+contabilizzazione configurati in Dynamics c'è il **«7 - Beni destinati alla vendita»**, che
+direbbe caso per caso se l'articolo è destinato alla rivendita.
 
-La nostra proposta è questa, e ci serve il vostro via libera perché cambia il senso della
-richiesta di Roberto: segnalare la destinazione dell'articolo **quando il dato lo dice**,
-anziché dedurla dalla lettera iniziale del codice. Se preferite comunque la nota per prefisso,
-la lasciamo come l'abbiamo pubblicata, ma segnaliamo fin d'ora che sui casi sopra sarà
-imprecisa.
+**Abbiamo però verificato che oggi quel dato è quasi vuoto.** Nella matrice caricata in
+Dynamics il tipo 7 risulta configurato su **dieci categorie in tutto**, mentre nel file Excel
+da cui la matrice proviene la stessa voce risulta valorizzata su oltre trecentocinquanta
+codici. Le due fonti non coincidono, e l'agente legge Dynamics.
+
+Vi chiediamo quindi due cose:
+
+1. **una verifica sui dati** — è previsto che il tipo «Beni destinati alla vendita» sia
+   configurato solo su quelle dieci categorie, oppure la matrice non è stata riversata
+   integralmente in Dynamics? È una domanda sull'anagrafica, non sull'agente;
+2. **come procediamo nel frattempo**: lasciamo la nota per prefisso come l'abbiamo pubblicata,
+   accettando che sia imprecisa sui casi di confine, oppure preferite che la sospendiamo
+   finché il dato non è completo? Se la matrice venisse completata, potremmo far dare
+   all'agente l'indicazione esatta articolo per articolo, che è la soluzione pulita.
 
 **Infine, per Roberto:** per gli articoli PS va indicato anche che è richiesto il riferimento
 alla commessa? È un'informazione gestionale che dall'anagrafica non si ricava, e per ora la

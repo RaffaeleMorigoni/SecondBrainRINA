@@ -801,3 +801,61 @@ Una sola azione da aprire. Due vie, entrambe pulite:
   uscire navigando via, e ricontrollare la data di modifica.
 - Il canvas è virtualizzato: le azioni esistono nel DOM solo quando sono in vista.
 - Un pannello aperto blocca lo scorrimento: chiuderlo prima di cercare l'azione successiva.
+
+## 17. Filtra non disponibili aperta: la logica del flusso, ricostruita
+
+**Flusso di nuovo verificato integro**: *Modified Oct 30, 2026, 05:50 PM*, `Undo` sempre
+disabilitato.
+
+### Le azioni lette
+
+| azione | tipo | configurazione |
+|---|---|---|
+| `Lista prodotti 1..4` | Fin & Ops | entità **`ProductsV2`** (globale) · Filter `concat(…)` · Top 40 · Select `ProductNumber` |
+| `Filtra hybrid` | Filter array | From `body/value` · `union(…) contains ItemNumber` |
+| `Codici disponibili` | Select | From `Body` · Map `ItemNumber` |
+| `Lista altre LE` | Fin & Ops | entità **`ReleasedProductsV2`** · Filter `concat(…)` · Order `ItemNumber` · Top **500** · Select `ItemNumber,SearchName,ProductType,ProjectCategoryId,dataAreaId` · **Cross Company presente** |
+| `Filtra non disponibili` | Filter array | From `body/value` · **`Output` does not contain `ItemNumber`** |
+
+### La logica, finalmente chiara
+
+```
+Lista prodotti 1..4   → candidati per parola chiave, da ProductsV2 (catalogo globale)
+Lista articoli        → articoli rilasciati, da ReleasedProductsV2      ← ANELLO MANCANTE
+Filtra hybrid         → tiene gli articoli che sono anche fra i candidati  → DISPONIBILI
+Codici disponibili    → i loro ItemNumber
+Lista altre LE        → ReleasedProductsV2 cross-company sugli stessi codici
+Filtra non disponibili → le righe NON presenti fra i disponibili          → DA RICHIEDERE
+```
+
+**`Filtra non disponibili` non confronta società**: sottrae insiemi di codici. La divisione
+fra le due liste dipende interamente da **quali articoli entrano in `Filtra hybrid`**, cioè
+dall'output di **`Lista articoli`**.
+
+### L'anello mancante, e la domanda precisa
+
+`Lista articoli` è la query su `ReleasedProductsV2` che produce la lista "disponibili nella
+tua società". **È l'unica azione che non sono riuscito ad aprire**, e il suo output compare
+nelle espressioni come `outputs('Lista_articoli')?['body/value']`.
+
+Se quella query **non** restituisce gli articoli della società dell'utente, allora
+`Filtra hybrid` non trova nulla, `Codici disponibili` è vuoto, e **tutto** finisce fra i da
+richiedere. È esattamente ciò che si osserva, in ogni società provata.
+
+Le due domande da fare a quell'azione, nell'ordine:
+
+1. **`Cross Company` è impostato, e a quale valore?** Se è assente o `No`, la query restituisce
+   gli articoli della legal entity della **connessione**, non di quella dell'utente — e la
+   connessione è un'utenza di servizio con la propria società predefinita. Spiegherebbe tutto.
+2. **Il filtro contiene `dataAreaId`?** E con quale valore: quello risolto da
+   `Serve la societa`, o altro?
+
+Vale la pena guardare anche `Serve la societa`, che è una condizione e consuma **21,3s su
+23,3** del flusso.
+
+### Nota di metodo per chi riprende
+
+L'ipotesi iniziale (confronto maiuscole/minuscole) **non ha trovato conferma** in nessuna
+delle azioni lette: nessuna confronta stringhe di legal entity. La divisione avviene per
+differenza di insiemi di codici. Il problema, se è dove penso, è a monte: una query che non
+guarda la società giusta.

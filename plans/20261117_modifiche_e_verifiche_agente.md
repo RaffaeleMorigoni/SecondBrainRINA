@@ -453,3 +453,62 @@ sospette: non era un residuo, è la citazione della knowledge resa male.
 
 **Da decidere:** o si fa in modo che il link mostri la fonte, o conviene togliere le
 citazioni dalle risposte in F&O, perché così com'è il numero confonde e basta.
+
+## 12. Prova su RCSM, da F&O
+
+RCSM è il caso estremo: **zero codici nuovi** in anagrafica. Qualunque ricerca può solo
+rispondere "esiste, ma va richiesto".
+
+### Caso 1 — corsi di formazione professionale
+
+> MMD | Per i corsi di formazione professionale, l'articolo più pertinente è `SE356004.0001`.
+> **Articoli disponibili nella tua società** Nessun articolo pertinente risulta rilasciato
+> nella tua società.
+> **Articoli presenti in Dynamics ma da richiedere**
+> `SE356004.0001` - Corsi formazione professionale - Servizio - categoria Training - non
+> rilasciato nella tua società, quindi da richiedere.
+> **Il prefisso SE indica un servizio acquistato per il funzionamento interno dell'azienda,
+> contabilizzato come costo indiretto.**
+> Contabilizzazione: 1 - I - Costo OPEX indiretto; conto 411400; categoria progetto Training.
+> Il codice più adatto è quindi `SE356004.0001`; prima dell'utilizzo deve essere esteso alla
+> tua società.
+
+Corretto. **Una sola differenza rispetto ad APPO:** qui compare una riga di apertura che
+anticipa il codice *prima* della prima sezione. Le istruzioni chiedono le due sezioni in
+quell'ordine, senza preamboli. Non è grave, ma è l'ennesima conferma che in F&O la forma non
+è stabile (vedi `rina-formato-fo-non-governabile`).
+
+### Caso 2 — ispezione alimentare: quattro verifiche in una
+
+> **Articoli presenti in Dynamics ma da richiedere**
+> `PS101002.0033` - FOOD INSPECTION - Servizio - non rilasciato nella tua società, quindi da
+> richiedere.
+> **Il prefisso PS indica un servizio acquistato per erogare attività a un cliente esterno,
+> contabilizzato come costo diretto di progetto.**
+> Contabilizzazione: 2 - D - Costo OPEX diretto; conto 411000 - Servizi produttivi di terzi;
+> categoria progetto External.
+
+In una risposta sola:
+
+1. **la ricerca bilingue funziona in F&O**, non solo nel pannello: la domanda è in italiano,
+   la descrizione dell'articolo è `FOOD INSPECTION` e viene trovata;
+2. **la nota PS funziona**, ed è la variante giusta per quel prefisso;
+3. le due sezioni con l'etichetta *non rilasciato* reggono anche qui;
+4. la contabilizzazione conferma la nota: costo **diretto**, project category **External**.
+
+**Nota sul tempo:** l'attesa osservata è stata lunga, oltre due minuti, ma il dato non è
+attendibile perché la risposta era già a video mentre la stavo cercando nel punto sbagliato
+della pagina. Va misurata a parte, con un cronometro sull'interfaccia.
+
+### Dove siamo, per società
+
+| società | codici nuovi | provata in F&O | esito |
+|---|---|---|---|
+| RSPA | 1 | sì (pannello e F&O) | corretto |
+| APPO | 2 | **sì** | corretto, con nota SE |
+| RCSM | **0** | **sì** | corretto, con nota SE e nota PS |
+| RSSE | 572 | non ancora | da fare: è l'unica con il catalogo pieno, quindi l'unica dove la prima sezione può non essere vuota |
+
+**Il punto che resta non è tecnico.** In tutte e tre le società provate la risposta è
+formalmente corretta e sostanzialmente inutilizzabile: l'articolo c'è, ma va richiesto. È la
+decisione da prendere con il Procurement, non un difetto da correggere.

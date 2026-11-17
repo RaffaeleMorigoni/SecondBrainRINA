@@ -596,3 +596,71 @@ Finché resta, **l'agente dice a tutti che non hanno nulla**.
 Con un osservatore sul DOM, dal momento dell'invio alla prima comparsa della risposta:
 **53,1 secondi** (corsi di formazione, RSSE, da F&O). È una misura attendibile, a differenza
 delle attese stimate a occhio annotate prima.
+
+## 14. Il flusso Search Items: ipotesi maiuscole smentita, e riformulata
+
+Flusso `RINA - Search Items`, id `f9875f51-7db3-f111-aaac-70a8a537aa21`. **Aperto in sola
+lettura: non è stato modificato** — risulta ancora *Modified Oct 30, 2026, 05:50 PM*.
+
+> Avvertenza per chi ci lavorerà: aprendo il Designer ed espandendo uno scope, il pulsante
+> **Publish si attiva da solo** anche senza aver toccato nulla. Uscire navigando via senza
+> salvare, e ricontrollare la data di modifica.
+
+### L'ipotesi delle maiuscole in OData è sbagliata
+
+Verificato direttamente sull'endpoint:
+
+| filtro | righe restituite |
+|---|---|
+| `dataAreaId eq 'rsse'` | 1.101 |
+| `dataAreaId eq 'RSSE'` | **1.101** |
+| `dataAreaId eq 'Rsse'` | 1.101 |
+
+OData di F&O **non** è sensibile alle maiuscole su `dataAreaId`. Un filtro scritto in
+maiuscolo funziona. L'ipotesi come l'avevo formulata va scartata.
+
+### Dove l'ipotesi però resta in piedi
+
+Il confronto fra società **non avviene in OData**: avviene **dentro Power Automate**, quando
+il flusso separa i risultati fra `Items` e `OtherLegalEntities`. Le azioni, come documentato
+in `rina-search-items-etichette-disponibilita`, sono `Codici_disponibili`, `Lista_altre_LE`,
+`Filtra_non_disponibili`, `Seleziona_non_disponibili`.
+
+In Power Automate `equals()` **è** sensibile alle maiuscole. E i due valori che si
+confrontano arrivano da fonti diverse:
+
+- da OData, `dataAreaId` è sempre **minuscolo**: `rsse`, `agro`, `rita`, `rbst`…
+  (verificato su tutti i dump di oggi);
+- dall'interfaccia, la società è **maiuscola**: `RSSE`, come la mostra F&O e come l'ha
+  dichiarata l'agente stesso.
+
+Se il confronto è fatto così com'è, **non trova mai corrispondenza**: ogni articolo finisce
+in `OtherLegalEntities` e `Items` resta vuoto. Spiega tutti i sintomi osservati, in ogni
+società, compreso il caso di stamattina con `ItemCount = 0` e 77 righe nella seconda lista.
+
+**Resta un'ipotesi, non è provata.** Per confermarla serve leggere l'espressione dentro
+`Codici_disponibili` / `Filtra_non_disponibili`. Va fatto esportando la definizione del
+flusso, non aprendo il Designer.
+
+### Struttura del flusso, per chi ci metterà mano
+
+`When an agent calls the flow` → scope **`Cerca articoli`** (35 azioni):
+`Serve la societa` → `Filtra parole` → `Lista prodotti 1..4` (quattro query F&O in
+parallelo) → `Componi clausole` → … → `Clausole traduzioni LE` → `Lista traduzioni LE`.
+
+### Un dato inatteso sui tempi
+
+Nell'esecuzione delle 16:14 (ispezione alimentare da RSSE):
+
+| | durata |
+|---|---|
+| flusso completo | 23,3s |
+| di cui **`Serve la societa`** | **21,3s** |
+
+**Il 91% del tempo del flusso se ne va nella prima azione**, quella che risolve la società,
+prima ancora di cercare un articolo. Le quattro query sui prodotti, in parallelo, costano i
+due secondi rimanenti.
+
+È il candidato numero uno per il problema dei tempi di risposta, e si lega a quanto già
+annotato in `rina-search-items-query-sequenziali`. Vale la pena guardarla prima di
+ottimizzare qualunque altra cosa.

@@ -320,3 +320,76 @@ per la wave 1, o se quelle società devono ricevere i codici nuovi prima del ril
 | istruzioni del figlio | **30.464 caratteri**, con la ricerca bilingue |
 
 Cinque correzioni, cinque cause distinte, tutte verificate con una prova prima e dopo.
+
+---
+
+## 9. La nota PS/SE chiesta da Roberto
+
+### Prima: verificare cosa vogliono dire i due prefissi
+
+Nelle note di progetto non c'era una definizione, quindi è stata ricavata dai dati di RSSE,
+l'unica società con il catalogo nuovo popolato:
+
+| prefisso | quanti | esempi | contabilizzazione |
+|---|---|---|---|
+| **PS** | 327 | `ISO 37001`, `FRIENDS OF THE SEA`, `FOOD INSPECTION`, `Progettazione architettonica integrata`, `Business Finder` | `2 - D - Costo OPEX **diretto**`, conto 411000 *Servizi produttivi di terzi*, project category **External** |
+| **SE** | 175 | `Manutenzione Edile Ordinaria`, `Utility: fixed line/data services`, `Servizi di buoni pasto`, `Corsi di lingua` | `1 - I - Costo OPEX **indiretto**` |
+
+La lettura è coerente su entrambi i fronti, descrizioni e conti: **PS** sono servizi comprati
+da terzi per erogare lavoro a un cliente, quindi costo diretto di commessa; **SE** sono servizi
+per il funzionamento della società, quindi costo indiretto.
+
+**Perché la nota serve davvero.** Esistono `PS101003.0018 TRAINING` e
+`SE356004.0001 Corsi formazione professionale`. Descrizioni quasi uguali, significati opposti:
+il primo è formazione che RINA eroga a un cliente, il secondo è formazione per i dipendenti.
+Senza un avviso, chi sceglie dalla lista non ha modo di distinguerli.
+
+### Dove è stata messa, e perché non nel padre
+
+Nelle istruzioni del **figlio**, come ultimo punto della sezione ITEM SEARCH. Non nel padre:
+il padre ha l'obbligo di consegnare la risposta del figlio parola per parola, quindi una nota
+aggiunta lì sarebbe in contraddizione con la regola che abbiamo scritto stamattina.
+
+619 caratteri. Istruzioni del figlio da **30.464 a 31.085**.
+
+La regola chiede una riga sola, nella lingua dell'utente, subito dopo gli articoli, e di
+nominare **solo** il prefisso che compare davvero nella risposta.
+
+### Verifica, tre casi
+
+| caso | articolo restituito | nota prodotta |
+|---|---|---|
+| ispezione alimentare | `PS101002.0033 FOOD INSPECTION` | *"Gli articoli con prefisso PS sono servizi acquistati per erogare attività a un cliente esterno e sono contabilizzati come costi diretti di progetto."* |
+| corsi di formazione professionale | `SE356004.0001` | *"Gli articoli con prefisso SE sono servizi per il funzionamento interno della società…"* |
+| PC aziendale | `ME301002.0001 Personal Computer` | **nessuna nota**, come deve essere |
+
+Il terzo caso è il controllo che conta: la nota non compare quando non c'entra.
+
+Nel primo caso la nota è confermata dalla risposta stessa, che riporta
+`2 - D - Costo OPEX diretto … project category External`.
+
+### Da confermare con Roberto
+
+Il significato dei due prefissi è stato **dedotto dai dati**, non letto da un documento. Prima
+del rilascio va confermato da Roberto o dal Procurement che la formulazione sia quella giusta,
+in particolare se per gli articoli PS si debba anche dire che serve il riferimento alla
+commessa: è un'informazione gestionale che non si ricava dall'anagrafica e che per ora la nota
+**non** afferma.
+
+**Pubblicata** il 17/11/2026 alle 15:36, su richiesta. **Sesta pubblicazione** della giornata.
+*Force newest version* non spuntata.
+
+### Configurazione pubblicata a fine giornata — stato definitivo
+
+| elemento | stato |
+|---|---|
+| `RINA - Search Items` → RINA Procurement & MMD Assistant | **On** *(era Off)* |
+| `RINA - Search Items` → Copilot for f&o apps (padre), entrambe | **Off** *(una era On)* |
+| `RINA - Search Items` → RDA Creation Assistant | On, invariato |
+| `MCP Dynamics 365 ERP Procurement & MMD` | **Off** *(era On)* |
+| `MCP Dynamics 365 ERP RDA` | On, invariato |
+| `CurrentUserRequest` (input del figlio) | **valore fisso `Activity.Text`** |
+| istruzioni del padre | **7.408 caratteri** (regola anti-troncamento) |
+| istruzioni del figlio | **31.085 caratteri** (ricerca bilingue + nota PS/SE) |
+
+Sei correzioni, sei cause distinte, ognuna verificata con una prova prima e dopo.

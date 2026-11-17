@@ -664,3 +664,73 @@ due secondi rimanenti.
 È il candidato numero uno per il problema dei tempi di risposta, e si lega a quanto già
 annotato in `rina-search-items-query-sequenziali`. Vale la pena guardarla prima di
 ottimizzare qualunque altra cosa.
+
+## 15. Dentro il flusso: cosa ho accertato e cosa no
+
+Esplorato il Designer in sola lettura. **Flusso non modificato**, verificato a fine lavoro:
+*Modified Oct 30, 2026, 05:50 PM*.
+
+### L'export non è stato possibile per questa via
+
+- La definizione vive in Dataverse (`workflows(f9875f51-…)`, campo `clientdata`). Interrogando
+  l'API Dataverse dal browser si ottiene *"The user is not a member of the organization"*:
+  **sul dominio `operations-rina-uat-clm.crm4.dynamics.com` la sessione è di un'altra utenza**,
+  non `C_110912@rina.org`.
+- Il Designer carica la definizione da
+  `…environment.api.powerplatform.com/powerautomate/flows/f9875f51-…?api-version=1`, ma il
+  corpo della risposta non è leggibile con gli strumenti a disposizione.
+
+Resta la via dell'**esportazione del flusso o della solution** da Power Automate, che produce
+un file: va fatta con l'utenza giusta.
+
+### Struttura del flusso, ricostruita
+
+```
+When an agent calls the flow
+└─ Cerca articoli (scope, 35 azioni)
+   ├─ Serve la societa            ← condizione; 21,3s su 23,3 totali
+   ├─ Filtra parole               ← Data Operations
+   ├─ Lista prodotti 1..4         ← 4 query Fin & Ops in parallelo
+   ├─ Componi clausole ──┬─ Componi clausole cat
+   │                     └─ Clausole traduzioni LE → Lista traduzioni LE
+   │                        → Coppie traduzioni LE → Mappa traduzioni LE
+   │                        → Seleziona non disponibili
+   ├─ Componi clausole nature → Lista nature → Filter array
+   └─ Seleziona nature → Filtra hybrid ─┬─ Codici disponibili → Lista altre LE
+                                        │                      → Filtra non disponibili
+                                        └─ Clausole traduzioni
+```
+
+### Le due azioni ispezionate: nessun confronto di società
+
+| azione | tipo | contenuto |
+|---|---|---|
+| `Codici disponibili` | Select | `From: Body` · `Map: ItemNumber` |
+| `Filtra hybrid` | Filter array | `From: body/value` · `Filter Query: union(…) contains ItemNumber` |
+
+**Nessuna delle due confronta la società.** `Filtra hybrid` filtra per codice articolo,
+`Codici disponibili` si limita a estrarre gli `ItemNumber`.
+
+### Conseguenza: l'ipotesi va spostata ancora
+
+Se la separazione fra disponibili e non disponibili non avviene in queste due azioni, allora
+avviene **prima**, nelle `Lista prodotti 1..4` — cioè nelle query a F&O — tramite il filtro
+sulla legal entity o il parametro **Cross Company** del connettore.
+
+È coerente con quanto già annotato in `rina-search-items-etichette-disponibilita`: il
+parametro Cross Company va impostato dalla UI dell'azione e, se incollato via JSON, viene
+perso. **Se Cross Company fosse attivo sulle `Lista prodotti`, queste restituirebbero
+articoli di tutte le legal entity**, e la lista "disponibili nella tua società" conterrebbe
+di fatto articoli non filtrati per società — oppure, a seconda di come il risultato viene poi
+usato, nessuno.
+
+**Non l'ho verificato.** È il prossimo punto da guardare, e va guardato lì: nelle
+`Lista prodotti`, parametro Cross Company e filtro sulla legal entity.
+
+### Onestà sul punto
+
+Il difetto è **dimostrato** (§13): articoli rilasciati in RSSE vengono dichiarati non
+rilasciati. La **causa non è ancora accertata**: ho escluso il filtro OData case-sensitive,
+ho escluso le due azioni di selezione finale, e ho ristretto il campo alle query
+`Lista prodotti` e all'azione `Serve la societa`. Non andrei oltre con il Designer: serve la
+definizione esportata.

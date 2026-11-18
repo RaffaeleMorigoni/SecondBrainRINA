@@ -1130,3 +1130,74 @@ e l'**ambiente di pre-produzione** (approfondimenti con Avanade).
    per articolo: va verificato che sia abbastanza fine per la nota che Roberto ha chiesto;
 2. il difetto della società (§13) resta a monte di tutto: finché c'è, anche la verifica del
    tipo 7 via agente non è ripetibile.
+
+---
+
+## 22. 18/11 — L'errore di Emanuela in Teams: `DataLossPreventionViolation`
+
+Emanuela ha segnalato in Teams, alle 16:05 del 18/11:
+
+> *Sorry, something unexpected happened. We're looking into it. Error code:
+> **DataLossPreventionViolation**. Conversation ID: Hwe8tBDVaQCJ6tR4FeKVFW-eu.
+> Time (UTC): 11/18/2026 3:04:01 PM.*
+
+Sono andato a guardare lo stato dell'agente. **È cambiato rispetto a ieri, e non da parte
+mia.**
+
+### Quello che ho trovato in `Tools`
+
+| strumento | tipo | stato | ultima modifica |
+|---|---|---|---|
+| **MCP Dynamics 365 ERP** | Model Context Protocol | **On**, connessione *Not connected* | Chiara DAMBROSIO |
+| RINA - Check Vendor | Flow | On | Raffaele MORIGONI |
+| RINA - Get Category Accounts | Flow | On | Raffaele MORIGONI |
+| RINA - Get Item Accounting Types | Flow | On | Raffaele MORIGONI |
+| RINA - Item Purchase History | Flow | On | Raffaele MORIGONI |
+| **RINA - Search Items** | Flow | **Off** | Raffaele MORIGONI |
+
+Due fatti, entrambi verificati sulla pagina:
+
+1. **`RINA - Search Items` è disabilitato.** È lo strumento di ricerca articoli, quello su cui
+   ho lavorato tutto ieri. Senza, l'agente non ha come cercare un codice.
+2. **`MCP Dynamics 365 ERP` è di nuovo abilitato**, e la sua connessione risulta
+   *Not connected*. È lo stesso componente diagnosticato come guasto il 17/11 (§4).
+
+La colonna `Blocked` è vuota per tutti e sei: il blocco non è registrato a livello di
+strumento.
+
+### La riproduzione, che chiude il ragionamento
+
+Ho chiesto nel pannello di test *"Che codice MMD uso per un corso di formazione
+professionale?"*. L'agente **non ha cercato**: ha aperto la richiesta di consenso
+
+> *Connettiti per continuare — Fin & Ops Apps (Dynamics 365). Questa connessione può:
+> • Dynamics 365 ERP MCP*
+
+Ho annullato, e la risposta è stata:
+
+> *Nessun consenso fornito per la connessione SSO. Codice errore: **ConsentNotProvidedByUser***
+
+**Stessa forma dell'errore di Emanuela, codice diverso.** Il meccanismo è lo stesso: con
+`Search Items` spento, l'agente ripiega sull'MCP; l'MCP non ha connessione e la chiede
+all'utente. A me l'ambiente la propone e io l'ho rifiutata → `ConsentNotProvidedByUser`. A
+Emanuela **la policy DLP dell'ambiente non la permette affatto** →
+`DataLossPreventionViolation`.
+
+Non è quindi un difetto dell'agente né delle istruzioni: è **configurazione**.
+
+### Cosa serve, e cosa non ho fatto
+
+**Non ho toccato nulla.** Lo stato è stato cambiato da altri e non voglio sovrascrivere una
+scelta che potrebbe essere voluta.
+
+Due cose da decidere, nell'ordine:
+
+1. **riaccendere `RINA - Search Items`** — senza, l'agente in Teams non può funzionare,
+   qualunque cosa si decida sull'MCP;
+2. **rispegnere l'MCP**, o farlo ammettere dalla policy DLP. Finché è acceso e non connesso,
+   ogni utente che non può creare quella connessione riceve un errore opaco al posto della
+   risposta.
+
+**Domanda a Chiara**, che si lega a quella già in sospeso sui flussi scollegati del 07/10: la
+riaccensione dell'MCP è intenzionale? Se sì, la policy DLP va aggiornata prima, perché oggi
+l'effetto per l'utente è solo un messaggio d'errore.

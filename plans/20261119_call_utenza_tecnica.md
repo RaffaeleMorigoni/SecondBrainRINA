@@ -1,100 +1,116 @@
 # Call del 19/11, 9:30 — utenza tecnica
 
-Emanuela spiega le motivazioni e chiede il nostro ok a procedere. Foglio da leggere cinque
-minuti prima.
+**La richiesta è nostra**: abbiamo chiesto noi che il rilascio in produzione non avvenga con
+l'utenza nominale di Raffaele ma con un'utenza tecnica di RINA. In call tocca a noi spiegare
+il perché. Emanuela vuole capire la motivazione prima di dare l'ok a procedere.
+
+**Da chiarire subito, perché è l'equivoco più probabile:** non c'entra nulla con le utenze
+degli utenti finali. Chi usa l'agente continua a entrare con il proprio account, con i propri
+permessi. L'utenza tecnica è **l'identità che possiede e pubblica l'agente**, non quella con
+cui le persone lo usano.
 
 ---
 
-## In una frase
+## La motivazione, in una frase
 
-**Oggi l'agente gira con le credenziali di chi l'ha pubblicato.** Finché siamo in UAT è un
-fastidio; in produzione è un punto di rottura, perché lega un servizio aziendale alla persona
-che ha premuto Publish.
-
----
-
-## Perché serve: tre ragioni concrete, tutte verificate
-
-**1. Lo dice la piattaforma, non noi.** La schermata di pubblicazione di Copilot Studio
-riporta testualmente:
-
-> *Your agent runs tools that use the author's credentials. Anyone you share with can use the
-> original author's credentials to access information or complete a task.*
-
-Oggi quell'autore è una persona fisica. Se quella persona cambia password, perde la licenza o
-lascia il progetto, **l'agente si ferma per tutti**.
-
-**2. L'abbiamo già visto rompersi, oggi.** L'errore `DataLossPreventionViolation` di Emanuela
-nasce proprio da una connessione legata a un utente: l'agente ha provato ad aprirla a nome di
-chi stava chattando, e la policy dell'ambiente non l'ha permesso. Con un'identità di servizio
-correttamente abilitata quel passaggio non esiste.
-
-**3. Tracciabilità.** Oggi le letture su F&O risultano fatte a nome della persona. Con
-un'utenza dedicata si distingue ciò che fa l'agente da ciò che fa un utente — che è anche
-quello che chiederà Sicurezza.
+Oggi l'agente, i cinque flussi e tutte le loro connessioni sono **intestati a una persona
+fisica, consulente esterno a tempo**. In UAT è accettabile. In produzione significa che un
+servizio aziendale dipende dall'account di qualcuno che un giorno non ci sarà.
 
 ---
 
-## Il punto da sollevare, che vale più degli altri
+## Le quattro ragioni, in ordine di forza
 
-**L'utenza tecnica da sola può peggiorare il difetto della società, non risolverlo.**
+**1. Il giorno che il mio account si disattiva, l'agente si ferma.**
+Non è un'ipotesi prudenziale: è il funzionamento della piattaforma. La schermata di
+pubblicazione lo dichiara testualmente —
 
-Oggi il flusso di ricerca, quando non riceve la società della sessione, ripiega sulla
-**società predefinita dell'utente collegato**. È la causa del difetto aperto: in RSSE l'agente
-dichiara "da richiedere" articoli che sono rilasciati.
+> *Your agent runs tools that use the author's credentials.*
 
-Se domani tutte le chiamate girassero con l'utenza tecnica, quel ripiego userebbe **la società
-predefinita dell'utenza tecnica — una sola, uguale per tutti gli utenti dell'azienda.** Oggi
-sbaglia per chi non è su RSPA; dopo sbaglierebbe allo stesso modo per chiunque.
+Le connessioni verso Dynamics sono intestate a chi le ha create. Account disattivato,
+password scaduta o licenza non rinnovata: le connessioni cadono e l'agente smette di
+rispondere **a tutti gli utenti insieme**, senza che nessuno abbia toccato niente.
 
-**Quindi l'ordine conta:** prima si fa arrivare al flusso la società della sessione, poi si
-passa all'utenza tecnica. Invertendo, il difetto si fossilizza e diventa più difficile da
-vedere, perché sarà identico per tutti.
+**2. Oggi nessuno in RINA può intervenire senza di me.**
+Pubblicare una correzione, riattivare uno strumento, rigenerare una connessione: sono tutte
+operazioni che passano dal mio account. Per un sistema in produzione è un punto di rottura
+organizzativo prima ancora che tecnico. Con l'utenza tecnica in mano a RINA, il giorno che
+serve intervenire RINA può farlo — con noi o senza di noi.
 
-Non è un'obiezione all'utenza tecnica: è una condizione sulla sequenza.
+**3. È un tema di sicurezza loro, non solo nostro.**
+Se il rilascio lo faccio io con le mie credenziali, un consulente esterno ha accesso
+operativo a un ambiente di produzione, e ogni azione dell'agente risulta compiuta da una
+persona fisica esterna. Con l'utenza tecnica, l'accesso alla produzione resta a RINA e i log
+distinguono ciò che fa il servizio da ciò che fa una persona. **Questo è l'argomento che
+parla la lingua del team Sicurezza**, ed è il motivo per cui li abbiamo tirati in mezzo.
 
----
-
-## Cosa deve saper fare l'utenza, se ci chiedono i requisiti
-
-- **leggere in F&O** `ReleasedProductsV2`, `ProductsV2`, le categorie e la matrice di
-  contabilizzazione **in tutte le legal entity** (`cross-company`), non in una sola;
-- **sola lettura**: in wave 1 l'agente non crea e non cancella nulla. Se il ruolo assegnato
-  può scrivere, chiediamo di restringerlo;
-- **licenza** adeguata per Power Automate e Copilot Studio, altrimenti i flussi non partono;
-- **non soggetta a MFA interattivo né a scadenza password**, o le connessioni si romperanno da
-  sole a intervalli regolari;
-- **ammessa dalla policy DLP** per il connettore Fin & Ops: è il punto che oggi ha bloccato
-  Emanuela.
+**4. Continuità del progetto.**
+Alla fine dell'incarico, un agente intestato a me va rifatto o ereditato di corsa. Intestato
+a un'utenza di RINA, cambia solo chi ci mette mano.
 
 ---
 
-## Domande da fare
+## Se chiedono "e gli utenti finali?"
 
-1. **È un account utente o un'identità applicativa (service principal)?** Cambia tutto: il
-   secondo non ha password da far scadere.
-2. **Chi detiene le credenziali**, e come le otteniamo per configurare le connessioni senza
-   che girino per mail o chat?
-3. **Quali ruoli F&O** avrà, e su quali legal entity?
-4. **Sarà anche proprietaria degli agenti**, o solo delle connessioni? Chi potrà pubblicare?
-5. **Come si passa da UAT a produzione** con quell'utenza: la rifacciamo da zero in produzione
-   o si esporta la soluzione?
-6. **Il DLP cambia** con l'utenza tecnica, o la policy resta quella che oggi blocca gli
-   utenti?
+Rispondere netto: **non cambia niente per loro.** Entrano con il proprio account, vedono i
+dati che i loro permessi consentono, lavorano nella loro legal entity. L'utenza tecnica è
+proprietaria dell'agente e delle connessioni verso Dynamics, non sostituisce l'identità di
+chi fa la domanda.
 
----
+Una precisazione da fare noi, prima che la scoprano dopo: **le letture su Dynamics
+avverranno a nome dell'utenza tecnica.** Per questo deve poter leggere le entità di prodotto
+e la matrice **in tutte le legal entity**, e per questo il contesto dell'utente — prima di
+tutto la società in cui sta lavorando — deve arrivare all'agente **come parametro**, non
+essere dedotto da chi è collegato.
 
-## Cosa non accettare senza dirlo
-
-- un'utenza **con permessi di scrittura** in F&O "per comodità";
-- un'utenza **limitata a una sola legal entity**: non funzionerebbe per nessuno degli altri;
-- una data di rilascio fissata prima che il difetto della società sia chiuso. L'utenza tecnica
-  non lo risolve.
+Il che porta all'unica condizione che poniamo noi.
 
 ---
 
-## Se chiedono "quindi quando andiamo in produzione"
+## L'unica condizione sulla sequenza
 
-Nessuna data. Mancano: il difetto della società, l'utenza tecnica, l'ambiente di
-pre-produzione, la decisione sul criterio PS/SE e quella sulle società senza catalogo. I
-primi due sono tecnici e si chiudono; gli ultimi due sono decisioni loro.
+**Prima il contesto, poi l'utenza tecnica.**
+
+Oggi, quando la società della sessione non arriva alla ricerca, il flusso ripiega sulla
+società predefinita dell'utente collegato. È il difetto aperto in RSSE. Passando all'utenza
+tecnica, quel ripiego userebbe la società predefinita dell'**utenza tecnica**: una sola,
+identica per tutti. Oggi sbaglia per alcuni, dopo sbaglierebbe per tutti — e sarebbe più
+difficile accorgersene, proprio perché uniforme.
+
+Non è un'obiezione: è la ragione per cui quel difetto va chiuso prima del passaggio, e lo
+stiamo già facendo.
+
+---
+
+## Cosa chiediamo, concretamente
+
+Un'utenza di servizio di RINA che:
+
+- **possieda** agenti, flussi e connessioni, al posto del mio account;
+- legga in F&O prodotti, categorie e matrice di contabilizzazione **in tutte le legal
+  entity**, in **sola lettura** — in wave 1 l'agente non crea e non cancella nulla;
+- **non sia soggetta a MFA interattivo né a scadenza password**, altrimenti le connessioni si
+  rompono da sole a intervalli regolari e siamo punto e a capo;
+- **sia ammessa dalla policy DLP** per il connettore Fin & Ops — è la stessa policy che oggi
+  ha bloccato Emanuela con il messaggio d'errore di ieri;
+- abbia **licenza** Power Automate e Copilot Studio adeguata.
+
+---
+
+## Le domande da fare a loro
+
+1. account utente o identità applicativa (service principal)? Il secondo è preferibile:
+   niente password da far scadere.
+2. chi detiene le credenziali, e come le riceviamo per configurare le connessioni senza farle
+   girare per mail o chat?
+3. il passaggio UAT → produzione: rifacciamo le connessioni in produzione o esportiamo la
+   soluzione?
+4. la policy DLP viene adeguata insieme all'utenza, o resta quella attuale?
+
+---
+
+## Se chiedono una data di rilascio
+
+Nessuna data. L'utenza tecnica è uno dei cinque punti aperti: restano il difetto della
+società, l'ambiente di pre-produzione, il criterio PS/SE e la decisione sulle società senza
+catalogo nuovo. I primi due sono tecnici e si chiudono; gli altri due sono decisioni loro.

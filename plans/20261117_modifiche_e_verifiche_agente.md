@@ -1078,3 +1078,55 @@ questo codice"*.
 **Non è un difetto delle contabilizzazioni: è ancora il difetto della società** (§13 e §18).
 L'articolo in RSSE c'è, ma la ricerca guarda altrove. Conferma, se serviva, che quel difetto
 va chiuso per primo: finché c'è, inquina anche le verifiche sugli altri temi.
+
+---
+
+## 21. La matrice in F&O: il form, e la mail di Chiara a Emanuela (18/11)
+
+### Il form esiste in interfaccia
+
+La matrice non si legge solo via OData: ha una sua pagina in F&O.
+
+```
+https://rina-uat-clm.sandbox.operations.eu.dynamics.com/?cmp=RSSE&mi=AVACategoryLedgerMatrix
+```
+
+Si chiama **«Matrice categorie prodotto per contabilizzazione»**. Colonne: `Società`,
+`Categoria`, `Descrizione categoria`, poi otto coppie `N - Gruppo articoli` /
+`N - Categoria di progetto`, infine `Predefinito`.
+
+**Per isolare le righe con il tipo 7:** scorrere a destra fino alla colonna
+`7 - Gruppo articoli` e filtrarla con *inizia con* `4` — tutti i conti iniziano per 4, quindi
+il filtro seleziona esattamente le righe valorizzate. Stanno tutte in una schermata:
+`411400 Training` più un blocco di `410102 Goods`.
+
+Due osservazioni dal form, che da OData non si notavano:
+
+- la colonna **Società** mostra `ALL`, `PATR`, `APPO`…: **la stessa categoria ha righe diverse
+  per legal entity**. La destinazione alla vendita non è nemmeno una proprietà fissa della
+  categoria — cambia da società a società. È ancora più lontana dal prefisso di quanto
+  sembrasse;
+- senza filtro, le colonne 7 e 8 sono **visibilmente vuote** mentre le 1-3 sono piene. È
+  l'immagine più efficace da mostrare in call.
+
+**Avvertenza pratica:** trascinare la barra di scorrimento orizzontale **blocca il renderer**
+della pagina — succede sistematicamente. Il contenuto resta ma lo schermo non si aggiorna.
+Se si impianta, ricaricare: il filtro si perde e va rimesso.
+
+### La mail di Chiara a Emanuela
+
+Il 18/11 Chiara ha portato la cosa a Emanuela (in copia Giorgio Rossetti, Andrea Acerbi, Luca
+Marziale, Fabio Rossi), con i numeri verificati qui — 350+ codici nell'Excel contro 10
+categorie e 19 righe su 633 in Dynamics — e il link al form qui sopra. Chiede se la differenza
+è **voluta o un caricamento parziale**, e tiene la nota per prefisso nel frattempo.
+
+Nella stessa mail restano in attesa due punti che bloccano la data di produzione, entrambi di
+RINA: l'**utenza tecnica** per rilascio agenti ed esecuzione flussi (confronto con Sicurezza),
+e l'**ambiente di pre-produzione** (approfondimenti con Avanade).
+
+**Due cose che la mail non dice** e che vanno tenute presenti per quando arriverà la risposta:
+
+1. anche completando la matrice, il criterio resterebbe **per categoria e per società**, non
+   per articolo: va verificato che sia abbastanza fine per la nota che Roberto ha chiesto;
+2. il difetto della società (§13) resta a monte di tutto: finché c'è, anche la verifica del
+   tipo 7 via agente non è ripetibile.

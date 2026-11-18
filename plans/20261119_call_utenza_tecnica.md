@@ -97,6 +97,41 @@ Un'utenza di servizio di RINA che:
 
 ---
 
+## Come la usiamo: i passi, in ordine
+
+Serve averli in testa perche' Emanuela chiedera' "e quindi cosa dobbiamo fare?". La risposta
+non e' "createla e basta": meta' dei passi sono loro, meta' nostri.
+
+**Lato RINA, in quest'ordine:**
+
+1. **creano l'utenza** — account di servizio o identita' applicativa — e le assegnano le
+   **licenze** Power Automate e Copilot Studio;
+2. le assegnano i **ruoli in F&O**: sola lettura su prodotti, categorie e matrice di
+   contabilizzazione, **su tutte le legal entity**;
+3. **adeguano la policy DLP** dell'ambiente perche' quell'utenza possa usare il connettore
+   Fin & Ops. Se si salta questo passo, ci ritroviamo esattamente l'errore di ieri;
+4. ci mettono in condizione di usarla: **non via mail ne' chat**. O un referente RINA fa
+   l'accesso insieme a noi in sessione condivisa, oppure le credenziali passano da un
+   gestore di password o da un vault.
+
+**Lato nostro, dopo:**
+
+5. con quell'utenza si **ricrea la connessione** verso Dynamics in Power Platform;
+6. si **trasferisce la proprieta'** di agente e flussi dal mio account all'utenza tecnica, e
+   si **ripubblica** una volta sola;
+7. si **riverifica in UAT su piu' legal entity** prima di toccare la produzione: e' il
+   momento in cui si vede se i ruoli sono davvero su tutte le societa' o su una sola. Nella
+   nostra esperienza di ieri, questo e' il passo che salta fuori rotto;
+8. per la produzione: **si esporta la soluzione** da UAT e si importa in produzione **con
+   l'utenza tecnica**, ricostruendo li' le connessioni. L'ambiente di pre-produzione, se
+   arriva, serve proprio a provare questo passaggio senza farlo la prima volta in produzione.
+
+**Quanto costa:** i passi 5-7 sono mezza giornata se i permessi sono giusti al primo colpo.
+Il rischio non e' nostro, e' nel punto 2: se l'utenza nasce con una sola legal entity, si
+torna indietro e si riparte.
+
+---
+
 ## Le domande da fare a loro
 
 1. account utente o identità applicativa (service principal)? Il secondo è preferibile:

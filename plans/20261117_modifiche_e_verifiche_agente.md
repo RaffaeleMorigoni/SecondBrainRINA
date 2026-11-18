@@ -1221,3 +1221,31 @@ avrebbe funzionato nulla neanche dopo), ma da solo non sblocca Emanuela.
 
 **La correzione che serve è spegnere `MCP Dynamics 365 ERP`**, come era il 17/11. Non l'ho
 fatto: l'ha riacceso Chiara e va chiesto a lei prima di rimetterlo com'era.
+
+### 18/11 — MCP rispento e pubblicato
+
+Su indicazione di Raffaele, `MCP Dynamics 365 ERP` riportato su **Off**. Conferma
+dell'interfaccia: *"'Fin & Ops Apps (Dynamics 365) - MCP Dynamics 365 ERP' has been turned
+off."*
+
+**Prova prima di pubblicare**, stessa domanda delle due volte precedenti:
+
+| | esito |
+|---|---|
+| MCP acceso, Search Items spento | richiesta di connessione → errore |
+| MCP acceso, Search Items acceso | richiesta di connessione → errore |
+| **MCP spento, Search Items acceso** | **risposta: `SE356004.0001 – Corsi formazione professionale`**, con citazione di `RINA_MD_Material_Codes_v1`. Nessuna richiesta di connessione |
+
+**Pubblicato**, con l'opzione *Force newest version* spuntata, così gli utenti già in
+conversazione su Teams ricevono subito la correzione invece di restare sulla versione con
+l'errore. L'interfaccia riporta ora *Published 11/18/2026*.
+
+**Verifica dopo la pubblicazione.** Domanda che obbliga la ricerca: *"Mi servono articoli per
+manutenzione edile ordinaria: quali sono disponibili?"* — il flusso **viene invocato** (nella
+traccia compaiono i suoi output: `ItemCount`, `Items`, `Company`, `Categories`,
+`OtherLegalEntities`), e l'agente chiede il `CompanyId`. È il difetto noto della società
+(§13, §18), che nel pannello di test si manifesta come domanda esplicita invece che come
+risposta sbagliata. **Da F&O non succede**, perché lì la società della sessione arriva.
+
+**Stato dopo l'intervento:** cinque flussi abilitati, MCP disabilitato, agente pubblicato. La
+configurazione è tornata quella del 17/11, più la riaccensione della ricerca.

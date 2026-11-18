@@ -74,3 +74,45 @@ funzionanti è il peggiore dei casi.
 Il dettaglio con le prove è nel registro, se ti serve.
 
 Raffaele
+
+---
+
+## 3. Rettifica a Chiara — l'attribuzione era sbagliata
+
+**Errore mio, da correggere subito.** Avevo letto la colonna `Last modified` della pagina
+`Tools` come se registrasse *quando l'interruttore è stato spostato*, e il nome accanto
+all'MCP era quello di Chiara. Da lì ho concluso che l'MCP fosse stato riacceso di recente.
+
+**Non regge.** Dopo i miei interventi di oggi la stessa colonna mostra, per le righe che ho
+toccato, `Raffaele MORIGONI 50...` e `Raffaele MORIGONI 1 h...` — minuti e ore. Le altre
+righe, mai toccate oggi, mostrano `1 ...` e prima `2 ...`: un formato diverso, cioè settimane
+o mesi. **Le modifiche di Chiara e le mie precedenti erano vecchie di settimane.**
+
+Conclusione: **nessuno ha cambiato nulla ieri notte.** L'MCP era acceso da tempo, e quello
+che è saltato è semmai il mio intervento del 17/11, che evidentemente non è stato salvato o
+pubblicato su questo agente come credevo. La causa dell'errore di Emanuela resta esattamente
+la stessa, ma **l'attribuzione no**.
+
+### Testo da mandare
+
+Ciao Chiara,
+
+hai ragione tu, e la correzione è mia: **non avevi toccato niente.**
+
+Avevo letto la colonna "Last modified" della pagina degli strumenti come se registrasse
+quando l'interruttore viene spostato. Non è così — o meglio, lo fa, ma quella voce era
+vecchia di settimane e io l'ho letta come recente. Me ne sono accorto adesso: dopo le mie
+modifiche di oggi la stessa colonna mostra "50 minuti" e "1 ora", mentre le righe non toccate
+mostrano un formato diverso, a settimane. Quindi l'MCP era acceso da tempo, non da ieri.
+
+**Quello che è saltato semmai è il mio intervento del 17/11**: credevo di aver disattivato
+l'MCP e invece evidentemente non è stato salvato o pubblicato. È un mio errore di verifica,
+non una tua modifica.
+
+Resta vero tutto il resto: l'MCP acceso e non connesso era la causa dell'errore di Emanuela,
+l'ho disattivato, ho riacceso `Search Items` e ho ripubblicato. Ora funziona.
+
+Scusa per il falso allarme — e la domanda di fondo resta, ma senza il sottinteso: MCP o
+flussi? Tenerli entrambi mezzi attivi è quello che ci ha portato qui.
+
+Raffaele

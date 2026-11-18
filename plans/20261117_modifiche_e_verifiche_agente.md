@@ -1201,3 +1201,23 @@ Due cose da decidere, nell'ordine:
 **Domanda a Chiara**, che si lega a quella già in sospeso sui flussi scollegati del 07/10: la
 riaccensione dell'MCP è intenzionale? Se sì, la policy DLP va aggiornata prima, perché oggi
 l'effetto per l'utente è solo un messaggio d'errore.
+
+### Riaccensione di `Search Items` — fatta, ma non basta
+
+18/11, su indicazione di Raffaele: `RINA - Search Items` riportato su **On**. Conferma
+dell'interfaccia: *"'RINA - Search Items' has been turned on."* Tutti e sei gli strumenti sono
+ora abilitati. **Non pubblicato**: la modifica è salvata nell'agente ma non ancora in Teams.
+
+Riprovata la stessa domanda nel pannello di test: **esce di nuovo la richiesta di connessione
+all'MCP**, prima di qualunque ricerca.
+
+> *Connettiti per continuare — Fin & Ops Apps (Dynamics 365) · Questa connessione può:
+> • Dynamics 365 ERP MCP* → annullato → `ConsentNotProvidedByUser`
+
+**Quindi il blocco non era `Search Items` spento: è l'MCP acceso.** Finché l'MCP è abilitato
+senza connessione, si mette davanti a tutto e la conversazione non parte — l'agente non arriva
+nemmeno a scegliere uno strumento. Riaccendere la ricerca era comunque necessario (senza, non
+avrebbe funzionato nulla neanche dopo), ma da solo non sblocca Emanuela.
+
+**La correzione che serve è spegnere `MCP Dynamics 365 ERP`**, come era il 17/11. Non l'ho
+fatto: l'ha riacceso Chiara e va chiesto a lei prima di rimetterlo com'era.

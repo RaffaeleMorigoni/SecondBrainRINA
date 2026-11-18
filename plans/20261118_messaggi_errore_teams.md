@@ -116,3 +116,41 @@ Scusa per il falso allarme — e la domanda di fondo resta, ma senza il sottinte
 flussi? Tenerli entrambi mezzi attivi è quello che ci ha portato qui.
 
 Raffaele
+
+---
+
+## 4. Correzione sul testo della rettifica, e le due call
+
+**Equivoco da non ripetere.** Il "dopo le 15:30" di Chiara riguardava **quando fissare una
+riunione con Gradilone**, non quando far riprovare l'agente. Avevo infilato nella rettifica un
+chiarimento sull'ora UTC del messaggio d'errore che non c'entrava nulla: **va tolto.** La
+versione buona della rettifica è quella della sezione 3, più questa riga finale:
+
+> Emanuela può riprovare quando vuole.
+
+### Riunione con Gradilone
+
+> Sulla riunione con Gradilone: per me va bene dopo le 15:30, dimmi tu il giorno. Avrei tre
+> cose da portare: l'errore di oggi e com'è stato chiuso, il criterio PS/SE con la matrice che
+> in Dynamics è quasi vuota, e il difetto della società che è ancora aperto ed è il più serio
+> dei tre.
+
+La seconda parte serve solo se vogliamo orientare noi l'ordine del giorno.
+
+### Call di Emanuela sull'utenza tecnica — 19/11, 9:30
+
+Emanuela ha fissato una call per spiegare le motivazioni dell'utenza tecnica e avere il nostro
+ok a procedere. È uno dei due punti che bloccano la data di produzione (§21).
+
+**Da chiedere, visto quello che è successo oggi:**
+
+1. **con quale utenza girano i flussi** una volta in produzione. Oggi `RINA - Search Items` e
+   gli altri girano con le credenziali dell'autore: la schermata di pubblicazione lo dice
+   esplicitamente (*"Your agent runs tools that use the author's credentials"*). Se l'autore
+   è una persona, il giorno che quella persona lascia il progetto l'agente si ferma;
+2. **i permessi in F&O**: l'utenza tecnica deve leggere `ReleasedProductsV2`, `ProductsV2` e
+   la matrice di contabilizzazione in **tutte** le legal entity, non solo in una. È il
+   requisito che si lega direttamente al difetto della società;
+3. **il DLP**: se la policy dell'ambiente blocca il connettore Fin & Ops per gli utenti
+   normali — come è successo oggi a Emanuela — l'utenza tecnica va messa in condizione di non
+   incapparci, altrimenti il problema si ripresenta in produzione con tutti gli utenti.

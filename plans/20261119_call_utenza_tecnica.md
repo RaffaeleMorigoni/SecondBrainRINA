@@ -132,6 +132,67 @@ torna indietro e si riparte.
 
 ---
 
+## L'alternativa: far leggere F&O con l'identita' dell'utente finale
+
+Questa domanda in call arrivera', e conviene portarla noi: **si potrebbe evitare l'utenza
+tecnica facendo in modo che la ricerca su F&O giri con le credenziali dell'utente che fa la
+domanda?**
+
+**Tecnicamente si.** Copilot Studio permette di configurare la connessione di uno strumento
+in due modi: con le credenziali di chi ha creato l'agente (e' il modo attuale — lo dichiara
+la schermata di pubblicazione, *"Your agent runs tools that use the author's credentials"*),
+oppure con **autenticazione dell'utente finale**, dove ciascun utente si collega con la
+propria identita' al primo uso.
+
+**E in un paio di aspetti sarebbe anche meglio.** Vale riconoscerlo, non difendere la nostra
+proposta per partito preso:
+
+- la sicurezza di F&O lavorerebbe da sola: ogni utente leggerebbe solo quello a cui ha
+  diritto, nella propria legal entity, senza che l'agente debba filtrare nulla;
+- la tracciatura in Dynamics sarebbe per persona, non tutta a nome di un'utenza di servizio;
+- il ripiego sulla societa' predefinita, che oggi e' il nostro difetto aperto, diventerebbe
+  **molto meno sbagliato**: ripiegherebbe sulla societa' predefinita dell'utente, che per la
+  maggior parte delle persone e' quella giusta. Non sostituisce la correzione — chi cambia
+  legal entity in F&O vedrebbe ancora la propria predefinita — ma l'errore smetterebbe di
+  essere sistematico.
+
+**Perche' comunque non sostituisce la richiesta.** Qui sta il punto da far passare: quello
+che chiamiamo "utenza" sono **due problemi distinti**, e l'autenticazione utente ne risolve
+solo uno.
+
+1. **Chi legge Dynamics.** Questo lo risolve, ed e' il merito sopra.
+2. **Chi possiede e pubblica agente, flussi e soluzione.** Questo **non lo tocca affatto.**
+   Anche con l'autenticazione utente, l'agente e i cinque flussi restano intestati al mio
+   account personale. Il giorno che si disattiva, i flussi restano orfani, la soluzione non
+   e' piu' aggiornabile e nessuno in RINA puo' pubblicare una correzione. Ed e' esattamente
+   il problema per cui ci serve l'utenza: **il deploy in produzione.**
+
+**E nel breve costa di piu', non di meno.** Tre cose concrete:
+
+- **la policy DLP va comunque adeguata, e per tutti.** Oggi blocca la connessione verso Fin &
+  Ops: con l'autenticazione utente servirebbe consentirla a ogni utente, non a una sola
+  utenza. Chiediamo a Sicurezza piu' di quanto chiediamo adesso;
+- **ogni utente deve poter usare un connettore premium**, quindi la licenza va verificata
+  persona per persona invece che una volta sola;
+- **ogni utente vedrebbe la richiesta di consenso al primo uso** — e' letteralmente la
+  finestra *"Connettiti per continuare"* che ieri, con il DLP attuale, ha prodotto l'errore
+  di Emanuela in Teams. Chi la rifiuta non riceve risposta, e diventa una segnalazione.
+
+**Come la metterei in call**, in due frasi: *"non stiamo chiedendo un'utenza tecnica per
+scavalcare i permessi degli utenti. Stiamo chiedendo un proprietario. Chi legge Dynamics e'
+una decisione separata, e se preferite farla fare a ciascun utente ne discutiamo volentieri
+— ma va vista con Sicurezza e con le licenze, e non prima di aver chiuso il difetto della
+societa'."*
+
+Cosi' il tema non sembra un'alternativa che abbiamo ignorato, ed e' loro la scelta sul punto
+che li riguarda.
+
+*(Da verificare prima di prometterlo: che lo strumento sul connettore Fin & Ops in questo
+agente supporti l'autenticazione utente e con quale licenza. Se in call lo chiedono, dire
+che va verificato, non che si puo'.)*
+
+---
+
 ## Le domande da fare a loro
 
 1. account utente o identità applicativa (service principal)? Il secondo è preferibile:

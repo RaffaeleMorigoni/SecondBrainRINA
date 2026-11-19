@@ -11,6 +11,27 @@ cui le persone lo usano.
 
 ---
 
+## Due call, due registri — e l'ordine conta
+
+**Prima Emanuela (PM RINA), poi Avanade (partner).** Non e' un dettaglio di agenda: quello
+che si concorda con Emanuela diventa la cornice in cui Avanade riceve la richiesta.
+
+| | Emanuela | Avanade |
+|---|---|---|
+| cosa le/gli serve | **perche'**, in termini di rischio di progetto | **come**, in termini di piattaforma |
+| cosa otteniamo | l'ok al principio: il proprietario non puo' essere una persona fisica esterna | la fattibilita' e i tempi: DLP, licenze, ruoli, chi crea l'utenza |
+| registro | nessun nome di componente, nessun errore tecnico | tutto il dettaglio, errore di ieri compreso |
+| cosa NON fare | non entrare nel merito di DLP e connettori: non e' la sua decisione | non presentare come deciso cio' che va deciso con loro |
+
+**La frase che tiene insieme le due call**, da dire a Emanuela e da ripetere ad Avanade:
+*"il principio lo concordiamo con te, il come lo mettiamo a terra con Avanade."* Cosi'
+Avanade non riceve una decisione presa sopra la loro testa — che e' il modo piu' rapido per
+far diventare lenta una cosa semplice.
+
+---
+
+# Call 1 — con Emanuela (PM RINA)
+
 ## La motivazione, in una frase
 
 Oggi l'agente, i cinque flussi e tutte le loro connessioni sono **intestati a una persona
@@ -210,3 +231,61 @@ che va verificato, non che si puo'.)*
 Nessuna data. L'utenza tecnica è uno dei cinque punti aperti: restano il difetto della
 società, l'ambiente di pre-produzione, il criterio PS/SE e la decisione sulle società senza
 catalogo nuovo. I primi due sono tecnici e si chiudono; gli altri due sono decisioni loro.
+# Call 2 — con Avanade
+
+Qui il registro cambia del tutto: sono **pari tecnici**, conoscono la piattaforma meglio di
+chiunque altro nella catena, e con buona probabilita' **governano loro ambiente, policy DLP e
+licenze**. Non vanno convinti del perche': va concordato il come, e vanno fatte le domande a
+cui solo loro possono rispondere.
+
+## L'impostazione da tenere
+
+**Non e' una segnalazione, e' una richiesta di configurazione.** L'agente oggi e' intestato
+al mio account perche' in UAT era la via naturale, non perche' qualcuno abbia sbagliato. Per
+la produzione serve un proprietario non nominale: e' una cosa che si fa una volta e non si
+ritocca.
+
+**Non presentare nulla come deciso.** La formula: *"con Emanuela abbiamo concordato il
+principio — il proprietario non puo' essere un consulente esterno. Come lo realizziamo e'
+vostro terreno, e su tre punti mi serve la vostra lettura."*
+
+**L'autenticazione utente finale: tiratela fuori noi.** La conoscono, e se non la nominiamo
+sembra che non ci abbiamo pensato. Dirla come l'abbiamo scritta sopra: risolve chi legge
+Dynamics, non chi possiede e pubblica, e nel breve chiede piu' al DLP e alle licenze. Poi
+chiedere la loro opinione davvero — se hanno un modello standard, il loro vince sul nostro.
+
+## Le tre domande che decidono i tempi
+
+1. **La policy DLP dell'ambiente: chi la governa e cosa consente oggi?** Il connettore
+   Fin & Ops e' bloccato — ieri un utente in Teams ha ricevuto `DataLossPreventionViolation`
+   perche' l'agente, con il server MCP acceso e non connesso, chiedeva una connessione che la
+   policy non ammette. Ho risolto spegnendo l'MCP e ripubblicando, ma **la policy resta come
+   e'**: va sistemata prima del passaggio all'utenza tecnica, altrimenti ci ritroviamo lo
+   stesso errore con l'utenza nuova.
+2. **Chi crea l'utenza e con quale licenza?** Serve Power Automate e Copilot Studio, piu' i
+   ruoli F&O in **sola lettura su tutte le legal entity**. Il punto critico e' questo: se
+   nasce con una legal entity sola, si torna indietro e si riparte.
+3. **Come ci consegnate le credenziali?** Non per mail e non in chat. Sessione condivisa con
+   un vostro referente, oppure un vault. Se avete una procedura vostra, usiamo quella.
+
+## Il tema su cui stare leggeri
+
+L'ambiente ha due cose che vengono da prima di me e di cui **non conosco la storia**: il
+server MCP Dynamics acceso ma in stato *Not connected*, e **quattro flussi scollegati
+dall'agente dal 07/10**. Hanno probabilmente la stessa radice.
+
+Chiederlo come domanda, non come rilievo: *"l'MCP doveva sostituire i quattro flussi storici,
+o si sono scollegati in un aggiornamento?"* La risposta cambia cosa teniamo e cosa buttiamo —
+e se e' una scelta loro, la rispettiamo.
+
+**Da non fare:** portare ad Avanade l'elenco dei sei difetti corretti come se fosse un
+bilancio. Serviva a noi per capire, non a loro per rispondere.
+
+## Cosa deve uscire dalla call
+
+- chi crea l'utenza, e in che ordine rispetto all'adeguamento del DLP;
+- se l'autenticazione utente finale e' un modello che loro userebbero, e per quale parte;
+- una data indicativa per avere l'utenza utilizzabile in UAT — **non** una data di rilascio.
+
+---
+

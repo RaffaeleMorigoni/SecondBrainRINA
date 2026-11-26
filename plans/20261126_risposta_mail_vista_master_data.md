@@ -64,3 +64,40 @@ Fatemi sapere e ci organizziamo.
 
 Grazie,
 Raffaele
+
+---
+
+## Prima però: chiarimento a Emanuela
+
+Scelta del 26/11: non rispondere subito al business, ma chiedere a Emanuela cosa intenda
+la richiesta. Il nodo è una sola ambiguità, e cambia completamente la risposta:
+
+- **l'agente** interroga la vista Master Data → **è già così**, niente da fare;
+- **il richiedente di RDA** naviga la vista **di persona** in Dynamics → tutt'altro tema:
+  autorizzazioni, e il problema della vecchia codifica visibile.
+
+### Testo del messaggio
+
+Ciao Emanuela,
+
+prima di rispondere al business volevo chiarire un punto della richiesta, perché a seconda
+di come la leggo la risposta è molto diversa.
+
+Quando dicono «usare la vista di Dynamics dei Master Data che i richiedenti di RDA
+dovrebbero comunque poter navigare», intendono:
+
+1. che **l'agente** interroghi quella vista invece dei file? In questo caso ti anticipo che
+   già lo fa: l'agente cerca gli articoli direttamente nei Master Data di Dynamics, e i
+   file servono ad altro (la corrispondenza fra vecchia e nuova codifica, e CAPEX/OPEX).
+   Oppure
+2. che sia **l'utente** ad andare a consultare la vista di persona in Dynamics, e quindi
+   l'agente non c'entri?
+
+Te lo chiedo perché nel secondo caso c'è una conseguenza che credo non abbiano presente:
+nel catalogo ci sono ancora voci con la vecchia codifica, che oggi l'agente filtra e non
+mostra. Se l'utente naviga la vista direttamente le vede, e la visibilità si allarga invece
+di restringersi — l'opposto di quello su cui hanno appena dato l'ok.
+
+Se mi dici qual è dei due preparo la risposta.
+
+Grazie!

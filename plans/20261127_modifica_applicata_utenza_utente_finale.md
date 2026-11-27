@@ -64,15 +64,30 @@ quello preesistente e non correlato:
   tabella. Non è un guasto: è il comportamento richiesto. Fino a ieri i flussi
   non fallivano mai perché viaggiavano sulla mia utenza.
 
-## Due cose lasciate come stavano, da decidere
+## Seconda passata — "Use flow author's connection for new actions"
 
-1. **"Use flow author's connection for new actions"** è rimasto **spuntato** su
-   tutti e cinque. Riguarda le azioni aggiunte in futuro, non quelle attuali.
-   Lasciarlo spuntato significa che una nuova azione tornerebbe in silenzio
-   sulla connessione dell'autore. Da togliere, ma è una scelta che non ho fatto
-   di mia iniziativa.
-2. **Ripubblicazione dell'agente**: la modifica è fuori dall'agente e l'avviso è
-   già rientrato senza pubblicare. Non ho pubblicato.
+Spunta **tolta su tutti e cinque** i flussi, nello stesso pannello, sezione
+**New Connections**. Serve a impedire che un'azione aggiunta in futuro torni in
+silenzio sulla connessione dell'autore.
+
+Verifica su ciascun flusso, dopo ricarica completa della pagina e riapertura del
+pannello, leggendo lo stato reale della casella:
+
+| # | Flusso | `Use flow author's connection` | Connessione |
+|---|---|---|---|
+| 1 | RINA - Search Items | deselezionata | Provided by run-only user |
+| 2 | RINA - Get Item Accounting Types | deselezionata | Provided by run-only user |
+| 3 | RINA - Item Purchase History | deselezionata | Provided by run-only user |
+| 4 | RINA - Get Category Accounts | deselezionata | Provided by run-only user |
+| 5 | RINA - Check Vendor | deselezionata | Provided by run-only user |
+
+Il pannello di ciascun flusso ora riporta *"Run-only users will be asked to
+provide their own connection"*.
+
+## Rimasto da decidere
+
+**Ripubblicazione dell'agente**: la modifica è fuori dall'agente e l'avviso sulle
+credenziali dell'autore è già rientrato senza pubblicare. Non ho pubblicato.
 
 ## Da provare sul campo
 

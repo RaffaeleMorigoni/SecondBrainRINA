@@ -40,6 +40,22 @@ La verifica non è stata fatta a schermo subito dopo il salvataggio, ma
 ricaricando la pagina da zero e riaprendo il pannello, per non prendere per
 buono uno stato solo lato client.
 
+## Cosa NON è stato toccato
+
+Precisazione, perché nella verifica compaiono due caselle per flusso e si
+prestano a essere confuse:
+
+- **`Enabled`** è il toggle di accensione del flusso. È rimasto **attivo su tutti
+  e cinque** — controllato anche dalla lista *My flows*, dove i cinque toggle
+  sono tutti accesi. Non è mai stato toccato.
+- **`Use flow author's connection for new actions`** è la casella portata a
+  deselezionata. È l'unica delle due su cui sono intervenuto.
+
+Restano invariati anche: la definizione dei flussi, i trigger, le azioni e i
+loro input (`Keywords`, `UserEmail`, `CompanyId` compresi), i proprietari e i
+run-only user. **L'unica cosa che cambia è con quale utenza le letture arrivano
+a F&O.**
+
 ## Conferma indipendente in Copilot Studio
 
 Prima della modifica la scheda **Channels** dell'agente mostrava l'avviso

@@ -96,3 +96,71 @@ timeout va rieseguito da solo.
 sull'**agente custom**, cioè sul percorso vecchio. Non misura i tool che ho spostato sul
 sidecar. Serve a dire se abbiamo rotto qualcosa di quello che già funzionava, non a
 validare la migrazione.
+
+---
+
+# Esito della suite: **crollo, e la causa è il difetto `CompanyId`**
+
+Run `261128_1958`, 50 casi su 50, 9 minuti e 22 secondi.
+
+| | 08/10 | 09/10 ripristino | 09/10 + regola | **28/11 oggi** |
+|---|---|---|---|---|
+| Answer quality | 82% | 78% | 80% | **36%** |
+| Meaning match | 52% | 60% | 52% | **6%** |
+
+**Questo non è rumore.** La banda di oscillazione documentata è 78-82 e 52-64; qui siamo a
+36 e 6. Pass 1, Fail 30.
+
+## La causa, dichiarata dal giudice stesso
+
+Primo caso aperto (acquisto di un servizio di consulenza informatica):
+
+> **Not answered:** The agent response does not try to help with the user's request to buy
+> an IT consulting service. **It only mentions that the company ID is filled automatically,
+> which is unrelated to the request.**
+
+Secondo caso (richiesta di codici articolo):
+
+> **Not answered:** The agent response does not provide any of the requested item codes and
+> **instead asks for unrelated session information**, so it does not attempt to help with
+> the question.
+
+Due casi su due: l'agente **non risponde e chiede la società**. È esattamente il
+comportamento che avevo visto stamattina nel riquadro di test di Copilot Studio
+(`20261128_test_connessione_utente_finale.md`), e che avevo derubricato a difetto noto che
+"viene a galla". La suite ne misura il costo: **da 80% a 36%**.
+
+## Perché è successo adesso
+
+`CompanyId`, sull'agente custom, è su *Dynamically fill with AI* con la descrizione
+*"Filled automatically by the agent, never ask the user. Leave empty to fall back to the
+user default company."* Finché la connessione era la mia, il modello taceva e il fallback
+silenzioso faceva il resto. Da quando la connessione è passata all'invoker, il modello ha
+cominciato a chiedere. In un canale conversazionale qualcuno può rispondere; **nella
+valutazione a risposta singola no, e il caso muore lì**.
+
+## Dove si vede e dove no
+
+- **In F&O**: non si vede. Il sidecar risponde regolarmente, perché là il tool è un altro e
+  il fallback funziona.
+- **Nel riquadro di test e nella valutazione**: si vede, ed è devastante.
+
+Ennesima conferma della lezione già in memoria: **la conferma in un canale non vale per
+gli altri.**
+
+## La correzione che proporrei
+
+Togliere `CompanyId` da *Dynamically fill with AI* sull'agente custom. Non ha senso
+chiedere a un modello un dato che non può conoscere. Due vie:
+
+1. **Custom value con stringa vuota** — deterministico, fa scattare il fallback sulla
+   società predefinita dell'utente, cioè il comportamento che la suite misurava a 80%.
+2. **Rimuovere l'input dal tool** se il flusso lo tollera vuoto.
+
+Poi **rieseguire la suite due volte**, come prescrive la memoria, prima di dichiarare
+chiusa la regressione.
+
+## Nota di metodo
+
+La suite ha fatto il suo mestiere: un difetto che in F&O non si vede, e che stamattina
+avevo considerato secondario, qui si è rivelato il più costoso della giornata.

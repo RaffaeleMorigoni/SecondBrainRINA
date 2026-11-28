@@ -64,3 +64,69 @@ diversa da RSPA e pone la stessa domanda. Due esiti possibili, entrambi informat
 
 Finché quella prova non è fatta, il risultato onesto è: **l'impianto è corretto e non ha
 rotto nulla, ma l'identità dell'utente finale non è ancora dimostrata sul campo.**
+
+---
+
+# Aggiornamento — ho guardato dentro le run. La risposta è no.
+
+Alla domanda "siamo sicuri?" la risposta, adesso che ho aperto il dettaglio delle
+esecuzioni in Power Automate, è **no, e abbiamo la prova del contrario**.
+
+Il trigger *When an agent calls the flow* di ogni run di oggi riporta questo errore:
+
+> **InvokerConnectionOverrideFailed**
+> Failed to parse invoker connections from trigger 'manual' outputs. Exception: Could not
+> find property `headers.X-MS-APIM-Token…` in the trigger outputs. Workflow connection
+> references `["shared_dynamicsax"]` will use invoker runtime source.
+
+Letto in italiano: il runtime **sa** che la connessione Fin & Ops deve venire dall'invoker
+— la nostra modifica di ieri c'è, è registrata — ma **il token dell'utente non è arrivato
+nel trigger**, quindi l'override non è stato applicato.
+
+Non è un caso isolato: stesso errore su più run della stessa sessione (es.
+`08584057330448494629914698343CU24` e `08584057331341577314424576164CU24`), tutte di oggi.
+
+## Cosa spiega
+
+Tutto quello che mi era sembrato positivo stamattina si spiega con questo, e non depone
+a favore:
+
+| Osservazione | Lettura corretta |
+|---|---|
+| Nessuna scheda di consenso in F&O | Non serviva: l'identità dell'utente non è mai entrata in gioco |
+| Non ha chiesto la società | Il fallback è scattato sulla società predefinita della **mia** connessione |
+| Run tutte *Succeeded* | Sono riuscite perché hanno usato la mia connessione |
+| Dati di RSPA | È la **mia** società |
+
+E spiega anche la differenza con ieri: nel riquadro di test di Copilot Studio la scheda
+*"Userò le tue credenziali"* **compariva**, perché lì il canale il token lo passa. Dal
+Copilot di F&O no.
+
+## La causa, e perché era prevedibile
+
+Nei canali dell'agente **non c'è Dynamics 365 F&O**: ci sono solo Microsoft 365 e Teams.
+La documentazione Microsoft dice che i flussi girano con le credenziali dell'utente
+*"in a supported authenticated agent"* e *"in a supported channel"*. Il pannello Copilot
+di F&O, per come l'agente è oggi configurato, **non è uno di quei canali**: invoca il
+flusso senza passare il token dell'utente.
+
+Quindi la modifica di ieri è corretta ma **non sufficiente**: è a posto il lato Power
+Automate, manca il lato canale.
+
+## E togliere la mia connessione?
+
+Non risolve, e non conviene. Il problema non è che la mia connessione venga "preferita":
+è che **l'identità dell'utente non arriva proprio**. Togliendola, le run non comincerebbero
+a usare quella dell'utente — fallirebbero e basta, e con loro l'agente in UAT. Sarebbe un
+modo per rendere visibile il problema, ma il problema è già visibile, scritto nero su
+bianco nel log della run. Serve a nulla rompere l'ambiente per confermarlo.
+
+## Cosa resta da fare
+
+1. **Capire come l'agente viene invocato dal Copilot di F&O** e se quel percorso può
+   passare il token dell'utente. È la domanda da portare a Microsoft o al partner.
+2. Finché non è risolto, **le letture in F&O continuano a girare con la mia utenza**, e
+   va detto a RINA: il requisito sui coni di visibilità non è soddisfatto.
+3. La prova con la seconda utenza (`20261128_richiesta_prova_seconda_utenza.md`) adesso
+   serve a confermare questa diagnosi, non più a validare la modifica: se quella persona
+   vede articoli di **RSPA**, è la conferma definitiva.

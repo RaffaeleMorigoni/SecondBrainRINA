@@ -164,3 +164,76 @@ chiusa la regressione.
 
 La suite ha fatto il suo mestiere: un difetto che in F&O non si vede, e che stamattina
 avevo considerato secondario, qui si è rivelato il più costoso della giornata.
+
+---
+
+# Correzione applicata e due run di conferma
+
+## Cosa ho cambiato
+
+Agente custom `RINA Procurement & MMD Assistant`, tool `RINA - Search Items`: **rimosso
+l'input `CompanyId`**. Era l'unico tool dei cinque ad averlo. Non l'ho messo a valore vuoto
+perché il campo *Custom value* esige un valore (`Missing required property 'Value'`) e la
+scheda *Formula* del selettore non era raggiungibile nella larghezza di finestra attuale:
+rimuovere la riga ottiene lo stesso effetto in modo più pulito — l'input non viene passato
+e il flusso usa il fallback sulla società predefinita dell'utente.
+
+Salvato e **agente ripubblicato**.
+
+## I due run
+
+| | prima | run 1 `261128_2034` | run 2 `261128_2046` |
+|---|---|---|---|
+| Answer quality | 36% | **20%** | **20%** |
+| Meaning match | 6% | **8%** | **8%** |
+| Pass / Fail | 1 / 30 | 2 / 38 | 2 / 38 |
+
+Nella run 2 ho anche **selezionato esplicitamente la connessione** Fin & Ops nel dialog
+*Manage profile and connections* (c'erano tre connessioni `C_110912@rina.org`, tutte
+verdi). **Non ha cambiato nulla**: numeri identici. Due run consecutive con gli stessi
+valori: è segnale, non la variabilità documentata.
+
+## La correzione ha funzionato. Il problema è un altro.
+
+Il caso che prima falliva con *"it only mentions that the company ID is filled
+automatically"* adesso è:
+
+- **Answer quality: Pass**
+- Tools: **SearchItems** (il tool viene invocato)
+- Meaning match: Fail 0 — *"The Agent answer is in English, but the Expected response is
+  in Italian"*
+
+Quindi il difetto `CompanyId` **è chiuso**: l'agente non chiede più la società e usa lo
+strumento. Resta un problema di lingua, che è un difetto noto e separato.
+
+## Il blocco vero: nella valutazione la connessione non si stabilisce
+
+Sugli altri casi il verdetto ora dice:
+
+> **Not answered:** The agent response does not provide any information about the requested
+> code or service. **It only asks the user to connect and verify credentials.**
+
+È la scheda di consenso. In F&O un utente la vede e preme Consenti; **nella valutazione a
+risposta singola non c'è nessuno che possa farlo**, e il caso muore. Selezionare la
+connessione nel profilo di esecuzione non basta.
+
+**Conseguenza da mettere agli atti: finché i flussi restano su *Provided by run-only user*,
+la suite di regressione in Copilot Studio non è utilizzabile come strumento di misura.**
+Non è un difetto dell'agente: è lo strumento di test che non sa superare il passo di
+consenso. È un costo collaterale della scelta sull'identità utente, e va deciso:
+
+1. **Tenere l'identità utente e rinunciare alla suite automatica**, tornando alla verifica
+   manuale dei casi in F&O (più lenta, meno sistematica).
+2. **Un secondo set di flussi con connessione fissa**, dedicato alla sola valutazione.
+   Costoso da mantenere allineato, e misurerebbe un percorso diverso da quello in esercizio.
+3. **Verificare con Microsoft** se il profilo di valutazione può portarsi dietro una
+   connessione già autorizzata: il dialog lascia pensare di sì, ma nei fatti non ha
+   funzionato.
+
+## Quello che resta aperto, in ordine
+
+1. La scelta qui sopra: **suite automatica o identità utente**. Oggi non si hanno entrambe.
+2. La lingua: l'agente risponde in inglese nel canale di valutazione.
+3. `SE105001.0001` che ricompare nel caso canonico in F&O.
+4. Le due società incoerenti fra `Item Purchase History` (RSSE) e `Check Vendor` (RSPA).
+5. I tool dell'agente custom ancora attivi accanto a quelli del sidecar.

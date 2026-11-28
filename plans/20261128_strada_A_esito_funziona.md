@@ -78,3 +78,62 @@ sidecar**, non in un agente custom invocato da fuori.
 - Resta da decidere cosa fare dell'agente custom `RINA Procurement & MMD Assistant`: se i
   tool stanno nel sidecar, il suo ruolo cambia. Finché entrambi sono attivi il sidecar ha
   due strade per la stessa domanda e può scegliere quella vecchia.
+
+---
+
+# Chiusura: connessione autorizzata, dati arrivati, **errore sparito**
+
+## 1. La connessione
+
+Dal link *Apri gestione connessione* si apre la pagina **Manage your connections** di
+Copilot Studio, intestata a `C_110912@rina.org`, con l'elenco per tool:
+
+| Tool | Stato prima |
+|---|---|
+| Fin & Ops Apps (Dynamics 365) ×2 | Connected |
+| **RINA - Search Items** | **Not Connected** |
+| RINA - Create RDA Draft | Stale |
+| RINA - Get Item Accounting Types | Not Connected |
+| RINA - Get Category Accounts | Not Connected |
+| RINA - Check Vendor | Not Connected |
+
+Nota: **è un elenco per utente**. Ogni persona che userà l'agente vedrà il proprio, e
+dovrà autorizzare le proprie connessioni. È esattamente il comportamento che serviva.
+
+Fatto *Connect* su `RINA - Search Items` → la finestra propone la connessione Fin & Ops a
+nome `C_110912@rina.org` → *Submit*. Ora risulta **Connected**.
+
+## 2. I dati
+
+Riposta la domanda in F&O. L'agente ha risposto con l'elenco, e **la lista è diversa e più
+completa** di quella che tornava prima:
+
+> SE356001.0001 Corsi di lingua · SE356002.0001 Corsi informatici · SE356003.0001 Corsi
+> HSSE · SE356004.0001 Corsi formazione professionale · SE356005.0001 Corsi di management
+> · SE356006.0001 Corsi soft skill · PS101002.0020 CORSI ENEL …
+
+## 3. La prova definitiva
+
+Run `08584057284693441120785655191CU11`, 28/11 ore 16:06, 29 secondi, **Succeeded**.
+
+**Il trigger `When an agent calls the flow` ha la spunta verde e nessun messaggio di
+errore.** `InvokerConnectionOverrideFailed`, che compariva su *ogni* run fino a mezz'ora
+fa, **non c'è più**.
+
+Questo chiude la catena: la connessione dell'invoker viene applicata, le letture su
+Dynamics arrivano con l'utenza di chi pone la domanda, **dal pannello Copilot di F&O**.
+
+## Cosa resta
+
+1. **Gli altri quattro flussi**: `Check Vendor`, `Get Item Accounting Types`,
+   `Get Category Accounts`, `Create RDA Draft` (quest'ultima è *Stale*, da rivedere).
+   Vanno agganciati all'agente del sidecar allo stesso modo, con `UserEmail` =
+   `User.PrincipalName` e `CompanyId` = `Global.PA_Copilot_ServerForm_UserContext`.
+2. **L'agente custom `RINA Procurement & MMD Assistant`**: finché i suoi tool restano
+   attivi, il sidecar ha due strade per la stessa domanda e può ancora prendere quella
+   vecchia. Da decidere se spegnere i suoi tool o dismetterlo.
+3. **La prova con una seconda utenza** resta utile, ma cambia di nuovo scopo: non serve
+   più a sapere *se* funziona, serve a vedere **cosa vede un'altra persona** — che è poi
+   la domanda di business.
+4. Il difetto `CompanyId` **è risolto** per questo tool: la società arriva dal contesto
+   della sessione, non dall'AI.

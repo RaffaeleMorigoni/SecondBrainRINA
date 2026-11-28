@@ -73,3 +73,30 @@ con un'utenza di servizio, o si sposta l'uso dell'agente su Teams.
 Finché il punto non è chiuso, **le letture dal pannello Copilot di F&O girano con la mia
 utenza**, e il requisito sui coni di visibilità non è soddisfatto lì. In Teams va verificato,
 ma la documentazione dice che è supportato.
+
+---
+
+## Esito del punto a — ripubblicazione: **non ha risolto**
+
+Fatto oggi, 28/11, subito dopo la ricerca documentale.
+
+1. Copilot Studio → **Publish** (senza *Force newest version*, per non interrompere le
+   conversazioni in corso su Teams). Esito: *Published 11/28/2026*, Agent status **Ready**.
+   La pubblicazione precedente era del 18/11.
+2. Rifatta la stessa domanda dal pannello Copilot di F&O, società RSPA.
+3. L'agente ha **risposto regolarmente**, di nuovo senza chiedere la società e senza
+   mostrare la scheda di consenso.
+4. Aperta la run corrispondente (`08584057304636779517860020582CU06`, 26 s):
+   **`InvokerConnectionOverrideFailed` è ancora lì, identico.**
+
+Quindi l'ipotesi dei metadati non allineati nel chiamante **è da scartare**: l'agente è
+stato ripubblicato e il comportamento non cambia di una virgola. Non era quello.
+
+Resta in piedi la spiegazione del canale: il sidecar di F&O non manda l'header
+`X-MS-APIM-Token`, e non lo manda perché non è un canale che supporta l'autenticazione
+utente per i tool.
+
+**Prossimo passo: il punto b — provare in Teams.** È l'unico modo che ho per separare le
+due cose con la mia sola utenza: stesso agente, stessi flussi, stessa persona, canale
+diverso. Se in Teams l'errore non compare, la diagnosi è chiusa senza bisogno di nessun
+altro.

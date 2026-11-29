@@ -188,3 +188,35 @@ riuscite in un minuto e la conversazione resta appesa.
 **Metodo:** per giudicare una risposta dell'agente, interrogare F&O via OData dalla console
 della tab F&O (`fetch("/data/<Entita>?$filter=...&cross-company=true")`). E' l'unico metro
 affidabile.
+
+## 29/11/2026 — il flusso NON puo' ricavare la societa' di sessione da solo
+
+Verificato e chiuso. La societa' di sessione e' **stato del client F&O** (il `?cmp=` nell'URL
+del browser). Un flusso apre una connessione server separata, che non ha legame con quella
+finestra: l'informazione non esiste da quel lato.
+
+Prove:
+- `SystemUsers.Company` = **RSPA** mentre la sessione era su **RSSE**: e' la preferenza
+  statica, non la sessione. Ed e' gia' il valore del fallback.
+- Delle **5350** entita' OData dell'ambiente, **nessuna** espone la societa' di sessione.
+- Doc OData: *"By default, OData returns only data that belongs to the user's default company"*.
+- `GETCURRENTCOMPANY()` esiste ma e' funzione **Electronic Reporting**, non raggiungibile da
+  un flow.
+- Doc *Use application context with Copilot*: `Global.PA_Copilot_ServerForm_UserContext` e'
+  un *"base component of the **Copilot in Finance and Operation** chatbot"*, impostato "for the
+  user's Copilot session" -> **appartiene al sidecar**. Conferma indipendente del rifiuto di
+  Power Fx nell'agente figlio.
+
+**Corollario architetturale:** l'unico ponte fra la sessione F&O e Copilot e' il sidecar. Chi
+non passa dal sidecar quella informazione non ce l'ha.
+
+## Strada da provare: le Instructions della relazione padre->figlio
+
+Nel sidecar, scheda **Agents** -> agente figlio -> **Instructions**, c'e' scritto che il figlio
+riceve `scopedRequest` e `UserLanguage`. **Il padre passa gia' contesto al figlio per questa
+via, e la lingua viaggia cosi'.** Lo stesso canale potrebbe portare la societa'.
+
+Da verificare: (a) se nelle Instructions si possano **interpolare variabili** del padre o se
+restino testo letterale; (b) se il figlio sappia poi passare il valore al tool con
+*Dynamically fill with AI* — modalita' che il 28/11 falliva, ma allora il valore non era nel
+prompt, mentre cosi' ci sarebbe.

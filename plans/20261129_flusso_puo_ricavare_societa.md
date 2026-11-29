@@ -298,3 +298,82 @@ da sciogliere: e' li' che si chiude o non si chiude il difetto.
   default dell'utente, che e' proprio RSPA.
 - Il difetto quindi non e' chiuso, ma e' circoscritto meglio di stamattina: non e'
   l'instradamento a essere imprevedibile, e' il figlio che non riceve il contesto.
+
+## Addendum 4 — 29/11 sera: trovata la copia che gira davvero
+
+Cercando dove il figlio dichiari i suoi input e' emerso che **l'agente che risponde in F&O non
+e' l'agente standalone su cui ho lavorato oggi**.
+
+### Il sidecar contiene una copia propria del figlio
+
+In `.../bots/679d8694.../agents/b4a1f29d-.../details` non c'e' un rimando all'agente
+`dfd051a3`: c'e' una **copia incorporata** con Details, Instructions, Knowledge, **Tools**,
+Inputs e Outputs tutti suoi. Due prove che e' una copia e non un riferimento:
+
+- le **istruzioni sono diverse**. Lo standalone dice *"You receive: Task, GlobalLegalEntity,
+  UserLanguage"*; la copia dentro il sidecar parla di *"scopedRequest: the exact request
+  delegated by the parent agent"*;
+- i **tool sono diversi**. Lo standalone ne ha sei (fra cui `RINA - Check Vendor`,
+  `RINA - Get Category Accounts`, `RINA - Item Purchase History`); la copia ne ha quattro:
+  `MCP Dynamics 365 ERP Procurement & MMD`, `RINA - Category Ledger Accounts`,
+  `RINA - Get Item Accounting Types`, `RINA - Search Items`.
+
+### Il difetto, finalmente senza ambiguita'
+
+Il `RINA - Search Items` della copia (`actions/d635bcb0-2ff7-41d5-a412-89fc724683ab`)
+dichiara **due soli input**:
+
+| Input | Fill using | Value |
+|---|---|---|
+| Keywords * | Dynamically fill with AI | |
+| UserEmail * | Custom value | `User.PrincipalName` |
+
+**Nessun CompanyId.** Sono esattamente i due campi `text` e `text_1` che compaiono in tutti i
+body a due campi. Non e' un valore che si perde per strada: e' un parametro che **il tool non
+espone**.
+
+E lo espone cosi' mentre, nella stessa pagina, le istruzioni dell'agente ordinano:
+*"Always pass GlobalLegalEntity as the CompanyId input when calling the item search tool"*, e
+il padre gli passa diligentemente `CompanyId = Global.PA_Copilot_ServerForm_UserContext.dataAreaId`.
+**Al modello viene comandato di passare un input che non esiste.** Nessuna istruzione puo'
+rimediare a una firma che non ha quel campo.
+
+### Quattro copie dello stesso tool, piu' una fuori
+
+La scheda Tools del sidecar elenca 15 tool, con una colonna **"Available to"** che dice a
+quale agente ciascuno appartiene. `RINA - Search Items` compare **quattro volte**:
+
+| # | Available to | Stato |
+|---|---|---|
+| 1 | Copilot for finance and operations apps | On |
+| 2 | RDA Creation Assistant | On |
+| 3 | Copilot for finance and operations apps | **Off** |
+| 4 | RINA Procurement & MMD Assistant (`d635bcb0`) | On |
+
+Piu' la quinta: quella dell'agente standalone `dfd051a3` (`0551a81a`), **l'unica che ho
+corretto**. Da qui il risultato del test: la mia modifica e' in un tool che il runtime non
+usa.
+
+Il marcatore dei campi si legge ora senza congetture:
+- **3 campi** = copia #1, il tool del sidecar, che dichiara anche `CompanyId`;
+- **2 campi** = copia #4, quella del figlio dentro il sidecar, che non lo dichiara;
+- **1 campo** = la copia di RDA Creation Assistant.
+
+L'invocazione delle 18:28 era la #1. Tutte le altre, la #4.
+
+### Dove si corregge, e l'ostacolo
+
+La correzione e' chiara: aggiungere l'input `CompanyId` al tool `d635bcb0` e valorizzarlo con
+l'input che il padre gia' passa. Due avvertenze prima di farlo:
+
+- il sidecar e' **parte di una soluzione managed**. L'avviso in cima alla scheda Tools dice:
+  *"You can add new tools, but you can't modify existing tools (unless it's allowed by the
+  publisher)"*. Se l'aggiunta di un input conti come modifica vietata si vede solo provando;
+- il pulsante **Publish del sidecar risulta disabilitato**. Anche riuscendo a salvare,
+  resta da capire come la modifica diventi effettiva.
+
+Gli stessi due punti valgono per gli altri tre tool della copia, che hanno quasi certamente la
+stessa firma incompleta.
+
+**Nessuna modifica al sidecar e' stata fatta: la decisione se toccare un componente managed
+del cliente spetta a chi governa l'ambiente.**

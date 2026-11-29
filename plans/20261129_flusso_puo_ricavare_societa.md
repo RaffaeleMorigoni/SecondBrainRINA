@@ -169,3 +169,78 @@ societa' sbagliata **senza segnalarlo**.
 Stato iniziale: topic `Agent Inputs` **spento**, contenente il **solo nodo Trigger**, nessuna
 variabile custom nell'agente. Per tornarci: rimuovere Condition, Question ed End current topic,
 rimettere il toggle su Off, salvare.
+
+---
+
+## Addendum 2 — 29/11 tardo pomeriggio: trovata la causa vera, e corretta
+
+**Quanto scritto nell'Addendum 1 partiva da un presupposto sbagliato.** Non serviva chiedere la
+societa' all'utente: **il padre la manda gia' al figlio.**
+
+### La prova
+
+Sidecar → scheda **Agents** → `RINA Procurement & MMD Assistant` → sezione **Inputs**
+(non la vedevo prima: la finestra del browser era troppo stretta e la voce di menu era nascosta):
+
+| Input | Fill using | Value |
+|---|---|---|
+| CurrentUserRequest | Custom value | `Activity.Text` |
+| UserLanguage | Dynamically fill with AI | |
+| **CompanyId** | **Custom value** | **`Global.PA_Copilot_ServerForm_UserContext.dataAreaId`** |
+
+La descrizione di quell'input, testuale:
+
+> *"The legal entity (dataAreaId) of the Dynamics 365 F&O session the user is currently signed
+> in to, for example RSSE. Pass it to the item search tool so that results match the company the
+> user is actually working in. **Never ask the user for it.**"*
+
+### Dove si rompeva la catena
+
+Aprendo la **code view** del tool `RINA - Search Items` del figlio si vede la definizione:
+
+```yaml
+kind: TaskDialog
+inputs:
+  - kind: ManualTaskInput
+    propertyName: text_1
+    value: =System.User.PrincipalName
+```
+
+**Un solo input: l'email.** La societa' non era dichiarata — non "vuota e quindi in fallback":
+**assente**. Ecco perche' il percorso custom manda due campi al flusso invece di tre.
+
+E nel figlio le **variabili globali erano zero**: il `CompanyId` che il padre spediva non aveva
+nulla che lo raccogliesse. **Arrivava e cadeva nel vuoto.**
+
+### La correzione applicata
+
+1. Nel figlio, variabile **`Global.CompanyId`** (string), ambito Global, **"External sources can
+   set value" attivo** — il nome deve coincidere con quello dell'input del padre.
+2. Nel tool `RINA - Search Items`, via code view:
+
+```yaml
+  - kind: ManualTaskInput
+    propertyName: text_2
+    value: =Global.CompanyId
+```
+
+3. Agente figlio **pubblicato** alle 16:29 del 29/11.
+
+Il topic `Agent Inputs` resta acceso con la domanda, ma ora e' solo **ripiego**: la condizione
+`IsBlank(Global.CompanyId)` fa terminare subito il topic quando il valore arriva dal padre.
+
+### Tentativo fallito, per memoria
+
+Mettere direttamente nel tool del figlio
+`value: =Global.PA_Copilot_ServerForm_UserContext.dataAreaId` **non funziona nemmeno dalla code
+view**: *"This tool has (2) errors"*. Terza conferma che quella variabile vive solo nel sidecar.
+Non serve piu' tentarla: il valore passa dall'input della relazione, non dalla variabile.
+
+### Da verificare
+
+- **Test in F&O** cambiando societa': la prova decisiva e' che su RSSE le risposte cambino
+  rispetto a RSPA. Non ancora fatto.
+- Gli **altri quattro tool** del figlio (Check Vendor, Get Category Accounts, Get Item Accounting
+  Types, Item Purchase History) hanno quasi certamente lo stesso difetto: input societa' non
+  dichiarato. Da controllare uno per uno in code view.
+- Il percorso **RDA Creation Assistant** resta scoperto: e' un altro agente, con i suoi input.

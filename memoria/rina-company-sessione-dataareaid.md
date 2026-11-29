@@ -161,3 +161,30 @@ definitivo: non serve riprovarla con altre sintassi.
 
 **Controllare la colonna Errors** nella lista Tools dopo ogni intervento: il 28/11 avevo
 lasciato `Search Items` con Errors = 2 senza accorgermene (il tool funzionava lo stesso).
+
+## 29/11/2026 pomeriggio — il difetto si manifesta: risposte false su societa' diverse dal default
+
+Verificato con dati OData alla mano (`ReleasedProductsV2`, `VendorsV2`, `SystemUsers`).
+
+**Societa' di default dell'utente `C_110912`: RSPA.** Questo e' il dato che spiega tutto.
+
+Quando l'invocazione **non** passa dal sidecar, `CompanyId` non arriva e il flusso usa il
+default. Risultato: su RSSE l'agente dichiara *"non rilasciato nella tua societa'"* per
+articoli che OData conferma **rilasciati in rsse** (`SE152002.0001`, `SE153005.0001`).
+Risposte **plausibili e false**, senza alcun segnale d'errore.
+
+**Non serve una seconda utenza per dimostrarlo:** basta cambiare societa' di sessione con la
+stessa utenza e confrontare con OData.
+
+**L'instradamento cambia da solo.** In una sola giornata, stessa configurazione: alle 10:15
+l'invocazione passava dal sidecar (`text_2` presente), dalle 10:58 in poi sempre dagli agenti
+figli. Nessuna modifica di configurazione in mezzo.
+
+**Terzo percorso da non dimenticare:** esiste anche `RDA Creation Assistant` con tool omonimi,
+i cui input sono ancora piu' poveri (`Get Item Accounting Types` riceve **solo** `text`, niente
+`UserEmail`). Quando l'orchestratore sceglie quelli, l'agente **cicla**: quattro invocazioni
+riuscite in un minuto e la conversazione resta appesa.
+
+**Metodo:** per giudicare una risposta dell'agente, interrogare F&O via OData dalla console
+della tab F&O (`fetch("/data/<Entita>?$filter=...&cross-company=true")`). E' l'unico metro
+affidabile.

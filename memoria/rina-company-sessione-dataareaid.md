@@ -138,3 +138,26 @@ quando delega al figlio servono i tool del figlio. Non si puo' "spegnere il ramo
 
 **Nota positiva:** spegnere dalla lista del **padre** regge alla pubblicazione (spegnere dal
 figlio no, torna On — vedi sopra).
+
+## 29/11/2026 — la variabile non esiste nel figlio: verificato dal validatore Power Fx
+
+Nel tool `RINA - Search Items` dell'agente custom, `CompanyId` impostato su **Custom value** e
+scritta a mano la formula `Global.PA_Copilot_ServerForm_UserContext.dataAreaId` nella scheda
+**Formula** del picker (raggiungibile con la finestra allargata: il 28/11 non lo era solo per
+la larghezza). Esito:
+
+> Type: **Blank** — *"Name isn't valid. 'PA_Copilot_ServerFor…'"* — *"The '.' operator cannot
+> be used on Error values."*
+
+Cercando `Copilot` fra le variabili: **nessun risultato in System ne' in Custom**.
+
+**Non e' un errore di runtime, e' il validatore che non riconosce il nome.** La variabile di
+contesto del sidecar non esiste nell'agente figlio. La strada dell'input e' chiusa in modo
+definitivo: non serve riprovarla con altre sintassi.
+
+**Trappola della UI:** uscire dalla scheda di un tool senza salvare **non scarta** la modifica
+— rientrando la si ritrova in bozza. Per annullare davvero bisogna rimuovere la modifica e
+**salvare**.
+
+**Controllare la colonna Errors** nella lista Tools dopo ogni intervento: il 28/11 avevo
+lasciato `Search Items` con Errors = 2 senza accorgermene (il tool funzionava lo stesso).

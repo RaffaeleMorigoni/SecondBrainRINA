@@ -213,3 +213,82 @@ dovrebbe essere accessibile.
 memoria `rina-company-sessione-dataareaid` dice di no — le variabili del padre non diventano
 variabili globali del figlio. Se cosi' fosse, la strada giusta non e' l'input ma spostare le
 regole di business dentro il sidecar, operazione ben piu' grossa.
+
+---
+
+# Quarta parte — `CompanyId` come Custom value sul tool custom: **non e' possibile**
+
+Tool `RINA - Search Items` dell'agente custom `RINA Procurement & MMD Assistant`
+(`actions-adaptive/0551a81a-cf9d-4a95-ba94-99f1b0fe468d`), aperto dalla lista Tools.
+
+Input di partenza: `Keywords` (Dynamically fill with AI) e `UserEmail` (Custom value =
+`User.PrincipalName`). `CompanyId` assente, come l'avevo lasciato il 28/11.
+
+## I passaggi
+
+1. **Add input → CompanyId.** Compare con *Dynamically fill with AI*.
+2. **Fill using → Custom value.** Il campo Value resta vuoto: *"Missing required property
+   'Value'"*.
+3. **"…" accanto al campo → "Choose a variable".** Quattro schede: Custom, System,
+   Environment, **Formula**. Con la finestra allargata la scheda Formula **e' raggiungibile**
+   (il 28/11 non lo era: quello era davvero solo un problema di larghezza).
+4. **Cercata la variabile.** Digitato `Copilot` nella ricerca: **nessun risultato ne' in
+   System ne' in Custom**.
+5. **Scritta la formula a mano** nella scheda Formula:
+   `Global.PA_Copilot_ServerForm_UserContext.dataAreaId`.
+
+## L'esito: il validatore la rifiuta
+
+> Type: **Blank**
+> ❌ *"Name isn't valid. 'PA_Copilot_ServerFor…'"*
+> ❌ *"The '.' operator cannot be used on Error values."*
+
+Non e' un problema che si manifesterebbe a runtime: **Power Fx non riconosce il nome**, perche'
+quella variabile **non esiste nel contesto dell'agente figlio**. Conferma diretta di quanto
+gia' scritto nella memoria `rina-company-sessione-dataareaid`: le variabili del padre non
+diventano variabili globali del figlio.
+
+**La strada dell'input e' chiusa.** Non e' un dettaglio di configurazione da sistemare: il
+figlio non ha accesso al contesto di sessione F&O, punto.
+
+## Ripristino, e una cosa sistemata per strada
+
+Annullata la formula, rimosso l'input `CompanyId`, tool riportato a `Keywords` + `UserEmail`.
+
+**Nota operativa che vale la pena ricordare:** uscendo dalla scheda senza salvare, la modifica
+**non viene scartata** — rientrando, l'input `CompanyId` con Custom value vuoto era ancora li',
+in bozza. Per azzerare davvero lo stato bisogna rimuovere la riga e **salvare**. L'ho fatto: il
+contenuto salvato e' identico a quello del 28/11.
+
+**Effetto collaterale positivo:** la colonna Errors del tool segnava **2** con
+`Last modified: 15 hours ago`, cioe' dal mio intervento del 28/11 — avevo lasciato il tool in
+stato d'errore senza accorgermene. Dopo questo salvataggio la colonna e' **vuota**.
+
+Agente custom ripubblicato. Prova finale su RSPA:
+
+> *"Per manutenzione attrezzature, in **RSPA** non risultano articoli pertinenti attualmente
+> rilasciati. In Dynamics risultano invece SE152001.0001 - Manutenzione attrezzature di
+> produzione - Servizio e SE152002.0001 - Manutenzione attrezzature tecnologiche - Servizio,
+> entrambi non sono rilasciati nella tua societa' e devono essere richiesti/estesi prima di
+> poter essere utilizzati."*
+
+Funziona e nomina la societa' giusta. **Ambiente come prima, piu' pulito di prima.**
+
+## Dove siamo, sul problema della societa'
+
+Le due strade tentate sono entrambe chiuse:
+
+| Strada | Esito |
+|---|---|
+| Spegnere i tool custom e lasciare solo il sidecar | **No** — la catena si rompe, il flusso non viene piu' invocato |
+| Dare al tool custom `CompanyId` dal contesto di sessione | **No** — la variabile non esiste nel figlio, Power Fx la rifiuta |
+
+Resta la terza, che e' di sostanza e non di configurazione: **portare le regole di business
+dentro il sidecar**, cosi' che l'orchestratore risponda da solo senza delegare al figlio. E'
+un lavoro grosso e va deciso, non improvvisato.
+
+Da notare pero' che **il difetto resta latente**: in tutte le prove di oggi, anche quelle
+passate dal percorso custom, la societa' nelle risposte era quella giusta. Il fallback "user
+default company" coincide con la societa' su cui lavoro. Serve la **prova con una seconda
+utenza** per sapere quanto il problema morda davvero sugli utenti reali — ed e' questa, non
+altro, la verifica che adesso darebbe l'informazione piu' utile.

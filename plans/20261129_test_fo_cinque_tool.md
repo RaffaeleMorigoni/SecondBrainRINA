@@ -72,3 +72,56 @@ quelli dell'agente custom.
 - Il comportamento con una seconda utenza su una societa diversa — testo della richiesta pronto in `20261128_richiesta_prova_seconda_utenza.md`.
 - La coesistenza con i tool dell'agente custom, ancora attivi: il sidecar ha comunque due strade per la stessa domanda, e oggi ne ho verificata una sola.
 - Le altre tre run di oggi (10:18, 10:19, 10:21): non aperte, ho letto solo la prima.
+
+---
+
+# Seconda parte — cambio societa': RSSE → RSPA
+
+Cambiata la societa' della sessione F&O a **RSPA** (`?cmp=RSPA`), stessa utenza, **stessa identica domanda**: *"Cerca articoli per manutenzione attrezzature"*.
+
+## Il risultato cambia, e cambia molto
+
+| | RSSE | RSPA |
+|---|---|---|
+| Articoli **disponibili** | sei, elencati come utilizzabili | **nessuno** |
+| Articoli **da richiedere** | uno (`SE152001.0001`) | **sette**, l'intero elenco |
+| `SE105001.0001` | fra i disponibili | fra quelli da richiedere |
+| `MA101036.0001` | presente | assente |
+
+Su RSPA la risposta si apre con *"Nessun articolo pertinente alla manutenzione attrezzature risulta rilasciato nella tua societa'"* e prosegue con la sezione **"Articoli presenti in Dynamics ma da richiedere"**: `SE152001.0001`, `SE152002.0001`, `SE153001.0001`, `SE153002.0001`, `SE153003.0001`, `SE153005.0001`, `SE153006.0001`. Chiude con una nota di merito — *"I codici SE identificano servizi per il funzionamento interno dell'azienda e quindi costi indiretti"* — e con l'offerta dell'elenco completo.
+
+La risposta e' **corretta e utile**: distingue cio' che si puo' usare da cio' che va richiesto, invece di dire solo "non trovato". Il comportamento differenziato per societa' c'e'.
+
+## Ma il percorso e' un altro, e questo e' il risultato importante
+
+Aperte le run. **Su RSPA la domanda non e' passata dal sidecar.** Body del trigger, run `08584056605575738757535692727CU10` (10:58):
+
+```json
+"body": {
+  "text": "manutenzione,attrezzatura,riparazione,macchina",
+  "text_1": "C_110912@rina.org"
+}
+```
+
+Due campi, **niente `text_2`**: e' l'agente custom. Ripetuta la stessa domanda una seconda volta, run `08584056603701702200083025623CU16`, di nuovo due campi e keyword ancora diverse (`manutenzione,attrezzatura,impianto,macchina`). **Due prove su due sul percorso custom.**
+
+Su RSSE, un'ora prima, la stessa domanda era andata sul sidecar con `text_2: "RSSE"`.
+
+### Cosa significa
+
+**La stessa domanda viene instradata su percorsi diversi in momenti diversi.** I tool dell'agente custom e quelli del sidecar coesistono nella lista dell'orchestratore, e la scelta fra i due non e' governata da noi. Non ho elementi per dire che dipenda dalla societa': piu' probabilmente dipende dalla conversazione, ed e' semplicemente non deterministica.
+
+**Il difetto che questo produce e' latente, non visibile.** Sul percorso custom `CompanyId` non arriva e il flusso ricade sul default dell'utente. Per `C_110912@rina.org` quel default e' RSPA — quindi in questa prova la risposta e' uscita giusta **per coincidenza**, non perche' il contesto di sessione sia stato rispettato. Con un utente il cui default non coincide con la societa' su cui sta lavorando, la stessa domanda darebbe la risposta della societa' sbagliata, senza alcun segnale d'errore.
+
+### Conseguenza operativa
+
+Questo e' l'argomento che mancava per **spegnere i tool dell'agente custom**. Finche' restano accesi:
+- meta' delle risposte ignora la societa' della sessione;
+- l'esito dei test non e' riproducibile, perche' non si sa quale percorso rispondera';
+- il difetto resta invisibile su questa utenza e si manifesterebbe sugli utenti reali.
+
+Non l'ho fatto: e' una modifica alla configurazione, fuori dal perimetro di una prova.
+
+## Nota: il test sulla societa' resta da rifare pulito
+
+Il confronto RSSE/RSPA qui sopra mette a confronto **due societa' e due percorsi insieme**. Per attribuire la differenza alla sola societa' serve ripetere la prova su RSPA facendola passare dal sidecar, cioe' dopo aver spento i tool custom.

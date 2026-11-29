@@ -104,3 +104,19 @@ quella del figlio: spegnere dal figlio non basta, torna On dopo la pubblicazione
 
 **Stato lasciato il 15/10:** ricerca sull'**orchestratore** (societa' corretta, lingua italiana).
 
+
+## 29/11/2026 — dal sidecar F&O la societa' arriva, verificato sulla run
+
+Con i cinque tool spostati dentro `Copilot for finance and operations apps` (il sidecar),
+l'input `CompanyId` = `Global.PA_Copilot_ServerForm_UserContext.dataAreaId` **si risolve**.
+Run `08584056631823558522158306356CU26`, body del trigger:
+`{"text": "...", "text_1": "C_110912@rina.org", "text_2": "RSSE"}` — tre campi, con la
+societa' della sessione F&O.
+
+**Lezione sul metodo:** il 28/11 avevo letto un body a due campi e concluso che la variabile
+si risolvesse vuota. Era una invocazione partita dall'**agente custom**, non dal sidecar.
+Prima di dichiarare che un parametro non arriva, accertarsi di quale agente ha invocato
+quella run — i due percorsi coesistono e producono body diversi.
+
+**Corollario diagnostico:** la presenza di `text_2` nel body distingue a colpo d'occhio una
+invocazione dal sidecar da una dall'agente custom.

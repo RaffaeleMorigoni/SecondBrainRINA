@@ -125,3 +125,91 @@ Non l'ho fatto: e' una modifica alla configurazione, fuori dal perimetro di una 
 ## Nota: il test sulla societa' resta da rifare pulito
 
 Il confronto RSSE/RSPA qui sopra mette a confronto **due societa' e due percorsi insieme**. Per attribuire la differenza alla sola societa' serve ripetere la prova su RSPA facendola passare dal sidecar, cioe' dopo aver spento i tool custom.
+
+---
+
+# Terza parte — spegnimento dei tool custom: **fallito e ripristinato**
+
+## Backup
+
+Esportata la soluzione `Dynamics 365 F&O Procurement Expert` **1.0.0.6** Unmanaged, salvata in
+`backup/20261129_pre_spegnimento_tool_custom/`. Quella del 28/11 (1.0.0.5) non rifletteva piu'
+lo stato, perche' nel frattempo avevo rimosso l'input `CompanyId` dall'agente custom.
+
+## Stato della lista Tools del sidecar, prima della modifica
+
+Quindici tool. La colonna **Available to** dice a quale agente appartiene ciascuno: ce ne sono
+tre — il sidecar `Copilot for finance and operations apps`, l'agente custom
+`RINA Procurement & MMD Assistant`, e un terzo, `RDA Creation Assistant`, che non e' nostro.
+
+| Tool | Available to | Enabled |
+|---|---|---|
+| MCP Dynamics 365 ERP RDA | RDA Creation Assistant | On |
+| MCP Dynamics 365 ERP Procurement & MMD | RINA Proc & MMD | Off |
+| RINA - Check Vendor | RDA Creation Assistant | On |
+| RINA - Check Vendor | **sidecar** | On |
+| RINA - Create RDA Draft | RDA Creation Assistant | Off |
+| RINA - Get Category Accounts | **sidecar** | On |
+| **RINA - Category Ledger Accounts** | **RINA Proc & MMD** | **On** |
+| RINA - Get Item Accounting Types | **sidecar** | On |
+| RINA - Get Item Accounting Types | RDA Creation Assistant | On |
+| **RINA - Get Item Accounting Types** | **RINA Proc & MMD** | **On** |
+| RINA - Item Purchase History | **sidecar** | On |
+| RINA - Search Items | **sidecar** | On |
+| RINA - Search Items | RDA Creation Assistant | On |
+| RINA - Search Items | **sidecar** | Off |
+| **RINA - Search Items** | **RINA Proc & MMD** | **On** |
+
+Tre tool attivi dell'agente custom, in grassetto. Spenti quelli, agente pubblicato (11:34).
+Verificato dopo la pubblicazione: i tre spegnimenti **hanno retto** (la memoria
+`rina-company-sessione-dataareaid` avvertiva che spegnendo dal figlio tornano On; spegnendo
+dalla lista del padre non succede).
+
+## L'esito: la ricerca articoli smette di funzionare
+
+Stessa domanda su RSPA, due volte, la seconda in una conversazione nuova. Risposta:
+
+> *"Articoli disponibili nella tua societa': **Non e' stato possibile verificare** quali
+> articoli siano attualmente rilasciati nella tua societa'. (…) La verifica operativa degli
+> articoli correnti resta necessaria prima di indicare un codice utilizzabile."*
+
+E nel run history di `RINA - Search Items`: **nessuna run dopo le 11:01.** Due domande, zero
+invocazioni. Il flusso non e' stato chiamato affatto.
+
+Il tool `RINA - Search Items` del **sidecar** era acceso e disponibile, eppure non e' stato
+usato. La risposta conserva il prefisso `MMD |`, quindi a rispondere e' ancora l'agente custom:
+l'orchestratore continua a delegare a lui, ma lui non ha piu' i suoi strumenti, e **non ripiega
+su quelli del sidecar**.
+
+## Ripristino
+
+Riaccesi i tre tool, stato verificato identico a quello di partenza, agente ripubblicato
+(11:43). Nuova prova su RSPA: la ricerca **funziona di nuovo** — *"Nessun articolo pertinente
+e' attualmente rilasciato in RSPA. Articoli presenti in Dynamics ma da richiedere: SE152001.0001
+…, SE152002.0001 …"*. L'ambiente e' come lo avevo trovato.
+
+## Cosa ho imparato, e dove sbagliavo
+
+**La mia ipotesi era sbagliata.** Avevo scritto che i due set di tool sono "due strade per la
+stessa domanda" e che spegnere il custom avrebbe lasciato in piedi quella del sidecar. Non e'
+cosi': **non sono due strade alternative, sono due anelli della stessa catena.** Il sidecar
+delega all'agente custom, che e' quello che porta le regole di business (il prefisso `MMD |`, le
+categorie, la distinzione rilasciato/da richiedere). I tool del sidecar servono l'orchestratore
+quando risponde lui; quando delega al figlio, servono i tool del figlio.
+
+**Ne segue che il problema vero e' un altro.** L'instradamento non deterministico osservato
+stamattina non si risolve spegnendo un ramo: **vanno allineati i due rami**, cioe' dare anche al
+tool `RINA - Search Items` dell'agente custom l'input `CompanyId` dal contesto di sessione.
+Proprio quell'input che il 28/11 avevo **rimosso** da quel tool, perche' era su *Dynamically
+fill with AI* e il modello chiedeva la societa' invece di rispondere.
+
+La strada da provare e' quindi: rimetterlo, ma come **Custom value** con la formula
+`Global.PA_Copilot_ServerForm_UserContext.dataAreaId`, la stessa che funziona sul sidecar —
+non come *Dynamically fill with AI*. Il 28/11 non ci ero riuscito perche' la scheda *Formula*
+del picker non era raggiungibile alla larghezza di finestra di allora; con la finestra allargata
+dovrebbe essere accessibile.
+
+**Non verificato:** se quella formula si risolva anche nel contesto dell'agente figlio. La
+memoria `rina-company-sessione-dataareaid` dice di no — le variabili del padre non diventano
+variabili globali del figlio. Se cosi' fosse, la strada giusta non e' l'input ma spostare le
+regole di business dentro il sidecar, operazione ben piu' grossa.

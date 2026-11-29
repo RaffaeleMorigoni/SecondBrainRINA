@@ -32,7 +32,34 @@ Tutte le risposte **in italiano**, tutte con prefisso `MMD |`, nessuna richiesta
 
 **La societa arriva.** Due risposte la nominano correttamente: la 1 dice *"non e rilasciato nella societa RSSE"* e la 3 dice *"nella societa corrente"*. La sessione F&O e su RSSE. Nessuna risposta chiede all'utente quale societa usare.
 
-Questo **non** chiude la questione `CompanyId` aperta il 28/11: resta vero che nell'output grezzo del trigger arrivavano solo `text` e `text_1`. Qui osservo il comportamento dell'agente, non l'input del flusso. La lettura piu probabile e che la societa arrivi per un'altra via (il contesto di sessione del sidecar, che filtra i dati a monte), non come parametro del tool. Per stabilirlo serve riaprire una run del flow e leggere l'input, cosa che non ho fatto oggi.
+### `CompanyId` arriva — verificato sulla run
+
+Aperta la run di `RINA - Search Items` delle 10:15 (`08584056631823558522158306356CU26`,
+Succeeded, 1m 14s, **nessun errore sul trigger**). Negli output grezzi del trigger
+*When an agent calls the flow*:
+
+```json
+"body": {
+  "text": "manutenzione, attrezzature",
+  "text_1": "C_110912@rina.org",
+  "text_2": "RSSE"
+}
+```
+
+Tre campi, non due: `Keywords`, `UserEmail` e **`CompanyId` = `RSSE`**, la societa della
+sessione F&O. La formula `Global.PA_Copilot_ServerForm_UserContext.dataAreaId` **si
+risolve**, e il valore arriva al flusso.
+
+**Questo smentisce la sezione 2 del documento del 28/11**, dove avevo scritto che
+`CompanyId` non arrivava. Il body a due campi che avevo letto apparteneva a una
+invocazione partita dall'**agente custom**, dove quell'input era su *Dynamically fill with
+AI* e il modello non lo riempiva — poi l'ho rimosso del tutto. Dal **sidecar** il
+parametro passa, e passa da sempre: era la configurazione messa il 28/11 pomeriggio, la
+cui correttezza avevo poi messo in dubbio a torto. Documento del 28/11 annotato.
+
+**Ricaduta utile: dice anche quale percorso ha risposto oggi.** La presenza di `text_2`
+identifica il sidecar. I cinque test di oggi sono passati per i tool del sidecar, non per
+quelli dell'agente custom.
 
 **La continuita fra tool regge.** La risposta 5 si ricorda la scelta fatta nella 4 e la usa. Il raccordo fra i tool non e una somma di risposte isolate.
 
@@ -42,6 +69,6 @@ Questo **non** chiude la questione `CompanyId` aperta il 28/11: resta vero che n
 
 ## Non verificato oggi
 
-- L'input effettivo ricevuto dai flussi (`CompanyId`), che richiede l'apertura delle run in Power Automate.
 - Il comportamento con una seconda utenza su una societa diversa — testo della richiesta pronto in `20261128_richiesta_prova_seconda_utenza.md`.
-- La coesistenza con i tool dell'agente custom, ancora attivi: non so quale dei due percorsi abbia risposto in questi cinque casi.
+- La coesistenza con i tool dell'agente custom, ancora attivi: il sidecar ha comunque due strade per la stessa domanda, e oggi ne ho verificata una sola.
+- Le altre tre run di oggi (10:18, 10:19, 10:21): non aperte, ho letto solo la prima.

@@ -17,6 +17,12 @@ Tutti con il prefisso `MMD | `. Nessuna richiesta di connessione: le autorizzazi
 nel pomeriggio valgono anche cambiando società, come previsto (sono per utente, non per
 società).
 
+> **Smentita del 29/11 — questa sezione 2 è superata.** Aperta la run delle 10:15 del
+> 29/11 (`08584056631823558522158306356CU26`), nel body del trigger c'è un terzo campo:
+> `"text_2": "RSSE"`. **`CompanyId` dal sidecar arriva.** Il body a due campi letto il
+> 28/11 era di una invocazione dall'agente custom, non dal sidecar. Dettagli in
+> `20261129_test_fo_cinque_tool.md`.
+
 ## 2. **Correzione a quanto ho scritto nel pomeriggio: `CompanyId` NON è risolto**
 
 Avevo scritto che il difetto era chiuso perché l'input è collegato alla variabile di

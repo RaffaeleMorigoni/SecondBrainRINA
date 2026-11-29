@@ -105,3 +105,67 @@ funziona: è la prova che il meccanismo regge.
 La 5 va tentata prima della 3: costa un pomeriggio invece di una riscrittura, e se funziona
 risolve il difetto su tutti i percorsi che passano dal figlio. Se non funziona, resta la 3,
 che a quel punto sarebbe l'unica — e con un argomento in più per sostenerla davanti al cliente.
+
+## Addendum 29/11 pomeriggio: la sesta strada, costruita
+
+Durante la verifica e' emersa una sesta strada, diversa dalle altre perche' non dipende
+dal contesto di sistema: **chiedere la societa' all'utente e tenerla in una variabile** dell'agente
+custom. L'ho costruita in UAT, **senza pubblicarla**.
+
+### Cosa ho trovato prima di toccare
+
+- Nell'agente custom esisteva gia' un topic **`Agent Inputs`** con trigger `Activity`, contenente
+  **solo il nodo Trigger**: uno scheletro mai riempito.
+- **Tutti e cinque** i topic custom (`A presto`, `Agent Inputs`, `Grazie`, `Ricomincia`, `Salve`)
+  erano **spenti**.
+- L'elenco delle **variabili custom era vuoto**: la strada non era mai stata tentata da li'.
+
+### Cosa ho configurato
+
+Topic `Agent Inputs`, ora **acceso**, struttura:
+
+```
+Trigger: A message is received
+  └─ Condition
+       ├─ Global.UserCompany is Blank  ──► Question
+       └─ All other conditions         ──► End current topic
+```
+
+- **Question**: *"Per rispondere con i dati corretti ho bisogno di sapere su quale societa'
+  stai lavorando. Indica il codice societa' (per esempio RSPA, RSSE, PATR): lo trovi in alto
+  nella pagina di Finance and Operations."*
+- Identify: **User's entire response** (testo libero: le societa' sono troppe per una lista chiusa).
+- Risposta salvata in **`Global.UserCompany`** (string), ambito **Global (any topic can access)**.
+  Lasciate disattivate: *Allow to carry between sessions*, *External sources can set value*,
+  *External sources can receive value*.
+- Il ramo alternativo termina con **End current topic**, cosi' la domanda **non si ripete** a ogni
+  messaggio: il trigger `Activity` scatta sempre, ma il topic si chiude subito se la variabile
+  e' gia' valorizzata.
+
+Topic salvato, **Enabled = On**, colonna **Errors vuota**.
+
+### Cosa manca
+
+1. **Collegare `Global.UserCompany` all'input `CompanyId`** del tool `RINA - Search Items`
+   (Custom value). E' il passo che da' senso a tutto il resto: finche' non c'e', la domanda si pone
+   ma la risposta non alimenta nulla.
+2. **Pubblicare l'agente**: senza pubblicazione la modifica non arriva in F&O. Non l'ho fatto.
+3. **Provarla**: il pannello Test di Copilot Studio non riceve input nella finestra attuale del
+   browser (il campo accetta il testo, l'invio non produce nulla). Il test va fatto in F&O,
+   dopo la pubblicazione.
+
+### Il limite di merito, che resta
+
+La societa' dichiarata dall'utente **puo' non corrispondere a quella di sessione**. Oggi il difetto
+e' "l'agente usa RSPA senza dirlo"; cosi' diventerebbe "l'agente usa quello che l'utente ha
+digitato". Il flusso **non puo' validare** la dichiarazione contro la sessione, per lo stesso
+motivo per cui non puo' ricavarla. Per questo la 6 ha senso **insieme alla 5**, non al suo posto:
+la societa' viaggia nelle Instructions padre→figlio, e la domanda resta solo come ripiego quando
+il valore non arriva. In quella configurazione sparisce il caso peggiore — rispondere con la
+societa' sbagliata **senza segnalarlo**.
+
+### Punto di ripristino
+
+Stato iniziale: topic `Agent Inputs` **spento**, contenente il **solo nodo Trigger**, nessuna
+variabile custom nell'agente. Per tornarci: rimuovere Condition, Question ed End current topic,
+rimettere il toggle su Off, salvare.

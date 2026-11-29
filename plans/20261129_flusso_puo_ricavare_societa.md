@@ -244,3 +244,57 @@ Non serve piu' tentarla: il valore passa dall'input della relazione, non dalla v
   Types, Item Purchase History) hanno quasi certamente lo stesso difetto: input societa' non
   dichiarato. Da controllare uno per uno in code view.
 - Il percorso **RDA Creation Assistant** resta scoperto: e' un altro agente, con i suoi input.
+
+## Addendum 3 — 29/11 sera: il test in F&O. La correzione non e' confermata
+
+Test con utenza `C_110912@rina.org`, pannello Copilot nativo, cinque invocazioni di
+`RINA - Search Items` fra le 18:28 e le 18:40, alternando RSSE e RSPA.
+
+| # | Ora | Societa' | Campi nel body del trigger | Nota |
+|---|---|---|---|---|
+| 1 | 18:28 | RSSE | `text`, `text_1`, **`text_2: "RSSE"`** | prima invocazione dopo il login |
+| 2 | 18:32 | RSPA | `text`, `text_1` | |
+| 3 | 18:32 | RSPA | `text`, `text_1` | |
+| 4 | 18:35 | RSPA | `text`, `text_1` | |
+| 5 | 18:38 | RSSE | `text`, `text_1` | |
+| 6 | 18:40 | RSSE | `text`, `text_1` | dopo "Inizia di nuovo" (conversazione pulita) |
+
+**Una sola invocazione su sei porta la societa', ed e' la prima — quella che passa dal
+sidecar.** Tutte le altre arrivano con due campi, cioe' il tool del figlio con
+`Global.CompanyId` **vuota**: quando il valore e' vuoto l'input non viene nemmeno incluso
+nella chiamata.
+
+Quindi: **la modifica al tool del figlio e' corretta ma inerte.** Il collegamento
+`text_2 = Global.CompanyId` funziona; e' `Global.CompanyId` a non ricevere mai niente.
+
+### Un marcatore nuovo, e perche' non basta
+
+Negli header del trigger c'e' `x-ms-client-keywords`, che porta
+`CdsBotId:679d8694-1250-4780-946e-6db1c2109ae1` — **identico in tutte le invocazioni**,
+comprese quelle a due campi. Identifica il bot di canale (il sidecar, unico a parlare
+directline con F&O), non l'agente che esegue il tool. Non discrimina il percorso: per
+quello resta valido solo il conteggio dei campi.
+
+### La deduzione che ne segue
+
+Il topic `Agent Inputs` del figlio ha una condizione `IsBlank(Global.CompanyId)` che, se il
+valore mancasse, farebbe **la domanda all'utente**. La domanda non e' mai comparsa. Due
+spiegazioni possibili, e solo una regge:
+
+- `Global.CompanyId` e' popolata → falso, altrimenti `text_2` ci sarebbe;
+- **il topic non si attiva affatto.** Il suo trigger e' *A message is received*, e un agente
+  figlio invocato come tool non riceve un messaggio: riceve una chiamata.
+
+Ne segue che l'input `CompanyId` dichiarato nella relazione padre→figlio **atterra da
+qualche altra parte**, non su una variabile globale omonima del figlio. Dove, e' la domanda
+da sciogliere: e' li' che si chiude o non si chiude il difetto.
+
+### Quello che il test ha comunque stabilito
+
+- Il percorso **sidecar** passa la societa' correttamente: su RSSE ha risposto con articoli
+  (`PS201016.0001`, `PS201018.0001`, `PS201025.0001`, `PS201035.0001`) che OData conferma
+  **rilasciati in rsse**. Nessuna informazione falsa in quella risposta.
+- Su RSPA le risposte restano corrette **per coincidenza**: il fallback e' la societa' di
+  default dell'utente, che e' proprio RSPA.
+- Il difetto quindi non e' chiuso, ma e' circoscritto meglio di stamattina: non e'
+  l'instradamento a essere imprevedibile, e' il figlio che non riceve il contesto.

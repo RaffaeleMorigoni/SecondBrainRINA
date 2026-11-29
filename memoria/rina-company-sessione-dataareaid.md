@@ -120,3 +120,21 @@ quella run — i due percorsi coesistono e producono body diversi.
 
 **Corollario diagnostico:** la presenza di `text_2` nel body distingue a colpo d'occhio una
 invocazione dal sidecar da una dall'agente custom.
+
+## 29/11/2026 — i tool del sidecar NON sostituiscono quelli dell'agente figlio
+
+Provato a spegnere i tre tool attivi dell'agente custom (`RINA - Search Items`,
+`Get Item Accounting Types`, `Category Ledger Accounts`) dalla lista Tools del **padre**,
+lasciando accesi solo quelli del sidecar. Agente pubblicato.
+
+**Esito: la ricerca articoli smette del tutto di funzionare.** Due domande, **zero run** del
+flusso. La risposta conserva il prefisso `MMD |`, quindi l'orchestratore continua a delegare
+all'agente figlio — che pero' non ha piu' i suoi strumenti e **non ripiega su quelli del
+sidecar**. Riacceso tutto e ripubblicato: funziona di nuovo.
+
+**Lezione:** i due set di tool non sono due strade alternative per la stessa domanda, sono
+**due anelli della stessa catena**. I tool del sidecar valgono quando risponde l'orchestratore;
+quando delega al figlio servono i tool del figlio. Non si puo' "spegnere il ramo vecchio".
+
+**Nota positiva:** spegnere dalla lista del **padre** regge alla pubblicazione (spegnere dal
+figlio no, torna On — vedi sopra).

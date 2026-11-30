@@ -1058,3 +1058,68 @@ societa' non arriva il flusso ricade sulla default — lo stesso comportamento d
   figlio lo risolve correttamente, il tool puo' leggerlo da li'.
 - Verificare se il valore arrivi quando la domanda parte da una **pagina F&O** invece che
   dalla dashboard: `ServerForm_UserContext` richiama un contesto di form.
+
+---
+
+## Addendum 15 — 30/11/2026: RISOLTO. Lo stesso flusso era esposto da due tool diversi
+
+### La causa, finalmente
+
+Cercando la sintassi per leggere l'input `CompanyId` dell'agente figlio ho letto l'elenco
+completo dei tool del sidecar, e li' c'era la risposta:
+
+| Tool | Disponibile a |
+|---|---|
+| **RINA - Search Items** | **Copilot for finance and operations apps** (il sidecar) |
+| RINA - Item Purchase History | Copilot for finance and operations apps |
+| **RINA - Get Category Accounts** | **Copilot for finance and operations apps** |
+| RINA - Category Ledger Accounts | RINA Procurement & MMD Assistant (l'agente figlio) |
+
+**Lo stesso flusso `7fc8cecc…` era esposto da due tool distinti**: uno sull'agente figlio e
+uno sul sidecar. Per due giorni ho lavorato su quello del figlio — e a rispondere era
+l'altro, che non aveva `text_2` nella sua definizione.
+
+Questo spiega anche perche' `Search Items` funzionava: e' un tool **del sidecar**, lo stesso
+livello dove `Global.PA_Copilot_ServerForm_UserContext` si risolve. La mia ipotesi sui
+livelli, annotata nell'Addendum 14 fra le piste, era quella giusta.
+
+Tre tentativi di leggere l'input dell'agente (`=Topic.CompanyId`, `=CompanyId`,
+`=Global.CompanyId`) sono stati tutti rifiutati dal validatore. Nessuno e' stato salvato.
+
+### La correzione
+
+Nel tool **`RINA - Get Category Accounts`** del sidecar (`709c47bd-1e82-4f47-b189-85a1af9395cf`),
+aggiunto da code view:
+
+```yaml
+  - kind: ManualTaskInput
+    propertyName: text_2
+    value: =Global.PA_Copilot_ServerForm_UserContext.dataAreaId
+```
+
+Poi, nel flusso, allineato anche l'output `company` dell'azione `Rispondi all agente`, che
+restituiva sempre la societa' di default e faceva scrivere all'agente la societa' sbagliata
+pur avendo gia' filtrato su quella giusta:
+
+```
+@{toUpper(if(empty(triggerBody()?['text_2']), first(outputs('Lista_system_user')?['body/value'])?['Company'], triggerBody()?['text_2']))}
+```
+
+### Verifica
+
+| Societa' di sessione | Filtro eseguito | Risposta dell'agente |
+|---|---|---|
+| **RSSE** | `… LegalEntity eq 'ALL' or LegalEntity eq 'RSSE'` | *"…nella matrice categorie della societa' **RSSE**"* |
+| **RSPA** | — | *"…nella matrice della societa' **RSPA**"* |
+
+L'utenza di prova (`C_110912`) ha **RSPA** come societa' di default: su RSSE la risposta
+segue la sessione, non la default. **Difetto chiuso su `Get Category Accounts`.**
+
+### Da sistemare, non urgente
+
+Nella copia dell'agente figlio e' rimasto il tool `RINA - Category Ledger Accounts`
+(ricreato oggi, id `7f22864b`), che punta allo stesso flusso e non viene invocato. Va
+valutato se rimuoverlo: e' un doppione che confonde.
+
+Resta valido quanto detto nell'Addendum 13 sulla **connessione Stale** dopo ogni
+ripubblicazione del flusso: ogni utente dovra' riconfermarla una volta.

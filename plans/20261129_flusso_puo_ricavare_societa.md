@@ -377,3 +377,77 @@ stessa firma incompleta.
 
 **Nessuna modifica al sidecar e' stata fatta: la decisione se toccare un componente managed
 del cliente spetta a chi governa l'ambiente.**
+
+## Addendum 5 — 30/11 mattina: l'input aggiunto al tool del sidecar
+
+### La modifica e' passata
+
+Al tool `RINA - Search Items` della copia dentro il sidecar
+(`agents/b4a1f29d-.../actions/d635bcb0-2ff7-41d5-a412-89fc724683ab`) ho aggiunto, da code
+view, un terzo input:
+
+```yaml
+  - kind: ManualTaskInput
+    propertyName: text_2
+    value: =Global.PA_Copilot_ServerForm_UserContext.dataAreaId
+```
+
+**Esito: "The tool was saved."** Due cose che il salvataggio dimostra:
+
+- la **soluzione managed non blocca l'aggiunta di un input** a un tool esistente. L'avviso
+  *"you can't modify existing tools"* non si e' tradotto in un rifiuto;
+- **`Global.PA_Copilot_ServerForm_UserContext.dataAreaId` si risolve nel sidecar.** Nessun
+  errore di validazione, al contrario di quanto succedeva nell'agente standalone. La
+  diagnosi dell'Addendum 2 e' confermata dal lato opposto.
+
+Definizione originale, per il ripristino (il tool aveva **quattro** output, non cinque come
+lo standalone: manca `otherlegalentities`):
+
+```yaml
+kind: TaskDialog
+inputs:
+  - kind: AutomaticTaskInput
+    propertyName: text
+    description: "Item code (e.g. ME301002.0001) or 2 to 6 short keywords..."
+
+  - kind: ManualTaskInput
+    propertyName: text_1
+    value: =System.User.PrincipalName
+
+modelDescription: "Searches RINA released items (materials and services)..."
+outputs:
+  - propertyName: itemcount
+  - propertyName: items
+  - propertyName: company
+  - propertyName: categories
+action:
+  kind: InvokeFlowTaskAction
+  flowId: f9875f51-7db3-f111-aaac-70a8a537aa21
+  ...
+```
+
+### Il test non e' concludente
+
+Tre invocazioni dopo la modifica, **senza pubblicare il sidecar**:
+
+| Ora | Societa' | Campi | Risposta |
+|---|---|---|---|
+| 10:00 | RSSE | **3, `text_2: "RSSE"`** | *"i risultati disponibili in RSSE"*, cinque articoli PS2010xx, tutti confermati rilasciati in rsse da OData |
+| 10:05 | RSPA | 2 | conversazione appesa |
+| 10:08 | RSSE | 2 | risposta corretta ma senza contesto societa' |
+
+**Sulla stessa societa', a otto minuti di distanza, due comportamenti diversi.** Il run a tre
+campi puo' ancora essere la copia #1 — il tool del sidecar, che `text_2` lo dichiarava gia'
+da prima — e non quello che ho modificato. Il conteggio dei campi, unico marcatore
+disponibile, non distingue i due casi quando entrambi ne hanno tre.
+
+### Perche' con ogni probabilita' non basta salvare
+
+Il sidecar ha un pulsante **Publish attivo**, e l'ultima pubblicazione risale al 29/11. Una
+modifica salvata e' una bozza: **il runtime continua a servire la versione pubblicata.** E'
+la stessa ragione per cui ieri ho dovuto pubblicare l'agente standalone perche' le sue
+modifiche contassero.
+
+Finche' il sidecar non viene pubblicato, il test non puo' dire nulla: misura la versione
+vecchia. **La pubblicazione di un componente managed del cliente non la faccio di mia
+iniziativa.**

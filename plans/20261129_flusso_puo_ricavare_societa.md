@@ -1123,3 +1123,57 @@ valutato se rimuoverlo: e' un doppione che confonde.
 
 Resta valido quanto detto nell'Addendum 13 sulla **connessione Stale** dopo ogni
 ripubblicazione del flusso: ogni utente dovra' riconfermarla una volta.
+
+---
+
+## Addendum 16 — 30/11/2026: il percorso via figlio si attiva sempre. Il tool del figlio resta dov'e'
+
+Verificato su richiesta, prima di toccare il presunto doppione.
+
+### Il tool del figlio non e' inerte: le istruzioni lo chiamano per nome
+
+Nelle istruzioni dell'agente figlio:
+
+> **LEDGER ACCOUNTS OF A CATEGORY** — When the user asks which ledger accounts, cost
+> accounts or accounting types apply to a RINA procurement or merchandise category […] or to
+> an item, **call "RINA - Category Ledger Accounts"** passing only the code.
+
+Rimuoverlo avrebbe lasciato un'istruzione che punta al vuoto. **Non e' stato rimosso.**
+
+### Il figlio viene invocato: lo dice il prefisso delle risposte
+
+Le stesse istruzioni impongono: *"Write resolvedResult starting with the label MMD followed
+by a space, a vertical bar and a space, once at the very beginning, in every case"*.
+
+**Tutte le risposte ottenute oggi iniziano con `MMD | `** — sia quelle sui conti di
+categoria sia quella sulla ricerca articoli. Quel prefisso esiste solo nelle istruzioni del
+figlio: **il percorso via figlio si attiva, sempre.** Il tracciato delle sessioni attribuisce
+la risposta al sidecar, ma e' l'attribuzione del canale, non l'autore del testo.
+
+### Però la definizione di tool che conta a runtime e' quella del sidecar
+
+Il fatto misurato resta: la societa' ha cominciato ad arrivare **solo** dopo aver aggiunto
+`text_2` al tool del sidecar (`709c47bd`), mentre le stesse modifiche sul tool del figlio non
+avevano prodotto alcun effetto. La sequenza lo isola bene:
+
+| Momento | Tool corretto | Filtro eseguito | Risposta |
+|---|---|---|---|
+| 17:21 | solo quello del figlio | `… 'RSPA'` | societa' RSPA |
+| 17:36 | + quello del sidecar | **`… 'RSSE'`** | societa' RSPA *(output `company` non ancora allineato)* |
+| 17:46 | + output `company` del flusso | `… 'RSSE'` | **societa' RSSE** |
+
+Quindi l'agente figlio produce il testo della risposta, ma il tool che esegue la chiamata e'
+risolto a livello di bot, con la definizione del sidecar. **Non e' necessario correggere
+anche il tool del figlio**, ne' rimuoverlo.
+
+### Conseguenza per gli altri due flussi
+
+La stessa struttura doppia vale per `Search Items` e `Get Item Accounting Types`, presenti
+sia sul sidecar sia sul figlio. La regola pratica che se ne ricava, e che vale per i lavori
+futuri:
+
+> **Le modifiche agli input dei tool vanno fatte sulla copia del tool che sta sul sidecar
+> (*Available to: Copilot for finance and operations apps*), non su quella dell'agente
+> figlio.**
+
+Questa e' la lezione che e' costata l'intera giornata di oggi.

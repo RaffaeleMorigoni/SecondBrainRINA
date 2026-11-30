@@ -892,3 +892,94 @@ o se la riga `ALL` sia la risposta voluta. I numeri qui sopra dicono che nella g
 maggioranza dei casi le due coincidono: l'intervento vale per le 5 categorie senza `ALL` e
 per la manciata di divergenze — ed e' comunque il presupposto perche' il comportamento resti
 corretto quando la matrice verra' popolata per le altre societa'.
+
+---
+
+## Addendum 13 — 30/11/2026: prova end-to-end in F&O. Search Items confermato, Category Accounts no
+
+### Il blocco della connessione: causa trovata
+
+Il messaggio *"Prima devi connetterti"* non riguardava permessi ne' ruoli di sicurezza.
+Aperto il gestore connessioni (`Apri gestione connessione` nel messaggio stesso), la lista
+mostrava per l'utente:
+
+| Tool | Stato |
+|---|---|
+| RINA - Search Items | Connected |
+| RINA - Item Purchase History | Connected |
+| RINA - Get Item Accounting Types | Connected |
+| RINA - Check Vendor | Connected |
+| **RINA - Get Category Accounts** | **Stale** |
+| RINA - Create RDA Draft | Stale (gia' prima) |
+
+**La ripubblicazione del flusso invalida la connessione dell'utente verso quel flusso.**
+Risolto con *Review* → la connessione esistente viene riconfermata, nessuna credenziale da
+reinserire.
+
+> **Da tenere presente per il rollout:** ogni utente che ha gia' usato l'agente dovra'
+> rifare questo passaggio per `Get Category Accounts`, una volta. Finche' non lo fa,
+> l'agente risponde "prima devi connetterti" invece di rispondere nel merito.
+
+### Nota sulla prova da utenza non-admin
+
+Fatto il login con l'utenza di Chiara (`C_110910`) nella stessa finestra. Il pannello
+Copilot **opera con l'identita' F&O dell'utente**, non con i cookie del browser: la prova
+l'ha data il gestore connessioni, che aperto come scheda normale (quindi con i cookie di
+`C_110912`) ha risposto *"User did not have access to the conversation"*. La conversazione
+era dunque di Chiara.
+
+Conseguenza pratica: per autorizzare la connessione di un altro utente serve che quell'utente
+sia autenticato **anche** su `copilotstudio.microsoft.com`, cioe' un profilo browser dedicato.
+Con l'utenza di Chiara il blocco si ripresenta identico, perche' **la connessione e' per
+utente**.
+
+### Il risultato che conta
+
+Stessa conversazione, utenza `C_110912` (societa' di default **RSPA**), sessione F&O su
+**RSSE**, due domande di fila:
+
+| Domanda | Risposta dell'agente | Societa' usata |
+|---|---|---|
+| ricerca articoli | *"non risultano articoli disponibili nella societa' **RSSE**"* | **corretta** |
+| conti della categoria Npinfo210 | *"non risultano conti configurati nella matrice della societa' **RSPA**"* | **sbagliata** |
+
+**`Search Items` passa la societa' di sessione: la correzione di ieri e' confermata
+end-to-end.** Era l'ultima verifica che mancava.
+
+`Get Category Accounts` no. Letto il run: il filtro eseguito e'
+`EcoResCategoryId eq 5637147684 and (LegalEntity eq 'ALL' or LegalEntity eq 'RSPA')`, cioe'
+**`text_2` e' arrivato vuoto** e il flusso e' ricaduto sul fallback — che funziona
+correttamente, ma non e' il comportamento voluto.
+
+### Dov'e' il problema
+
+Non nel flusso e non nello YAML del tool, che e' stato riletto e contiene:
+
+```yaml
+  - kind: ManualTaskInput
+    propertyName: text_2
+    value: =Global.PA_Copilot_ServerForm_UserContext.dataAreaId
+```
+
+Il sintomo e' un altro: nel tool `RINA - Category Ledger Accounts` la scheda **Inputs e'
+vuota** — non mostra piu' nemmeno `CategoryOrItem` e `UserEmail`, che pure funzionano a
+runtime (l'email arriva, il flusso trova l'utente). **Il tool non riesce piu' a rileggere lo
+schema del flusso** dopo che il trigger e' cambiato, e a runtime passa solo i parametri che
+conosceva prima.
+
+Perche' `Search Items` funziona e questo no: nel flusso `Search Items` il parametro `text_2`
+**esisteva gia' nel trigger** quando il tool e' stato creato, quindi era gia' nello schema.
+Qui il parametro e' stato aggiunto dopo.
+
+Tentativi fatti, senza effetto: il pulsante di refresh degli input nel tool; due
+ripubblicazioni del sidecar.
+
+### Prossimo passo da concordare
+
+L'ipotesi di lavoro e' che il tool vada **rimosso e ricreato** nella copia dentro il sidecar,
+cosi' da rileggere lo schema da zero. E' piu' invasivo dei passi fatti finora, ma la
+configurazione completa da ripristinare e' qui sopra e negli addendum precedenti (nome,
+descrizione, i cinque output, `mode: Invoker`, `outputMode: All`, i tre input).
+
+Alternative da valutare prima: attendere che la cache dello schema scada; oppure verificare
+se la stessa cosa succede al tool corrispondente nell'agente standalone.

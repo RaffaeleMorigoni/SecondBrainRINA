@@ -781,3 +781,27 @@ passa `text_2`, il flusso si comporta esattamente come prima.
 Il backup integrale resta in `backup/20261130_get_category_accounts_PRIMA.md`. Per tornare
 indietro basta rimettere nel Filter Query l'espressione originale riportata li'; il
 parametro `text_2`, essendo facoltativo, puo' anche restare senza effetti.
+
+### Verifica — eseguita col Test del flusso
+
+Due run reali su `Npinfo210`, utenza `C_110912@rina.org` (la cui societa' di default e'
+**RSPA**), leggendo il `$filter` effettivamente inviato dall'azione `Lista matrice`:
+
+| CompanyId passato | `$filter` eseguito |
+|---|---|
+| `RSSE` | `EcoResCategoryId eq 5637147684 and (LegalEntity eq 'ALL' or LegalEntity eq 'RSSE')` |
+| *(vuoto)* | `EcoResCategoryId eq 5637147684 and (LegalEntity eq 'ALL' or LegalEntity eq 'RSPA')` |
+
+La prima riga e' la correzione che funziona: la societa' passata vince sulla default.
+La seconda e' la garanzia di non regressione: senza `CompanyId` il flusso si comporta
+esattamente come prima.
+
+### Quel che resta da verificare
+
+Il test **end-to-end dal pannello Copilot in F&O** non e' stato fatto: l'agente risponde
+*"Prima devi connetterti... Apri gestione connessione per verificare le tue credenziali"*.
+E' il consenso della connessione Invoker, che deve darlo l'utente. Riprovato due volte,
+anche dopo reload, con lo stesso esito.
+
+Quando la connessione e' autorizzata, la verifica e' la solita: stessa domanda su RSSE e
+su RSPA, confrontando i conti restituiti.

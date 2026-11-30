@@ -451,3 +451,47 @@ modifiche contassero.
 Finche' il sidecar non viene pubblicato, il test non puo' dire nulla: misura la versione
 vecchia. **La pubblicazione di un componente managed del cliente non la faccio di mia
 iniziativa.**
+
+## Addendum 6 — 30/11: cosa entrerebbe in una pubblicazione del sidecar
+
+Censimento dei componenti del sidecar con la data di ultima modifica, per sapere cosa
+verrebbe pubblicato oltre alla mia aggiunta. Ultima pubblicazione dichiarata: **11/29/2026**
+(l'ora non e' esposta).
+
+### Tool con modifiche recenti — tutti attribuiti a `C_110912`
+
+| Tool | Available to | Ultima modifica |
+|---|---|---|
+| **RINA - Search Items** | RINA Procurement & MMD Assistant | **14 ore fa — l'aggiunta di `CompanyId`** |
+| RINA - Category Ledger Accounts | RINA Procurement & MMD Assistant | 22 ore fa |
+| RINA - Get Item Accounting Types | RINA Procurement & MMD Assistant | 22 ore fa |
+| RINA - Check Vendor | Copilot for finance and operations apps | 1 giorno fa |
+| RINA - Get Category Accounts | Copilot for finance and operations apps | 1 giorno fa |
+| RINA - Get Item Accounting Types | Copilot for finance and operations apps | 1 giorno fa |
+| RINA - Item Purchase History | Copilot for finance and operations apps | 1 giorno fa |
+| RINA - Search Items | Copilot for finance and operations apps | 1 giorno fa |
+
+Le voci a 22 ore e 1 giorno coincidono con lo **spegnimento dei tool custom delle 11:34** e
+il **ripristino delle 12:05** del 29/11: accensioni e spegnimenti gia' riportati allo stato
+di partenza, il cui contenuto e' quindi noto e neutro.
+
+### Il resto non e' stato toccato
+
+| Area | Componente piu' recente |
+|---|---|
+| Topics (22 custom + 9 system) | 1 mese fa |
+| Agents (RDA Creation Assistant, RINA Procurement & MMD Assistant) | 12 giorni fa |
+| Knowledge | nessuna fonte a livello sidecar |
+
+**Nessun componente modificato di recente da altri.** Le voci di Chiara DAMBROSIO risalgono
+a 2-3 mesi fa, ben prima dell'ultima pubblicazione.
+
+### L'incertezza che resta
+
+La data di pubblicazione non espone l'ora, quindi **non si puo' stabilire se le modifiche del
+29/11 fra le 11:34 e le 12:05 siano gia' pubblicate o ancora in bozza**. Non cambia la
+sostanza: in entrambi i casi si tratta di stati On/Off gia' verificati identici all'originale.
+
+In pratica, pubblicare il sidecar significherebbe mandare in produzione **l'aggiunta
+dell'input `CompanyId`** e, al piu', **toggle gia' riportati al loro valore iniziale**.
+Nessuna modifica di terzi, nessuna modifica a topic, istruzioni o knowledge.

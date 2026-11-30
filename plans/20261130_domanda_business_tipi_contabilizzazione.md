@@ -1,6 +1,6 @@
 # Domanda al business — tipi di contabilizzazione e societa'
 
-**Data:** 30/11/2026 · **Ambiente dei dati citati:** UAT · **Stato:** bozza da rivedere prima dell'invio
+**Data:** 30/11/2026 · **Ambiente dei dati citati:** UAT · **Stato:** testo aggiornato il 30/11 dopo l'applicazione della correzione in UAT
 
 Riguarda la risposta che l'assistente Procurement & MMD da' quando gli si chiede
 *"che tipi di contabilizzazione posso usare per questo articolo?"*.
@@ -9,50 +9,57 @@ Riguarda la risposta che l'assistente Procurement & MMD da' quando gli si chiede
 
 ## Testo pronto da inviare
 
-> Ciao,
+> Ciao Emanuela,
 >
-> lavorando sull'assistente Procurement & MMD e' emerso un punto sulla matrice delle
-> contabilizzazioni per categoria merciologica, e prima di toccare qualcosa preferisco
-> una conferma vostra.
+> ti scrivo per un punto emerso lavorando sull'assistente Procurement & MMD, sul quale
+> serve una vostra conferma.
 >
-> La matrice ha due tipi di righe: righe valide **per tutte le societa'** e righe
-> **specifiche di una societa'**. Oggi l'assistente, quando risponde sui tipi di
-> contabilizzazione ammessi per un articolo, legge **solo le righe valide per tutte le
-> societa'** e ignora quelle specifiche.
+> La matrice delle contabilizzazioni per categoria merciologica ha due tipi di righe: righe
+> valide **per tutte le societa'** e righe **specifiche di una societa'**. Fino a oggi
+> l'assistente leggeva **solo le righe valide per tutte le societa'** e ignorava quelle
+> specifiche.
 >
-> Nella maggioranza dei casi le due dicono la stessa cosa, quindi la risposta e' corretta
-> comunque. Ma non sempre. Qualche esempio concreto, preso dai dati di UAT:
+> **Abbiamo gia' corretto il comportamento in UAT**, facendo prevalere la riga della societa'
+> in cui l'utente sta lavorando, con ripiego su quella generale quando la specifica non
+> esiste. Ve lo segnaliamo perche' ci sembra la lettura corretta, ma e' una scelta che
+> cambia alcune risposte: se non e' quella voluta torniamo indietro subito.
+>
+> Nella grande maggioranza dei casi non cambia nulla, perche' le due righe dicono la stessa
+> cosa. I casi in cui la risposta cambia sono questi, presi dai dati di UAT:
 >
 > - **MA101001** — per tutte le societa' e' previsto il solo tipo **I (Costo OPEX
 >   indiretto)**; per **APPO** ne sono previsti tre: I, **D (Costo OPEX diretto)** e un
->   secondo I su un conto diverso. Oggi chi lavora in APPO si vede proporre solo il primo.
+>   secondo I su un conto diverso. Prima chi lavorava in APPO vedeva solo il primo.
 > - **SE354005** — per tutte le societa' sono previsti **I** e **R (Costo di
->   rappresentanza)**; per **PATR** solo **I**. Oggi chi lavora in PATR si vede proporre
+>   rappresentanza)**; per **PATR** solo **I**. Prima a chi lavorava in PATR veniva proposto
 >   anche R.
-> - **PS651010** — per tutte le societa' e' previsto **D (diretto)**; per **PATR** lo
->   stesso conto e' classificato **I (indiretto)**. Oggi chi lavora in PATR si vede
->   proporre "diretto".
-> - **EX201001** — i due conti intercompany sono invertiti fra la riga generale e quella
->   di PATR.
+> - **PS651010** — per tutte le societa' e' previsto **D (diretto)**; per **PATR** lo stesso
+>   conto e' classificato **I (indiretto)**.
+> - **EX201001** — i due conti intercompany sono invertiti fra la riga generale e quella di
+>   PATR.
 >
-> C'e' poi un secondo caso. **Cinque categorie hanno solo la riga di una societa' e nessuna
-> riga generale**: SE256001, SE354001, SE354002, SE354004, Npform110 — tutte e cinque solo
-> per PATR. Per queste l'assistente oggi **non trova nulla** e risponde come se la
-> categoria non fosse configurata, anche a un utente PATR per cui invece la
-> configurazione esiste.
+> C'e' poi un secondo caso, che prima era un buco vero e proprio. **Cinque categorie hanno
+> solo la riga di una societa' e nessuna riga generale**: SE256001, SE354001, SE354002,
+> SE354004, Npform110 — tutte e cinque solo per PATR. Per queste l'assistente **non trovava
+> nulla** e rispondeva come se la categoria non fosse configurata, anche a un utente PATR
+> per cui invece la configurazione esiste. Ora le trova.
 >
 > Le domande sono tre:
 >
-> 1. Quando per una categoria esistono **sia** la riga generale **sia** quella della
->    societa' dell'utente, quale delle due deve valere? La nostra lettura e' che debba
->    vincere quella della societa', ma vogliamo la conferma.
-> 2. Quando esiste **solo** la riga di un'altra societa' (i cinque casi sopra), cosa deve
->    rispondere l'assistente a chi lavora in una societa' diversa? "Nessuna
->    contabilizzazione prevista per la tua societa'" ci sembra piu' onesto del silenzio
->    attuale, ma anche qui decidete voi.
-> 3. Le divergenze elencate sopra sono **volute** o sono disallineamenti della matrice da
->    sistemare? Lo chiediamo perche' se sono disallineamenti la priorita' cambia: si
->    correggono i dati, non l'assistente.
+> 1. Confermate che, quando esistono entrambe, debba valere la riga della **societa'
+>    dell'utente**? E' quello che fa ora.
+> 2. Quando esiste **solo** la riga di un'altra societa', cosa deve rispondere l'assistente a
+>    chi lavora in una societa' diversa? Oggi dice che non risulta nulla configurato: ci
+>    sembrerebbe piu' chiaro dire "nessuna contabilizzazione prevista per la tua societa'",
+>    ma decidete voi.
+> 3. Le quattro divergenze elencate sopra sono **volute** o sono disallineamenti della
+>    matrice da sistemare? E' la domanda che ci sta piu' a cuore: un conto classificato
+>    diretto in generale e indiretto per PATR, e due conti intercompany invertiti, hanno
+>    l'aria di un errore nei dati piu' che di una scelta. Se lo sono, si correggono i dati.
+>
+> I numeri citati vengono tutti da UAT. In UAT non esistono righe per le altre societa'
+> (solo PATR e APPO), quindi il caso oggi si presenta solo per quelle due: in produzione
+> potrebbe essere diverso, e andrebbe verificato.
 >
 > Grazie,
 > Raffaele

@@ -598,3 +598,64 @@ Il marcatore *"1 campo = RDA Creation Assistant"* annotato il 29/11 **e' sbaglia
 flusso `Get Item Accounting Types` accetta un solo campo per costruzione, quindi un body a
 un campo puo' venire da li' e non dal percorso RDA. Il conteggio dei campi dice qualcosa
 **sul flusso chiamato**, non sull'agente chiamante.
+
+## Addendum 9 — 30/11: dentro Get Category Accounts
+
+Letto azione per azione dalla *Code view* del dettaglio di un run (sola lettura, nessuna
+modifica al flusso).
+
+### La catena
+
+| Azione | Tabella | Filtro | Societa'? |
+|---|---|---|---|
+| Lista utente | `PersonUsers` | `UserEmail eq <text_1>`, top 1 | — |
+| **Lista system user** | `SystemUsers` | `UserID eq <UserId>`, top 1 | **qui nasce la societa'** |
+| Lista assegnazione | `ProductCategoryAssignments` | gerarchia `RINA` + `ProductNumber eq <text>` | no |
+| Lista categoria nome / Compose categoria | — | — | no |
+| **Lista matrice** | `AVACategoryLedgerMatrixEntity` | **`EcoResCategoryId eq <cat> and (LegalEntity eq 'ALL' or LegalEntity eq <Company>)`** | **qui viene usata** |
+| Lista tipi | `AccountingTypeConfigs` | nessun filtro (tabella di configurazione globale) | no |
+| Filtra tipi / Seleziona tipi conti / Seleziona conti | — | — | no |
+| Lista conti | `MainAccounts` | solo i conti usciti dalla matrice | no (ereditato) |
+| Rispondi all'agente | — | — | — |
+
+### Come ricava la societa', in una riga
+
+Dall'**email** risale all'utente in `PersonUsers`, da li' al record in `SystemUsers`, e ne
+prende il campo **`Company`**: la **societa' di default dell'utente**, non quella della
+sessione F&O. Per `C_110912` quel campo vale **RSPA**, come gia' misurato via OData il 29/11.
+
+L'espressione esatta, dentro il filtro di `Lista matrice`:
+
+```
+toUpper(string(first(outputs('Lista_system_user')?['body/value'])?['Company']))
+```
+
+**C'e' un solo punto da cambiare.** La societa' entra una volta sola in tutto il flusso. Le
+altre azioni o non la usano o la ereditano dalla matrice.
+
+### La modifica che servirebbe
+
+Due passi, entrambi contenuti:
+
+1. aggiungere `text_2` allo schema del trigger, con la stessa descrizione gia' usata in
+   `Search Items` (*"Legal entity (dataAreaId)... Leave empty to fall back to the user
+   default company"*), cosi' i due flussi restano coerenti;
+2. in `Lista matrice`, sostituire l'espressione sopra con una che preferisca il parametro e
+   tenga il default come ripiego, per esempio:
+
+```
+toUpper(coalesce(trim(string(triggerBody()?['text_2'])), string(first(outputs('Lista_system_user')?['body/value'])?['Company'])))
+```
+
+Poi, come per `Search Items`, dichiarare l'input `CompanyId` nel tool della copia e
+ripubblicare il sidecar.
+
+Il fallback resta, quindi chi non passa la societa' continua a funzionare come prima:
+la modifica e' **additiva** e non rompe i chiamanti esistenti.
+
+### Nota su Get Item Accounting Types
+
+Quel flusso riceve **solo `text` (ItemNumber)**: non ha nemmeno l'email, quindi non puo'
+risalire ad alcuna societa'. Li' l'intervento e' piu' ampio — vanno aggiunti sia il
+parametro sia la logica — e prima va stabilito se i tipi di contabilizzazione che
+restituisce siano effettivamente per legal entity. **Non verificato.**

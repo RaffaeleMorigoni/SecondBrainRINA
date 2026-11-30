@@ -1177,3 +1177,81 @@ futuri:
 > figlio.**
 
 Questa e' la lezione che e' costata l'intera giornata di oggi.
+
+---
+
+## Addendum 17 — 30/11/2026: corretto anche `Get Item Accounting Types`
+
+Backup in `backup/20261130_get_item_accounting_types_PRIMA.md`.
+
+### Cosa e' stato fatto
+
+**1. Trigger** — aggiunto `text_1` / `CompanyId`, **facoltativo** (`required` resta `["text"]`).
+Il flusso prima riceveva il solo `ItemNumber`.
+
+**2. `Lista matrice`** — il filtro era fisso su `LegalEntity eq 'ALL'`. Ora:
+
+```
+EcoResCategoryId eq @{coalesce(first(outputs('Lista_categoria')?['body/value'])?['AVA_ProductCategoryRecId'], 0)} and (LegalEntity eq 'ALL' or LegalEntity eq '@{if(empty(triggerBody()?['text_1']), 'ALL', toUpper(triggerBody()?['text_1']))}')
+```
+
+con **`$orderby: LegalEntity desc`** e **`$top: 5`** (era 1).
+
+L'ordinamento e' il punto delicato: `Filtra tipi` usa `first(outputs('Lista_matrice')…)`, cioe'
+**una sola riga**, quindi la riga della societa' deve precedere quella `ALL`. `desc` la mette
+prima perche' tutti i codici societa' RINA (PATR, APPO, RSSE, RSPA, RTUR…) ordinano dopo
+`'ALL'`. **Presupposto da ricordare:** un codice societa' che ordinasse prima di `ALL`
+(per esempio `AAA`) romperebbe la precedenza. Nessuno di quelli in uso lo fa.
+
+Quando `CompanyId` e' vuoto il filtro diventa `(LegalEntity eq 'ALL' or LegalEntity eq 'ALL')`
+— **identico al comportamento precedente**, nessuna regressione.
+
+**3. Tool sul sidecar** — in `RINA - Get Item Accounting Types`
+(`28029605-9759-44f6-a7a5-82442fb90298`, *Available to: Copilot for finance and operations
+apps*) aggiunto:
+
+```yaml
+inputs:
+  - kind: ManualTaskInput
+    propertyName: text_1
+    value: =Global.PA_Copilot_ServerForm_UserContext.dataAreaId
+```
+
+Applicata la regola dell'Addendum 16: **solo la copia sul sidecar**, non quella dell'agente
+figlio.
+
+> Nota sugli identificativi: il tool punta a `8a95aca8-56b0-f111-aaac-70a8a537aa21`, mentre
+> l'URL del flusso in Power Automate usa `d3be1245-df25-8bf4-323b-aefd5f6130ab`. Sono due
+> identificativi **dello stesso flusso**, verificato: nome, descrizione e data di modifica
+> coincidono.
+
+### Verifica
+
+Con il Test del flusso, sulla categoria `Npform110` (una delle cinque che hanno **solo** la
+riga PATR e nessuna riga generale):
+
+| CompanyId | Filtro eseguito | Righe trovate |
+|---|---|---|
+| *(vuoto)* | `… (LegalEntity eq 'ALL' or LegalEntity eq 'ALL')` | **nessuna** — come prima |
+| `PATR` | `… (LegalEntity eq 'ALL' or LegalEntity eq 'PATR')` | **1 riga PATR**: `411404/Training` e `411400/Training` |
+
+**End-to-end dal pannello Copilot, sessione F&O su PATR:**
+
+> *"MMD | Per la categoria merceologica indicata, nella societa' **PATR** sono ammessi:
+> 1 - I - Costo OPEX indiretto — conto 411404, Servizi ai dipendenti (Expense); project
+> category Training. 7 - V - Beni destinati alla vendita — conto 411400, Corsi formazione
+> del personale (Expense); project category Training."*
+
+Prima della correzione la stessa domanda non trovava nulla. **Difetto chiuso su tutti e tre
+i flussi.**
+
+### Due cose da sapere
+
+1. **Il comportamento cambia** per le 5 categorie senza riga generale e per le 4 divergenze
+   mappate nell'Addendum 12. La domanda al business
+   (`20261130_domanda_business_tipi_contabilizzazione.md`) resta utile per confermare che la
+   precedenza alla riga di societa' sia quella voluta, e soprattutto per capire se quelle
+   divergenze siano volute o disallineamenti dei dati.
+2. **Connessioni Stale**: la ripubblicazione dei due flussi le ha invalidate di nuovo, e le
+   ho riconfermate per l'utenza di prova. Ogni altro utente dovra' farlo una volta, per
+   `Get Category Accounts` e `Get Item Accounting Types`.

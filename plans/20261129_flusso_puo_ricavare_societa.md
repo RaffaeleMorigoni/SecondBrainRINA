@@ -721,3 +721,63 @@ La modifica e' definita in ogni dettaglio e si fa in pochi minuti quando l'edito
    code view `text_2: =Global.PA_Copilot_ServerForm_UserContext.dataAreaId`;
 5. **Publish** del sidecar;
 6. verifica: stessa domanda su RSSE e RSPA, confrontando i conti restituiti.
+
+---
+
+## Addendum 11 — 30/11/2026: la correzione e' applicata. Cosa bloccava davvero
+
+L'Addendum 10 concludeva "e' l'editor di espressioni che non accetta input". **Era una
+diagnosi incompleta**, e oggi la correzione e' andata in porto.
+
+### Cosa succede davvero nell'editor di espressioni
+
+Tre fatti, misurati uno per uno:
+
+1. **Il validatore produce falsi positivi.** Ho incollato nel campo l'espressione
+   **originale** — quella che oggi gira in produzione — e l'editor ha risposto
+   *"This expression has a problem"*. Un'espressione dimostrabilmente valida.
+   Quindi l'avviso, da solo, non dice nulla.
+2. **Modificare un token gia' presente non committa mai.** In modalita' *Update* (chip
+   esistente) il popup si chiude ma il valore resta quello di prima — verificato in code
+   view dopo ogni tentativo. In modalita' *Add* (campo vuoto) il valore viene scritto.
+   Ieri ho lavorato sempre in *Update*: di qui l'impressione che "niente funzioni".
+3. **Oltre una certa complessita' l'inserimento fallisce comunque.** `concat('a','b')` e
+   `if(empty(trim('a')),'b','c')` passano; l'espressione finale a sei livelli di
+   annidamento no — e nemmeno un singolo token dinamico scelto dal picker.
+
+### La via che funziona: scrivere il riferimento come testo nel campo
+
+Il campo accetta testo normale, e un `@{...}` digitato a mano **viene registrato come
+riferimento, non escapato**. Aggira per intero l'editor di espressioni.
+
+Verificato con una Compose di prova: digitando `@{triggerBody()?['text_2']}` la code view
+mostra `"inputs": "@{triggerBody()?['text_2']}"`. La Compose di prova e' stata poi
+eliminata; la catena del flusso e' quella di sempre.
+
+### Cosa e' stato applicato
+
+**Trigger** — nuovo input `text_2`, titolo `CompanyId`, con la descrizione concordata.
+Reso facoltativo con `...` → *Make the field optional*: verificato in code view che
+`required` resti `["text","text_1"]`, cosi' i chiamanti a due campi non si rompono.
+
+**`Lista matrice`** — Filter Query, scritto come testo invece che come espressione:
+
+```
+EcoResCategoryId eq @{outputs('Compose_categoria')} and (LegalEntity eq 'ALL' or LegalEntity eq '@{toUpper(if(empty(triggerBody()?['text_2']), first(outputs('Lista_system_user')?['body/value'])?['Company'], triggerBody()?['text_2']))}')
+```
+
+Equivale all'originale quando `text_2` e' vuoto: stesso filtro, stessa societa' di default.
+La forma interpolata evita gli apici raddoppiati dell'originale ed e' piu' leggibile.
+
+**Pubblicazioni** — flusso `RINA - Get Category Accounts` pubblicato; nel tool
+`RINA - Category Ledger Accounts` della copia dentro il sidecar aggiunto da code view
+`text_2: =Global.PA_Copilot_ServerForm_UserContext.dataAreaId`; sidecar ripubblicato.
+
+Nota sull'ordine: pubblicare il flusso da solo era a rischio zero — finche' il tool non
+passa `text_2`, il flusso si comporta esattamente come prima.
+
+### Rollback
+
+Il backup integrale resta in `backup/20261130_get_category_accounts_PRIMA.md`. Per tornare
+indietro basta rimettere nel Filter Query l'espressione originale riportata li'; il
+parametro `text_2`, essendo facoltativo, puo' anche restare senza effetti.

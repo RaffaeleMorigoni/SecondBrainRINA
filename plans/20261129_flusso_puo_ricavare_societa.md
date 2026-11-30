@@ -495,3 +495,55 @@ sostanza: in entrambi i casi si tratta di stati On/Off gia' verificati identici 
 In pratica, pubblicare il sidecar significherebbe mandare in produzione **l'aggiunta
 dell'input `CompanyId`** e, al piu', **toggle gia' riportati al loro valore iniziale**.
 Nessuna modifica di terzi, nessuna modifica a topic, istruzioni o knowledge.
+
+## Addendum 7 — 30/11: pubblicato, e il difetto e' chiuso
+
+Sidecar pubblicato (senza spuntare *Force newest version*, che avrebbe interrotto le
+conversazioni attive su canali persistenti). Esito: **Published 11/30/2026**.
+
+### La prova simmetrica
+
+Stessa domanda — *"Cerco articoli per servizi di ispezione"* — nelle due societa':
+
+| Societa' | `text_2` nel body | Risposta |
+|---|---|---|
+| **RSSE** | **`"RSSE"`** | *"questi articoli attivi"*: `PS101002.0033`, `PS103001.0001`, `PS103003.0001`, `PS103004.0001`, `PS103005.0001`, `PS103006.0001`, `PS103007.0001`… |
+| **RSPA** | **`"RSPA"`** | **gli stessi identici articoli**, ciascuno marcato *"non rilasciato nella tua societa'"* |
+
+Riscontro OData: nessuno di quegli articoli e' rilasciato in **rspa**; tutti lo sono in
+**rsse**. In piu' `PS101002.0033` esiste **solo in patr, rsse, rtur** — la lista non e'
+generica, e' davvero costruita sulla societa' di sessione.
+
+**Due risposte opposte alla stessa domanda, entrambe corrette.** E' esattamente il
+comportamento che mancava.
+
+`text_2: "RSPA"` non era **mai** comparso prima della pubblicazione, in nessuna delle quattro
+prove su quella societa'. Il confronto prima/dopo e' netto:
+
+| | RSSE | RSPA |
+|---|---|---|
+| Prima della pubblicazione | 1 volta su 6 | **mai** |
+| Dopo | si' | **si'** |
+
+### Cosa ha chiuso il difetto
+
+Tre condizioni insieme, nessuna sufficiente da sola:
+
+1. l'input `CompanyId` **dichiarato** nel tool `d635bcb0` della copia dentro il sidecar — la
+   firma che prima non lo prevedeva;
+2. valorizzato con `=Global.PA_Copilot_ServerForm_UserContext.dataAreaId`, che **nel sidecar
+   si risolve** (nell'agente standalone no);
+3. la **pubblicazione del sidecar**: salvare non basta, il runtime serve la versione
+   pubblicata.
+
+Il punto 3 spiega anche perche' il test di stamattina, prima di pubblicare, dava risultati
+altalenanti: misurava la versione vecchia.
+
+### Resta aperto
+
+- Gli **altri tre tool** della copia (`MCP Dynamics 365 ERP Procurement & MMD`,
+  `RINA - Category Ledger Accounts`, `RINA - Get Item Accounting Types`) vanno verificati uno
+  per uno: hanno quasi certamente la stessa firma incompleta.
+- Il percorso **RDA Creation Assistant**, con i suoi tool a un campo solo.
+- La correzione fatta ieri all'agente **standalone** `dfd051a3` resta inerte: quell'agente
+  non e' nel giro. Va deciso se lasciarla, rimuoverla o allinearla.

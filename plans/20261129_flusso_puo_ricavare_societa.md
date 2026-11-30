@@ -547,3 +547,54 @@ altalenanti: misurava la versione vecchia.
 - Il percorso **RDA Creation Assistant**, con i suoi tool a un campo solo.
 - La correzione fatta ieri all'agente **standalone** `dfd051a3` resta inerte: quell'agente
   non e' nel giro. Va deciso se lasciarla, rimuoverla o allinearla.
+
+## Addendum 8 — 30/11: gli altri tre tool della copia
+
+Verificati uno per uno. **Il difetto non si ripete allo stesso modo: negli altri casi il
+collo di bottiglia non e' il tool, e' il flusso.**
+
+### Il quadro
+
+| Tool della copia | Flusso | Campi accettati dal trigger | Societa'? |
+|---|---|---|---|
+| RINA - Search Items | `f9875f51` RINA - Search Items | `text`, `text_1`, **`text_2`** | **si' — corretto oggi** |
+| RINA - Category Ledger Accounts | `7fc8cecc` RINA - Get Category Accounts | `text` (CategoryOrItem), `text_1` (UserEmail) | **no** |
+| RINA - Get Item Accounting Types | `d3be1245` | **`text` soltanto** (ItemNumber) | **no** |
+| MCP Dynamics 365 ERP Procurement & MMD | server MCP | — | **tool spento (Off)** |
+
+Gli schemi vengono dalla scheda *Code view* del trigger nel dettaglio di un run: mostra la
+definizione, non solo cosa e' stato passato, quindi dice davvero cosa il flusso **accetta**.
+
+### Perche' su Search Items e' bastato toccare il tool
+
+Il suo trigger dichiarava gia' il terzo campo, con tanto di descrizione:
+
+> *"Legal entity (dataAreaId) of the F&O session the user is currently signed in to. Filled
+> automatically by the agent, never ask the user. **Leave empty to fall back to the user
+> default company.**"*
+
+Il flusso aspettava la societa' da sempre. Mancava solo chi gliela passasse — ed era il tool,
+che non la dichiarava. Da qui anche il fallback osservato nei test di ieri: non un
+ripiego dell'orchestratore, ma un comportamento scritto nel flusso.
+
+### Perche' sugli altri due non basta
+
+I loro trigger **non hanno un campo per la societa'**. Aggiungere l'input al tool non
+servirebbe a nulla: non c'e' niente che lo riceva. Serve intervenire **sul flusso** —
+aggiungere il parametro al trigger e usarlo nelle query — e poi, solo dopo, dichiararlo nel
+tool. E' lavoro di sviluppo sul flusso, non configurazione dell'agente.
+
+Che a questi due la societa' serva davvero e' molto probabile ma **non l'ho verificato
+dentro la logica dei flussi**:
+- `Get Category Accounts` restituisce un output `company`, quindi una societa' la determina
+  gia' per conto suo — verosimilmente dalla default dell'utente ricavata dall'email. I conti
+  contabili in F&O sono per legal entity.
+- `Get Item Accounting Types` riceve **solo il codice articolo**: niente email, niente
+  societa'. Non ha alcun modo di sapere in quale legal entity sta lavorando l'utente.
+
+### Correzione a un marcatore precedente
+
+Il marcatore *"1 campo = RDA Creation Assistant"* annotato il 29/11 **e' sbagliato**: il
+flusso `Get Item Accounting Types` accetta un solo campo per costruzione, quindi un body a
+un campo puo' venire da li' e non dal percorso RDA. Il conteggio dei campi dice qualcosa
+**sul flusso chiamato**, non sull'agente chiamante.

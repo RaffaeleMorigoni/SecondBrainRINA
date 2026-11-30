@@ -805,3 +805,90 @@ anche dopo reload, con lo stesso esito.
 
 Quando la connessione e' autorizzata, la verifica e' la solita: stessa domanda su RSSE e
 su RSPA, confrontando i conti restituiti.
+
+---
+
+## Addendum 12 — 30/11/2026: `Get Item Accounting Types`, il terzo flusso
+
+Analisi sola lettura, nessuna modifica applicata.
+
+### Il flusso
+
+Trigger `When an agent calls the flow`, un solo input:
+
+```json
+"text": { "title": "ItemNumber", "description": "F&O released product number of one requisition line, e.g. Npcons111" }
+"required": ["text"]
+```
+
+Non riceve nemmeno l'email dell'utente, a differenza degli altri due. `flowKind: Stateless`.
+
+Catena (scope *Leggi contabilizzazioni*, 7 azioni):
+`Lista categoria` → `Lista matrice` → `Lista tipi` → `Filtra tipi` → `Seleziona tipi` →
+`Seleziona id` → `Rispondi all agente`.
+
+Dove la societa' potrebbe contare, azione per azione:
+
+| Azione | Entita' | Societa' |
+|---|---|---|
+| `Lista categoria` | `ProductCategoryAssignments`, `$top 1` | nessun filtro, e non serve: assegnazione categoria↔prodotto |
+| **`Lista matrice`** | `AVACategoryLedgerMatrixEntity`, `$top 1` | **`LegalEntity eq 'ALL'` fisso** |
+| `Lista tipi` | `AccountingTypeConfigs`, nessun filtro | tabella di decodifica globale (`AccountingType`, `Description`), verificato via OData |
+
+Quindi **un solo punto**, `Lista matrice`:
+
+```
+@concat('EcoResCategoryId eq ', string(coalesce(first(outputs('Lista_categoria')?['body/value'])?['AVA_ProductCategoryRecId'], 0)), ' and LegalEntity eq ''ALL''')
+```
+
+### Il difetto e' diverso da quello degli altri due
+
+Negli altri due flussi la societa' c'era ma era quella sbagliata (la default dell'utente).
+Qui **le righe di societa' non vengono guardate affatto**: il filtro prende solo le righe
+valide per tutte le societa'.
+
+### Quanto morde — misurato su UAT
+
+Interrogata l'entita' per intero via OData (633 righe, 333 categorie):
+
+| | |
+|---|---|
+| righe `ALL` | 328 |
+| righe `PATR` | 304 |
+| righe `APPO` | 1 |
+| categorie con la sola riga `ALL` | 29 |
+| categorie con `ALL` + almeno una riga di societa' | 299 |
+| **categorie con la sola riga di societa', senza `ALL`** | **5** (tutte PATR) |
+
+Confrontate le 300 coppie `ALL` ↔ riga di societa' sui 16 campi che contano
+(`CategoryItemGroup1..8`, `ProjCategory1..8`): **292 identiche, 8 divergenti**, di cui due
+differiscono solo per maiuscole (`Accrfees` / `AccrFees`). Divergenze reali:
+
+- `5637187330` / APPO — la riga di societa' ha tre coppie conto/categoria, la `ALL` una sola
+- `5637187514` / PATR — la `ALL` ha una coppia in piu' (`411543 Marketing`) che PATR non ha
+- `5637189587` / PATR — stessa coppia in posizione diversa
+- `5637189583` / PATR — `IntcoGa` e `IntcoProd` su conti scambiati (`411600` / `411601`)
+
+**Conseguenze oggi in UAT:** per 5 categorie il flusso non trova nulla; per ~6 categorie da'
+una risposta diversa da quella della societa' dell'utente. In UAT non esistono righe RSSE,
+quindi il caso morde solo per utenti PATR e APPO — ma e' un dato di UAT, non di produzione.
+
+### Perche' la correzione non e' la stessa degli altri due
+
+Due differenze da tenere a mente:
+
+1. **Il flusso non sa chi e' l'utente.** Non ha ne' l'email ne' la societa': vanno aggiunti
+   al trigger (basta `CompanyId`, l'email non serve visto che la societa' arriverebbe dal
+   sidecar).
+2. **`$top: 1` con un `or` non basta.** Con `(LegalEntity eq 'ALL' or LegalEntity eq 'RSSE')`
+   e una sola riga chiesta, quale delle due torni non e' garantito. Serve la **precedenza**:
+   prima cercare la riga della societa', e solo se manca ripiegare su `ALL`. In pratica
+   `$top` piu' alto e scelta esplicita a valle, come fa `Get Category Accounts`.
+
+### Prima di intervenire
+
+Va deciso con il business se i tipi di contabilizzazione debbano davvero seguire la societa'
+o se la riga `ALL` sia la risposta voluta. I numeri qui sopra dicono che nella grande
+maggioranza dei casi le due coincidono: l'intervento vale per le 5 categorie senza `ALL` e
+per la manciata di divergenze — ed e' comunque il presupposto perche' il comportamento resti
+corretto quando la matrice verra' popolata per le altre societa'.

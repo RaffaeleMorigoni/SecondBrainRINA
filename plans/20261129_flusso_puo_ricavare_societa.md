@@ -983,3 +983,78 @@ descrizione, i cinque output, `mode: Invoker`, `outputMode: All`, i tre input).
 
 Alternative da valutare prima: attendere che la cache dello schema scada; oppure verificare
 se la stessa cosa succede al tool corrispondente nell'agente standalone.
+
+---
+
+## Addendum 14 — 30/11/2026: tool ricreato. Lo schema ora e' corretto, il valore continua a non arrivare
+
+### Cosa e' stato fatto
+
+Backup integrale della definizione in `backup/20261130_tool_category_ledger_accounts_PRIMA.md`.
+
+Ordine scelto per non lasciare il runtime in uno stato ambiguo: **prima creato il tool
+nuovo, poi eliminato il vecchio, e pubblicato solo alla fine** — i due non sono mai stati
+attivi insieme.
+
+1. Nuovo tool creato dal flusso `RINA - Get Category Accounts` (id `7f22864b-d62d-4fec-b6ef-5ee1224f8b32`)
+2. Definizione scritta da code view, replicando la struttura di `Search Items`, che
+   dichiara anche l'input compilato dall'AI:
+
+```yaml
+inputs:
+  - kind: AutomaticTaskInput
+    propertyName: text
+  - kind: ManualTaskInput
+    propertyName: text_1
+    value: =System.User.PrincipalName
+  - kind: ManualTaskInput
+    propertyName: text_2
+    value: =Global.PA_Copilot_ServerForm_UserContext.dataAreaId
+```
+
+3. **La scheda Inputs ora mostra tutti e tre i campi**, `CompanyId` incluso con il suo
+   valore: lo schema del flusso e' stato letto correttamente. Era il sintomo che volevamo
+   togliere, ed e' stato tolto.
+4. Vecchio tool `b6826668` eliminato, nome e descrizione originali ripristinati sul nuovo
+   (`RINA - Category Ledger Accounts`, 31/64 e 148/1024 come prima), sidecar pubblicato.
+
+### L'esito
+
+**Nessun cambiamento nel comportamento.** Stessa domanda su RSSE, il filtro eseguito resta:
+
+```
+EcoResCategoryId eq 5637147684 and (LegalEntity eq 'ALL' or LegalEntity eq 'RSPA')
+```
+
+`text_2` continua ad arrivare vuoto. Quindi **la scheda Inputs vuota era un sintomo, non la
+causa**: ricrearlo l'ha risolto senza risolvere il problema.
+
+### Verifica incrociata su Search Items
+
+Prima di concludere ho controllato che `Search Items` riceva davvero `text_2`, e non ricavi
+la societa' per conto suo — altrimenti la conferma dell'Addendum 13 non varrebbe.
+
+Nel suo run c'e' uno switch `Serve la societa` con due rami: il ramo **True** contiene
+`Lista utente` e `Lista system user`, cioe' il fallback sulla societa' di default. Nel run
+di oggi **quel ramo risulta saltato**. Il fallback non e' servito: `text_2` era valorizzato.
+
+**La conferma dell'Addendum 13 regge.** Due tool, stessa espressione
+`=Global.PA_Copilot_ServerForm_UserContext.dataAreaId`, stesso agente, stessa conversazione:
+uno riceve il valore, l'altro no. La differenza non e' ancora spiegata.
+
+### Stato lasciato
+
+Equivalente a prima dell'operazione, senza regressioni: il tool risponde, e quando la
+societa' non arriva il flusso ricade sulla default — lo stesso comportamento di sempre.
+
+### Piste ancora aperte
+
+- Confrontare **come i due tool sono assegnati**: nell'elenco del bot alcuni risultano
+  *Available to* l'agente figlio e altri il sidecar stesso. Se `Search Items` e
+  `Category Ledger Accounts` stanno su due livelli diversi, la variabile globale potrebbe
+  risolversi in un caso e non nell'altro.
+- Provare a passare la societa' **non** dalla variabile globale ma dall'input `CompanyId`
+  gia' presente sull'agente figlio, che e' valorizzato dalla stessa espressione: se il
+  figlio lo risolve correttamente, il tool puo' leggerlo da li'.
+- Verificare se il valore arrivi quando la domanda parte da una **pagina F&O** invece che
+  dalla dashboard: `ServerForm_UserContext` richiama un contesto di form.

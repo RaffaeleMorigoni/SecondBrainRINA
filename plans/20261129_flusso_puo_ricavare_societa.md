@@ -659,3 +659,65 @@ Quel flusso riceve **solo `text` (ItemNumber)**: non ha nemmeno l'email, quindi 
 risalire ad alcuna societa'. Li' l'intervento e' piu' ampio — vanno aggiunti sia il
 parametro sia la logica — e prima va stabilito se i tipi di contabilizzazione che
 restituisce siano effettivamente per legal entity. **Non verificato.**
+
+## Addendum 10 — 30/11: tentativo di modifica a Get Category Accounts, non riuscito
+
+**Il flusso e' rimasto come prima. Nessuna modifica salvata, nessun danno.** Verificato a
+posteriori: il filtro di `Lista matrice` e' quello originale.
+
+### Cosa ha funzionato
+
+Nel trigger ho aggiunto il terzo parametro, e la UI l'ha accettato senza riserve:
+
+| Input | Titolo | Stato |
+|---|---|---|
+| `text_2` | **CompanyId** | reso **facoltativo** |
+
+Descrizione impostata, identica a quella di `Search Items`. Il passaggio per renderlo
+facoltativo (menu `...` → *Make the field optional*) e' necessario: di default un parametro
+nuovo finisce fra i `required`, e cosi' avrebbe **rotto i chiamanti** che oggi passano due
+campi soli. Dopo la modifica `required` conteneva di nuovo solo `text` e `text_1`.
+
+### Dove si e' fermato
+
+L'**editor di espressioni rifiuta qualunque espressione**. Tre tentativi con la formula
+corretta, tutti respinti in silenzio: il pulsante *Update* non applicava nulla e la code
+view continuava a mostrare il filtro originale.
+
+Il quarto tentativo ha finalmente mostrato il messaggio: *"This expression has a problem.
+You can fix it manually or with Copilot."*
+
+Prima diagnosi: il `coalesce(triggerBody()?['text_2'],'')` — dentro un `concat` che usa
+apici raddoppiati come escape, la stringa vuota `''` puo' confondere il parser. Riscritta
+senza `coalesce`:
+
+```
+concat('EcoResCategoryId eq ', string(outputs('Compose_categoria')), ' and (LegalEntity eq ''ALL'' or LegalEntity eq ''', toUpper(if(empty(trim(string(triggerBody()?['text_2']))), string(first(outputs('Lista_system_user')?['body/value'])?['Company']), trim(string(triggerBody()?['text_2'])))), ''')')
+```
+
+L'avviso e' sparito, ma *Add* **ha comunque lasciato il campo vuoto**.
+
+**La prova che chiude la questione**: ho inserito `concat('a','b')` — un'espressione
+banalmente corretta — e l'editor ha dato **lo stesso errore**. Quindi non e' la formula: e'
+l'editor di espressioni che in questa sessione non accetta input.
+
+Tentato anche il passaggio al designer classico (toggle *New designer*): il toggle non
+commuta.
+
+### Stato lasciato
+
+Uscito dall'editor scartando le modifiche non salvate. Il flusso pubblicato e' integro e il
+backup dello stato originale resta in `backup/20261130_get_category_accounts_PRIMA.md`.
+
+### Come riprendere
+
+La modifica e' definita in ogni dettaglio e si fa in pochi minuti quando l'editor risponde:
+
+1. trigger → *Add an input* → **Text**, nome `CompanyId`, descrizione come sopra,
+   `...` → **Make the field optional**;
+2. `Lista matrice` → Filter Query → sostituire l'espressione con quella riportata sopra;
+3. **Publish** del flusso;
+4. nel tool `RINA - Category Ledger Accounts` della copia dentro il sidecar, aggiungere da
+   code view `text_2: =Global.PA_Copilot_ServerForm_UserContext.dataAreaId`;
+5. **Publish** del sidecar;
+6. verifica: stessa domanda su RSSE e RSPA, confrontando i conti restituiti.

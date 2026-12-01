@@ -1790,3 +1790,61 @@ amministratore.
 Alternativa tecnica da valutare lato progetto, se il privilegio non fosse
 concedibile: cambiare il modo in cui il flusso ricava la societa', evitando
 la lettura di `DirPersonUserEntity`.
+
+---
+
+## Batteria completa di test con utenza non-admin (01/12/2026, 18:30-18:40)
+
+Utenza `C_110910` con i sette ruoli di RM018, societa' RSPA, conversazione
+nuova per ogni domanda, tutte poste in italiano.
+
+| Domanda | Flusso chiamato | Esito | Causa |
+|---|---|---|---|
+| Conti contabili della categoria Carbon Credit | Get Category Accounts | **Failed** | `DirPersonUserEntity` non leggibile |
+| Tipi di contabilizzazione (generica) | **nessuno** | Risposta di chiarimento, in italiano | l'agente chiede un codice articolo o una categoria |
+| Codice articolo `SE707501.0002` | Search Items | **Failed** | `EcoResProductV2Entity` non leggibile |
+| Verifica fornitore Enel in anagrafica | **nessuno** | "Non e' stato possibile verificare..." | nessuna run: il tool non e' stato invocato |
+| Storico acquisti di `SE707501.0002` | Search Items | **Failed** (1s) | `EcoResProductV2Entity` non leggibile |
+
+### Difetto 1 — i privilegi mancanti sono almeno due, non uno
+
+Oltre a `DirPersonUserEntity`, viene fuori una seconda entita':
+
+> Flow run failed. Action 'Lista_prodotti_1' failed: An error has occurred.
+> **User is not authorized to read view EcoResProductV2Entity. Request denied.**
+> clientRequestId: 0e27e368-6e4a-4711-8f6e-a72872f310e
+> (secondo caso: a680fe98-210a-45d4-b3bd-62c0fcc64708)
+
+`Search Items` era passato tutte le volte fino al 30/11 compreso; le tre run
+di oggi, le prime con utenza non amministrativa, sono tutte **Failed**.
+
+Non e' quindi un problema del singolo flusso: **e' l'intero set di entita'
+usate dall'agente a non essere accessibile a un utente non amministratore.**
+Prima di chiedere i privilegi conviene censire tutte le entita' lette dai sei
+flussi, non solo le due emerse qui.
+
+### Difetto 2 — Check Vendor non viene nemmeno invocato
+
+Alla richiesta sul fornitore l'agente ha risposto *"Non e' stato possibile
+verificare se il fornitore Enel e' gia' censito nell'anagrafica fornitori"*,
+ma la cronologia di `RINA - Check Vendor` **non registra nessuna run oggi**
+(ultime run 28-29/11, tutte Succeeded).
+
+E' il caso piu' insidioso dei due: l'agente comunica un esito negativo senza
+aver eseguito lo strumento, e senza alcun segnale di errore. Un utente
+leggerebbe "il fornitore non risulta verificabile" e andrebbe avanti.
+Da capire se dipende dalla descrizione del tool, dal routing dell'agente o da
+un fallimento silenzioso a monte.
+
+### Difetto 3 — lingua incostante, confermato
+
+Stessa utenza, stessa sessione, domande in italiano: la prima risposta della
+giornata e' arrivata in inglese (*"MMD | Which procurement category would you
+like me to check?"*), quelle successive in italiano. Non e' un problema di
+lingua dell'utente: e' incostante da una risposta all'altra.
+
+### Nota su Item Purchase History
+
+Mai raggiunto. Per lo storico acquisti l'agente passa prima da `Search Items`
+per risolvere l'articolo, e li' si ferma. Il flusso in se' potrebbe funzionare:
+non e' stato possibile verificarlo finche' `Search Items` e' bloccato.

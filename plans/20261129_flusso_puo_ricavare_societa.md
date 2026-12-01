@@ -1399,11 +1399,57 @@ su tutti e quattro.
    licenza **Microsoft 365 Copilot** interagisce con l'agente, con il trigger *When an agent
    calls the flow* — che e' esattamente il nostro — **non vengono addebitate**. Non vale per
    un agente che gira in autonomia.
-2. **Express mode risulta Enabled su tutti e sei i flussi**, ma la documentazione elenca tra
-   i prerequisiti *"The flow must have a Copilot Studio plan associated with it"*. Su
-   `Get Category Accounts` e `Item Purchase History` quel prerequisito **non e' soddisfatto**.
-   Da capire se su quei due l'impostazione stia semplicemente senza effetto.
+2. **Express mode**: avevo scritto "Enabled su tutti e sei", ma era un'estrapolazione non
+   verificata. I valori veri sono nel paragrafo seguente.
 
 Non c'e' niente da sistemare in modo urgente, ma l'allineamento dei due flussi rimasti indietro
 e' una decisione da prendere con gli occhi aperti: la conversione ad agent flow **non si torna
 indietro** e sposta il consumo sui Copilot Credits dell'ambiente.
+
+### Express mode su Get Category Accounts: acceso fuori specifica
+
+Verificato il 01/12/2026, pagina dettagli di ogni flusso piu' trigger card nel designer.
+
+| Flusso | Plan | Express mode (pagina dettagli) | Toggle sulla trigger card |
+|---|---|---|---|
+| Check Vendor | Copilot Studio | Enabled | — |
+| Create RDA Draft | Copilot Studio | Enabled | — |
+| Get Item Accounting Types | Copilot Studio | Enabled | — |
+| Search Items | Copilot Studio | Enabled | — |
+| **Get Category Accounts** | **utente** | **Enabled** | **presente e ON** |
+| Item Purchase History | utente | *voce assente* | *toggle assente* |
+
+I due flussi senza piano Copilot Studio **non si comportano allo stesso modo**:
+`Item Purchase History` non espone proprio l'impostazione, coerente con i prerequisiti;
+`Get Category Accounts` ce l'ha **accesa**, con il toggle visibile e su ON nel designer
+(*"Enable faster flow execution"*, accanto il sondaggio *"Enjoying Express mode?"*). Il
+portale non segnala alcun conflitto.
+
+**Perche' e' un problema.** La documentazione e' netta su due punti: *"Express mode is
+available only for flows under the Copilot Studio plan"*, e *"If you have a flow that doesn't
+meet the prerequisites for express mode, run the flow with express mode Off"*. Express mode
+non e' un acceleratore gratuito: impone limiti di esecuzione reali.
+
+| Limite di express mode | Valore |
+|---|---|
+| Risposta di un connettore (message size) | **64 KB** |
+| Contenuto di una variabile | 1.024 caratteri |
+| Azioni per run (loop inclusi, una per iterazione) | ~100 |
+| Durata massima | 2 minuti |
+
+Il limite dei 64 KB e' quello che ci riguarda: `Get Category Accounts` interroga la matrice
+categorie via OData, e un `$top` generoso puo' superarlo. Le run finora risultano riuscite,
+quindi o i payload restano piccoli o express mode non e' realmente in funzione — **non ho un
+modo non invasivo per distinguere i due casi**, e Microsoft non documenta cosa succeda a un
+flusso con express mode acceso ma senza i prerequisiti.
+
+**Non ho toccato nulla.** Le due strade, quando si decide:
+
+1. **Spegnere express mode** su `Get Category Accounts`. Reversibile, riporta il flusso nella
+   configurazione documentata, e si perde solo l'ottimizzazione (che su un flusso data-heavy
+   come questo rende comunque poco: la documentazione dice che express mode conviene ai flussi
+   *logic heavy*, non a quelli che muovono dati).
+2. **Convertirlo ad agent flow** come gli altri quattro, cosi' il prerequisito e' soddisfatto.
+   Attenzione: **la conversione non si annulla** e sposta il consumo sui Copilot Credits.
+
+La prima e' la mossa prudente; la seconda e' una decisione di licensing, non tecnica.

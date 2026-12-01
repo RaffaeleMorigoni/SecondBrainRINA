@@ -1335,3 +1335,30 @@ dichiara che non e' usata da nessuna app.
    pagina Overview).
 2. `Get Item Accounting Types` ha *Increase flow capacity: Disabled*, impostazione che gli
    altri flussi non espongono.
+
+### Le 2 variabili d'ambiente: non sono nostre
+
+Controllate il 01/12/2026. **Non vanno toccate.**
+
+| Variabile | Nome tecnico | Managed | Creata da | Ultima modifica |
+|---|---|---|---|---|
+| System Optimization Dashboard API config | `msdyn_SystemOptimizationApiConfig` | Si' | SYSTEM | 3 giorni fa |
+| QEA Fabric MCP Server URL | `msdyn_QEAFabricMCPServerUrl` | Si' | SYSTEM | 1 settimana fa |
+
+Tre indizi concordi dicono che sono **componenti gestiti Microsoft**, arrivati con
+aggiornamenti di soluzioni dell'ambiente, e non parte del progetto:
+
+1. prefisso `msdyn_`, Managed `Yes`, creatore `SYSTEM`;
+2. cercando `Optimization` tra gli oggetti della soluzione Procurement: *No match found*.
+   Vivono nella Default Solution, dove sono 43 variabili, tutte `msdyn_` e tutte di SYSTEM;
+3. l'avviso *"2 environment variable(s) need to be updated"* compare anche nella **pagina
+   elenco soluzioni**, non solo dentro la nostra: e' un avviso d'ambiente.
+
+Entrambe sono **vuote e senza valore di default**: e' esattamente questo che genera
+l'avviso. La seconda riguarda i *quality evaluation agents* (nell'ambiente esistono le
+tabelle `msdyn_historicalqea`).
+
+La descrizione della prima, riportata da Microsoft nel pannello, dice tra l'altro di **non**
+configurare `apiBase`, `audience` o override di endpoint come percorso di routing normale, e
+che il plugin fallisce in modo chiuso quando topologia o token non sono disponibili.
+Coerente con la conclusione: **lasciarle vuote**. L'avviso resta li' e si puo' ignorare.

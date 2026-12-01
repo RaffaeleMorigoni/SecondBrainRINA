@@ -1687,3 +1687,60 @@ privilegio su `DirPersonUserEntity` e' contenuto in uno di questi sei ruoli.
 non isola il privilegio. Per saperlo servirebbe togliere i ruoli uno alla
 volta, oppure leggere i privilegi dei singoli ruoli da *Configurazione
 sicurezza*.
+
+---
+
+## Quale ruolo contiene il privilegio su DirPersonUserEntity (01/12/2026)
+
+Strumento: **Amministrazione sistema > Sicurezza > Configurazione sicurezza**.
+Il menu item e' `SysSecConfiguration` (NON `SysSecRoleManager`, che non
+esiste: da' "L'oggetto menu item con nome syssecrolemanager non esiste").
+
+Metodo: per ciascun ruolo, pulsante **Visualizza autorizzazioni** (permessi
+effettivi, non solo i riferimenti diretti del ruolo), poi filtro sulla colonna
+*Contesto\Risorsa* con `DIRPERSON`.
+
+### Esito: nessuno dei sei ruoli
+
+| Ruolo di Mantese | Autorizzazioni su DIRPERSON* |
+|---|---|
+| [RINEW] Procurement | nessuna |
+| [RINew] Requestor e receiver base FO | nessuna |
+| [RINew] Requestor e receiver base WEB | nessuna |
+| [RINew] IT Project Controller | nessuna |
+| [RINew] Approvatore RdA | nessuna |
+| [RInew] Gestione Pagamento Anticipato | nessuna |
+
+Controlli fatti per non prendere un falso negativo:
+- il filtro funziona: con `*BANKACCOUNT*` su Procurement escono molte righe;
+- la griglia conteneva davvero il ruolo giusto: tolto il filtro su
+  *Approvatore RdA* compaiono le sue righe (PURCHREQ*, ECORESCATEGORY*).
+
+### Limite del metodo, dichiarato
+
+*Visualizza autorizzazioni* elenca risorse di tipo Tabella, Campo tabella,
+Voce di menu, Controllo modulo. **Non ho osservato alcuna riga di tipo
+"Entita' dati"**, quindi non posso escludere del tutto che la vista non copra
+le view come `DirPersonUserEntity`. Le view in F&O di norma compaiono fra le
+tabelle, il che rende l'assenza significativa, ma non e' una prova chiusa.
+
+Il confronto con *Amministratore di sistema* non aiuta: nome AOT `-SYSADMIN-`,
+nessun riferimento esplicito (ne' compiti, ne' privilegi, ne' tabelle), perche'
+"dispone dell'accesso a tutti gli elementi del sistema e non puo' essere
+modificato". Il suo accesso non passa da privilegi elencabili.
+
+### Conclusione operativa
+
+Due letture possibili, e la prova che le separa e' empirica:
+
+1. **Se il test con Chiara ora passa**: il privilegio arriva da uno dei sei
+   ruoli e la vista non lo mostrava. Si isola togliendo i ruoli uno alla volta.
+2. **Se il test fallisce ancora** con lo stesso
+   `User is not authorized to read view DirPersonUserEntity`: nessun ruolo da
+   addetto acquisti concede quella lettura, e va **aggiunto un privilegio
+   apposta** al profilo degli utenti dell'agente. E' l'ipotesi piu' probabile
+   alla luce di quanto sopra.
+
+In entrambi i casi il punto per chi gestisce la sicurezza resta: il flusso
+`Get Category Accounts` ricava la societa' leggendo `DirPersonUserEntity`, e
+quella lettura deve essere concessa esplicitamente agli utenti finali.

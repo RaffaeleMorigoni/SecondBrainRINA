@@ -36,16 +36,28 @@ di quei sei ruoli concede la lettura di `DirPersonUserEntity`.
 Tradotto: cosi' com'e', **nemmeno Mantese potrebbe usare l'agente** per quelle
 domande.
 
+**Non e' un caso isolato.** Provando anche le altre funzioni dell'agente con
+la stessa utenza e' uscito un secondo blocco dello stesso tipo: la ricerca
+articoli fallisce su
+
+> User is not authorized to read view EcoResProductV2Entity. Request denied.
+
+La ricerca articoli funzionava fino al 30 novembre compreso, sempre con utenze
+amministrative. Oggi, con un profilo acquisti, non funziona piu'. In pratica
+**non e' un privilegio mancante, e' tutto il set di entita' usate dall'agente
+a non essere accessibile a chi non e' amministratore.**
+
 **Cosa serve.** Una delle due:
 
-1. Concedere agli utenti dell'agente il diritto di **lettura** su
-   `DirPersonUserEntity`, aggiungendo il privilegio corrispondente a uno dei
-   ruoli del profilo acquisti. E' la soluzione piu' rapida. Se ci sono
-   riserve sull'esporre quell'anagrafica, ditecelo: e' una valutazione
+1. Concedere agli utenti dell'agente il diritto di **lettura** sulle entita'
+   che i flussi interrogano. Le due gia' emerse sono `DirPersonUserEntity` e
+   `EcoResProductV2Entity`; ve ne mandiamo l'elenco completo dopo aver
+   censito tutti e sei i flussi, cosi' si fa un intervento solo. Se ci sono
+   riserve sull'esporre quelle anagrafiche, ditecelo: e' una valutazione
    vostra, non nostra.
-2. In alternativa, modifichiamo noi i flussi perche' ricavino la societa'
-   senza passare da quella vista. Richiede sviluppo e un nuovo giro di test,
-   ma non tocca la sicurezza.
+2. In alternativa, modifichiamo noi i flussi perche' leggano gli stessi dati
+   per altra via. Richiede sviluppo e un nuovo giro di test, ma non tocca la
+   sicurezza.
 
 Fateci sapere quale strada preferite e procediamo di conseguenza.
 

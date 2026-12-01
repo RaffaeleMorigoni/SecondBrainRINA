@@ -1453,3 +1453,48 @@ flusso con express mode acceso ma senza i prerequisiti.
    Attenzione: **la conversione non si annulla** e sposta il consumo sui Copilot Credits.
 
 La prima e' la mossa prudente; la seconda e' una decisione di licensing, non tecnica.
+
+### Express mode spento su Get Category Accounts (01/12/2026)
+
+Fatto su richiesta. Backup dello stato precedente in
+`backup/20261201_get_category_accounts_express_mode_PRIMA.md`.
+
+Procedura: designer → trigger card → toggle **Express mode (Preview)** su OFF → *Save draft*
+→ *Publish*. Nessun'altra modifica: la definizione del flusso resta quella di ieri.
+
+**Stato finale verificato**: Express mode `Disabled` sia nella pagina dettagli sia nel
+pannello *Edit* dei Details. Status `On`, Modified 01/12/2026 12:11.
+
+**Test di regressione**: Test manuale con `CategoryOrItem = Npform110`,
+`UserEmail = C_110912@rina.org`, `CompanyId = PATR` → **Test succeeded** in 23 secondi. Il
+flusso non si e' rotto.
+
+**Effetto collaterale**: la ripubblicazione rimette le connessioni Invoker su `Stale`. Ogni
+utente che ha gia' usato l'agente dovra' riconfermare la connessione per questo flusso.
+
+### La voce "Plan" nella pagina dettagli e' inaffidabile
+
+Scoperto mentre verificavo l'esito, e **invalida in parte la tabella dell'Addendum 18**.
+
+Sulla stessa pagina, senza toccare nulla:
+
+| Momento | Plan mostrato | Increase flow capacity |
+|---|---|---|
+| Subito dopo la pubblicazione | The user who runs the flow | assente |
+| Stessa pagina, qualche minuto dopo (6 campioni stabili) | **Copilot Studio** | Disabled |
+| Dopo un semplice ricarica (8 campioni stabili) | The user who runs the flow | assente |
+
+Il valore e' **stabile entro un caricamento e cambia tra un caricamento e l'altro**. Il
+metodo che avevo usato — campionare il DOM finche' il valore si stabilizza — **non basta**:
+dava un falso senso di certezza.
+
+La fonte attendibile e' il pannello **Edit** dei Details, che mostra le opzioni vere. Per
+`Get Category Accounts` sono due: *The user running the flow* e *Shared Process license
+(flow group)*. **Copilot Studio non e' tra le opzioni**, il che indica che questo flusso non
+e' un agent flow e non puo' diventarlo da li'. Da notare che nessuno dei due radio risultava
+selezionato, quindi nemmeno quel pannello dice qual e' il piano in vigore.
+
+**Conseguenza**: la tabella dei Plan dell'Addendum 18 va riverificata flusso per flusso dal
+pannello Edit prima di appoggiarci qualunque decisione, e in particolare prima di affermare
+che gli altri quattro flussi sono agent flow. Resta invece solido tutto cio' che riguarda
+Express mode, letto dal toggle e non da quella voce.

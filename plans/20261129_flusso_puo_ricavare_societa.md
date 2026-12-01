@@ -1519,3 +1519,28 @@ Due note raccolte durante il ripristino:
 
 Netto delle due operazioni: la configurazione del flusso e' **identica a stamattina**, con
 due ripubblicazioni in piu' (quindi connessioni Invoker da riconfermare) e due run di test.
+
+### L'utenza "depotenziata" di Chiara era amministratore (01/12/2026)
+
+Verificato in F&O (*Amministrazione sistema → Utenti*, `SysUserInfoPage`):
+
+| Campo | Valore |
+|---|---|
+| ID utente | C_110910 — Chiara DAMBROSIO |
+| Societa' | RSPA |
+| Ruoli **prima** | **Amministratore di sistema** + Utente di sistema |
+
+**Questo invalida come "prova con utenza non privilegiata" il test di ieri.** Quelle prove
+restano valide per cio' che dovevano dimostrare — la societa' corretta nelle risposte — ma
+non dicono nulla su cosa veda un utente senza privilegi.
+
+Su decisione dell'utente il ruolo **Amministratore di sistema e' stato rimosso**; resta solo
+*Utente di sistema*. Stato verificato dopo ricarica della pagina. Backup in
+`backup/20261201_ruoli_C_110910_PRIMA.md`, che contiene anche come riassegnarlo.
+
+**Da tenere presente**: con il solo *Utente di sistema* Chiara potrebbe non riuscire piu' ad
+aprire diverse aree di F&O, e quel profilo non coincide con quello di un utente acquisti
+reale. Se il test deve rispecchiare un utente vero, serve assegnarle un ruolo applicativo
+scelto dal business. Va anche detto che con i permessi di amministratore ha creato flussi e
+connection reference: se qualcosa smette di funzionarle, questa modifica e' il primo posto
+dove guardare.

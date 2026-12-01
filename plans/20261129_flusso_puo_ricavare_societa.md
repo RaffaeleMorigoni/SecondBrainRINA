@@ -1744,3 +1744,49 @@ Due letture possibili, e la prova che le separa e' empirica:
 In entrambi i casi il punto per chi gestisce la sicurezza resta: il flusso
 `Get Category Accounts` ricava la societa' leggendo `DirPersonUserEntity`, e
 quella lettura deve essere concessa esplicitamente agli utenti finali.
+
+---
+
+## Test ripetuto con i ruoli di Mantese: FALLISCE ANCORA (01/12/2026, 18:23)
+
+Utenza `C_110910` con i sette ruoli di RM018, societa' RSPA, pannello Copilot
+in F&O, conversazione nuova, stessa domanda in italiano.
+
+Risposta dell'agente:
+
+> Sorry, the bot can't talk for a while. It's something the bot's owner needs
+> to address. Error code: **FlowActionBadGateway**.
+> Conversation ID: 3RRm5eFvO9WGtvGSulaQYp-eu. Time (UTC): 12/1/2026 5:22:47 PM.
+
+Run di `RINA - Get Category Accounts` del 01/12/2026 18:23, **Failed**:
+
+> Flow run failed. Action 'Lista_utente' failed: An error has occurred.
+> **User is not authorized to read view DirPersonUserEntity. Request denied.**
+> clientRequestId: bf32cb68-45c3-4080-8b00-68bd814f766a
+
+Errore **identico** a quello delle 15:08, quando Chiara aveva il solo
+*Utente di sistema*. Passo `Lista utente` di nuovo in Forbidden, a 28s.
+
+### Cosa e' ora dimostrato
+
+1. **L'analisi di Configurazione sicurezza era corretta.** Nessuno dei sei
+   ruoli di Mantese concede la lettura di `DirPersonUserEntity`; la vista
+   *Visualizza autorizzazioni* non era cieca su quel tipo di risorsa.
+2. **Non e' un problema dell'utenza di Chiara.** E' il profilo di un addetto
+   acquisti reale a non bastare: con i ruoli esatti di Mantese l'agente non
+   funziona.
+3. Di conseguenza **Mantese stesso, oggi, non potrebbe usare l'agente** per le
+   domande sulle categorie. I test passati funzionavano solo perche' chi li
+   eseguiva era amministratore.
+
+### Azione richiesta a chi gestisce la sicurezza F&O
+
+Concedere agli utenti dell'agente il **diritto di lettura su
+`DirPersonUserEntity`**, aggiungendo il privilegio corrispondente a uno dei
+ruoli del profilo acquisti (o creando un privilegio dedicato da affiancare).
+Senza questo, `Get Category Accounts` non parte per nessun utente non
+amministratore.
+
+Alternativa tecnica da valutare lato progetto, se il privilegio non fosse
+concedibile: cambiare il modo in cui il flusso ricava la societa', evitando
+la lettura di `DirPersonUserEntity`.

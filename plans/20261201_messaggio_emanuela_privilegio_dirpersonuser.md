@@ -43,9 +43,10 @@ articoli fallisce su
 > User is not authorized to read view EcoResProductV2Entity. Request denied.
 
 La ricerca articoli funzionava fino al 30 novembre compreso, sempre con utenze
-amministrative. Oggi, con un profilo acquisti, non funziona piu'. In pratica
-**non e' un privilegio mancante, e' tutto il set di entita' usate dall'agente
-a non essere accessibile a chi non e' amministratore.**
+amministrative. Oggi, con un profilo acquisti, non funziona piu'. Stessa cosa
+per il controllo del fornitore, che cade anch'esso su `DirPersonUserEntity`.
+In pratica **non e' un privilegio mancante, e' tutto il set di entita' usate
+dall'agente a non essere accessibile a chi non e' amministratore.**
 
 **Cosa serve.** Una delle due:
 

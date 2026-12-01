@@ -50,21 +50,48 @@ a non essere accessibile a chi non e' amministratore.**
 **Cosa serve.** Una delle due:
 
 1. Concedere agli utenti dell'agente il diritto di **lettura** sulle entita'
-   che i flussi interrogano. Le due gia' emerse sono `DirPersonUserEntity` e
-   `EcoResProductV2Entity`; ve ne mandiamo l'elenco completo dopo aver
-   censito tutti e sei i flussi, cosi' si fa un intervento solo. Se ci sono
-   riserve sull'esporre quelle anagrafiche, ditecelo: e' una valutazione
-   vostra, non nostra.
+   che i flussi interrogano — l'elenco completo e' qui sotto, cosi' si fa un
+   intervento solo. Se ci sono riserve sull'esporre qualcuna di queste
+   anagrafiche, ditecelo: e' una valutazione vostra, non nostra.
 2. In alternativa, modifichiamo noi i flussi perche' leggano gli stessi dati
    per altra via. Richiede sviluppo e un nuovo giro di test, ma non tocca la
    sicurezza.
 
+**L'elenco completo.** Abbiamo letto la definizione di tutti e sei i flussi e
+raccolto ogni entita' interrogata. Sono venti. I nomi sono quelli pubblici,
+come si cercano in Gestione dati -> Entita' dati.
+
+In sola lettura (18):
+
+PersonUsers, SystemUsers, ProductsV2, ReleasedProductsV2, ProductTranslations,
+ProductCategoryAssignments, ProductCategories, AVAEcoResCategoryTranslations,
+AVACategoryLedgerMatrixEntity, AccountingTypeConfigs, MainAccounts, Workers,
+HcmWorkerBiEntities, CompanyInfoCDREntities, Projects, VendorsV2,
+PurchaseOrderHeadersV2, PurchaseOrderLinesV2
+
+In lettura e scrittura, solo per la creazione della bozza di RdA (2):
+
+- `PurchaseRequisitionHeaders` — lettura, creazione e cancellazione (la
+  cancellazione serve a disfare la testata quando la riga non riesce)
+- `PurchaseRequisitionLinesV2` — lettura e creazione
+
+Le prime due dell'elenco, `PersonUsers` e `SystemUsers`, sono le piu' urgenti:
+cinque flussi su sei cominciano risolvendo la societa' dell'utente, quindi
+senza quelle due cadono tutti nello stesso punto, prima ancora di arrivare al
+dato richiesto. `PersonUsers` e' la vista `DirPersonUserEntity` dell'errore
+sopra, `ProductsV2` e' `EcoResProductV2Entity`.
+
+Quattro nomi non sono standard — `AVAEcoResCategoryTranslations`,
+`AVACategoryLedgerMatrixEntity`, `AccountingTypeConfigs`,
+`CompanyInfoCDREntities`: sembrano estensioni fatte per RINA, quindi li
+segnaliamo a parte perche' li' il privilegio andra' probabilmente creato e non
+solo assegnato.
+
 Fateci sapere quale strada preferite e procediamo di conseguenza.
 
 Ambiente di riferimento: rina-uat-clm, societa' RSPA.
-Flusso interessato: RINA - Get Category Accounts (passo "Lista utente").
-Lo stesso meccanismo e' usato anche dagli altri flussi che risolvono la
-societa', quindi la correzione vale per tutti.
+Flussi interessati: tutti e sei (Get Category Accounts, Get Item Accounting
+Types, Search Items, Create RDA Draft, Check Vendor, Item Purchase History).
 
 Grazie,
 Raffaele

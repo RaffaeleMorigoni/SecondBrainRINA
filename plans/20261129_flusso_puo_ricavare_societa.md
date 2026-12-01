@@ -1255,3 +1255,83 @@ i flussi.**
 2. **Connessioni Stale**: la ripubblicazione dei due flussi le ha invalidate di nuovo, e le
    ho riconfermate per l'utenza di prova. Ogni altro utente dovra' farlo una volta, per
    `Get Category Accounts` e `Get Item Accounting Types`.
+
+---
+
+## Addendum 18 — Proprieta': chi possiede flussi e connessioni (01/12/2026)
+
+Censimento fatto per rispondere a una domanda semplice: *esiste un'utenza di sistema dietro
+l'agente, o tutto passa da persone reali?* Risposta: **tutto passa da persone reali**, e il
+filo si stringe su una sola connection reference.
+
+### Correzione all'Addendum precedente
+
+Avevo letto la voce **Plan** della pagina del flusso come se indicasse l'identita' di
+esecuzione. **Non e' cosi': e' il piano di licenza.** La prova che i flussi girano con
+l'identita' di chi chiede resta valida, ma poggia su altro — i tool hanno `mode: Invoker`, e
+le connessioni risultano Stale per singolo utente dopo ogni ripubblicazione.
+
+I quattro flussi non sono nemmeno uniformi su quella voce:
+
+| Flusso | Plan (licenza) |
+|---|---|
+| `Get Category Accounts` | The user who runs the flow |
+| `Create RDA Draft` | The user who runs the flow |
+| `Get Item Accounting Types` | Copilot Studio |
+| `Search Items` | Copilot Studio |
+
+### Identificativo corretto della soluzione
+
+La soluzione **Dynamics 365 F&O Procurement Expert** e'
+`fe0a1b50-947e-f111-ab0e-70a8a537aa21` (publisher *HUDi Digital Humanism*, versione 1.0.0.6,
+creata il 13/07/2026). L'id `f683086f-ebc7-0244-b535-210c469f3f81` che avevo in nota **non
+apre nulla** in Power Apps: e' un identificativo di un altro contesto, non quello della
+soluzione.
+
+Percorsi utili:
+- oggetti: `https://make.powerapps.com/environments/<env>/solutions/fe0a1b50-947e-f111-ab0e-70a8a537aa21/objects`
+- dettagli flusso: `https://make.powerautomate.com/environments/<env>/solutions/fe0a1b50-.../flows/<flowid>/details`
+
+### Owner dei 6 flussi della soluzione
+
+| Flusso | Primary owner |
+|---|---|
+| RINA - Check Vendor | Raffaele MORIGONI |
+| RINA - Get Category Accounts | Raffaele MORIGONI |
+| RINA - Get Item Accounting Types | Raffaele MORIGONI |
+| RINA - Item Purchase History | Raffaele MORIGONI |
+| RINA - Search Items | Raffaele MORIGONI |
+| RINA - Create RDA Draft | Chiara DAMBROSIO |
+
+Tutti condivisi con altri sei co-owner e tutti con *Run-only user* popolato.
+
+### Le 4 connection reference
+
+| Connection reference | Owner |
+|---|---|
+| `Fin & Ops Apps (Dynamics 365)` — `new_shareddynamicsax_e0108` | Raffaele MORIGONI |
+| `cr824_RINAProcurementMMDAssistant.shared_dynamicsax.shared-dynamicsax-5526499a-d3b5-402c-8594-e8c19d3375e2` | Chiara DAMBROSIO |
+| `msdyn_fnocopilot.shared_dynamicsax.02719d14e9fb4622a954c871e1617349` | Chiara DAMBROSIO |
+| `msdyn_fnocopilot.shared_dynamicsax.shared-dynamicsax-5526499a-d3b5-402c-8594-e8c19d3375e2` | Chiara DAMBROSIO |
+
+Il quadro: **i cinque flussi passano tutti dalla connection reference intestata a Raffaele**
+(`new_shareddynamicsax_e0108`), mentre quelle dell'agente e del sidecar sono intestate a
+Chiara, che li ha creati per prima. Su ogni pagina flusso la connessione risulta
+`C_110912@rina.org`.
+
+**Il punto di fragilita' e' `new_shareddynamicsax_e0108`**: e' l'unica che i flussi
+attraversano. Va considerata se quell'utenza dovesse cambiare o essere disattivata.
+
+### Nessun account di servizio
+
+Tutte le connessioni dell'ambiente sono intestate a `C_110912@rina.org`. L'unica con un nome
+che sembra un'utenza, **AgenteAIMMDPrivato**, e' solo una connessione *Excel Online
+(Business)* rinominata: owner Raffaele MORIGONI, creata il 28/09/2026, e la sua pagina
+dichiara che non e' usata da nessuna app.
+
+### Due cose viste di passaggio, non approfondite
+
+1. La soluzione segnala **2 variabili d'ambiente da aggiornare** (avviso in testa alla
+   pagina Overview).
+2. `Get Item Accounting Types` ha *Increase flow capacity: Disabled*, impostazione che gli
+   altri flussi non espongono.

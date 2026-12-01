@@ -1544,3 +1544,92 @@ reale. Se il test deve rispecchiare un utente vero, serve assegnarle un ruolo ap
 scelto dal business. Va anche detto che con i permessi di amministratore ha creato flussi e
 connection reference: se qualcosa smette di funzionarle, questa modifica e' il primo posto
 dove guardare.
+
+---
+
+## Test con l'utenza di Chiara senza ruolo admin (01/12/2026, pomeriggio)
+
+Accesso a F&O come `C_110910@rina.org`, societa' **RSPA**, subito dopo la
+rimozione del ruolo *Amministratore di sistema*. Dashboard e pannello Copilot
+si aprono senza errori.
+
+### 1. Le connessioni dei flussi non erano mai state autorizzate da lei
+
+Al primo tool l'agente si e' fermato con:
+
+> Let's get you connected first, and then I can find that info for you.
+> Open connection manager to verify your credentials.
+
+Il gestore connessioni (`copilotstudio.microsoft.com` ->
+`bots/msdyn_fnocopilot` -> `user-connections`) mostrava, per la sua utenza:
+
+| Connessione | Stato PRIMA |
+|---|---|
+| Fin & Ops Apps (Dynamics 365) x2 | Connected |
+| RINA - Search Items | Not Connected |
+| RINA - Create RDA Draft | Stale |
+| RINA - Item Purchase History | Not Connected |
+| RINA - Get Item Accounting Types | Not Connected |
+| RINA - Get Category Accounts | Not Connected |
+| RINA - Check Vendor | Not Connected |
+
+**Non e' un effetto della rimozione del ruolo admin.** Sono connessioni
+Invoker: ogni utente le autorizza per se', e lei non lo aveva mai fatto per
+cinque di questi flussi. Backup dello stato in
+`plans/backup/20261201_connessioni_C_110910_PRIMA.md`.
+
+Autorizzate tutte e sei su sua richiesta. Nessuna credenziale inserita: la
+finestra *Create or pick connections* proponeva gia' la connessione
+`C_110910@rina.org`, bastava Submit. Stato finale: tutte Connected.
+
+### 2. Con le connessioni a posto, il flusso fallisce lo stesso
+
+Domanda posta in italiano, in una conversazione nuova. Risposta dell'agente:
+
+> Sorry, the bot can't talk for a while. It's something the bot's owner needs
+> to address. Error code: **FlowActionBadGateway**.
+
+Riproducibile: due conversazioni distinte (`97Uqi4CQY8m7tiTXqvF0m9-eu` alle
+14:08:43 UTC, `CKLWEPWD5OG4jaNiQF3gt9-eu` alle 14:10:39 UTC), stesso esito.
+
+### 3. La causa vera, dalla cronologia esecuzioni
+
+Run di `RINA - Get Category Accounts` del 01/12/2026 15:08, **Failed**, 24s:
+
+> Flow run failed. Action 'Lista_utente' failed: An error has occurred.
+> **User is not authorized to read view DirPersonUserEntity. Request denied.**
+> clientRequestId: 2f35fa97-bcad-491e-869a-a6208cc8b05f
+
+Sequenza: `When an agent calls the flow` (0s, ok) -> `Conti categoria` (24s,
+ActionFailed) -> `Lista utente` (24s, **Forbidden**). I passi successivi
+(`Lista system user`, `Lista assegnazione`, `Lista categoria nome`) non sono
+nemmeno partiti.
+
+### 4. Perche' questo conta
+
+Il meccanismo con cui il flusso ricava la societa' dell'utente passa dalla
+lettura di `DirPersonUserEntity`. Quella lettura **richiede un privilegio che
+il solo ruolo *Utente di sistema* non da'**. Finora i test erano passati
+perche' chi li faceva era amministratore.
+
+Conseguenza di progetto, non incidente di oggi: **un addetto acquisti reale,
+che amministratore non sara', vedrebbe lo stesso `FlowActionBadGateway`.**
+La rimozione del ruolo a Chiara non ha rotto niente, ha solo reso visibile
+un difetto che c'era gia'.
+
+Due strade, in ordine di preferenza:
+1. Dare al ruolo degli utenti dell'agente il privilegio di lettura su
+   `DirPersonUserEntity` (o il duty che lo contiene). E' la soluzione vera.
+2. Rimettere ad Chiara *Amministratore di sistema*. Fa ripartire i test ma
+   nasconde di nuovo il problema, e il test tornerebbe a non dire nulla sul
+   comportamento con un utente reale.
+
+### 5. Altro osservato
+
+- `RINA - Search Items` risulta girare in **Express mode**: banner
+  *"Your flow ran successfully, using less than 1% of the data limit for
+  Express mode"*, con il passo `Cerca articoli` a 29s. Express mode quindi non
+  e' acceso solo su `Get Category Accounts`.
+- L'agente **risponde in inglese a una domanda posta in italiano**
+  (*"MMD | Which procurement category would you like me to check?"*): il
+  difetto della lingua si presenta anche sulla sua utenza.

@@ -1498,3 +1498,24 @@ selezionato, quindi nemmeno quel pannello dice qual e' il piano in vigore.
 pannello Edit prima di appoggiarci qualunque decisione, e in particolare prima di affermare
 che gli altri quattro flussi sono agent flow. Resta invece solido tutto cio' che riguarda
 Express mode, letto dal toggle e non da quella voce.
+
+### Ripristino: Express mode riacceso (01/12/2026, 13:01)
+
+Su richiesta, il flusso e' stato riportato **allo stato di partenza**: Express mode
+`Enabled`, verificato nella pagina dettagli. Stessa procedura (trigger card → toggle ON →
+*Save draft* → *Publish*). Test manuale con gli stessi input (`Npform110`,
+`C_110912@rina.org`, `PATR`): **Test succeeded** in 29 secondi.
+
+Due note raccolte durante il ripristino:
+
+1. Il designer mostra un banner che **raccomanda** di accendere Express mode: *"Based on the
+   run history, this flow qualifies for Express mode, which allows it to run much faster."*
+   Quindi il portale non solo lo consente su questo flusso, lo suggerisce — un argomento in
+   piu' per lasciarlo com'era.
+2. Confronto durate, stessi input: **23s con Express mode spento, 29s acceso**. Due sole
+   misure, niente di statistico, ma non si vede il guadagno promesso. Coerente con la
+   documentazione, che dichiara Express mode utile ai flussi *logic heavy* e non a quelli
+   che muovono dati da connettori — ed e' il caso di questo flusso.
+
+Netto delle due operazioni: la configurazione del flusso e' **identica a stamattina**, con
+due ripubblicazioni in piu' (quindi connessioni Invoker da riconfermare) e due run di test.

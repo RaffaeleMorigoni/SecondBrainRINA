@@ -1271,14 +1271,8 @@ esecuzione. **Non e' cosi': e' il piano di licenza.** La prova che i flussi gira
 l'identita' di chi chiede resta valida, ma poggia su altro — i tool hanno `mode: Invoker`, e
 le connessioni risultano Stale per singolo utente dopo ogni ripubblicazione.
 
-I quattro flussi non sono nemmeno uniformi su quella voce:
-
-| Flusso | Plan (licenza) |
-|---|---|
-| `Get Category Accounts` | The user who runs the flow |
-| `Create RDA Draft` | The user who runs the flow |
-| `Get Item Accounting Types` | Copilot Studio |
-| `Search Items` | Copilot Studio |
+I flussi non sono nemmeno uniformi su quella voce. **La tabella che avevo scritto qui era
+sbagliata**: vedi il paragrafo finale "Plan e Increase flow capacity" per i valori verificati.
 
 ### Identificativo corretto della soluzione
 
@@ -1362,3 +1356,54 @@ La descrizione della prima, riportata da Microsoft nel pannello, dice tra l'altr
 configurare `apiBase`, `audience` o override di endpoint come percorso di routing normale, e
 che il plugin fallisce in modo chiuso quando topologia o token non sono disponibili.
 Coerente con la conclusione: **lasciarle vuote**. L'avviso resta li' e si puo' ignorare.
+
+### Plan e Increase flow capacity: i due flussi che NON sono agent flow
+
+Verificato il 01/12/2026 campionando il DOM ogni 2,5 secondi per ~20 secondi su ogni flusso,
+a sessione autenticata. **Attenzione al metodo**: quando il portale perde il token (compare
+*Sign in required*) la pagina mostra un valore di ripiego, *The user who runs the flow*,
+anche dove il valore vero e' un altro. Le mie prime letture di oggi erano cosi' falsate ed e'
+per questo che la tabella precedente era sbagliata. Le letture buone sono stabili su tutti i
+campioni.
+
+| Flusso | Plan | Increase flow capacity |
+|---|---|---|
+| RINA - Check Vendor | **Copilot Studio** | Disabled |
+| RINA - Create RDA Draft | **Copilot Studio** | Disabled |
+| RINA - Get Item Accounting Types | **Copilot Studio** | Disabled |
+| RINA - Search Items | **Copilot Studio** | Disabled |
+| RINA - Get Category Accounts | The user who runs the flow | *voce assente* |
+| RINA - Item Purchase History | The user who runs the flow | *voce assente* |
+
+`Get Item Accounting Types` **non e' l'eccezione**, come avevo scritto: l'eccezione sono
+`Get Category Accounts` e `Item Purchase History`. E `Increase flow capacity` non e'
+un'impostazione a se': compare **solo** sui flussi con Plan = Copilot Studio, ed e' Disabled
+su tutti e quattro.
+
+**Cosa significa** (documentazione Microsoft):
+
+- `Plan = Copilot Studio` vuol dire che il flusso e' stato convertito in **agent flow**: la
+  fatturazione passa dalle Power Platform request ai **Copilot Credits** dell'ambiente.
+  **La conversione e' a senso unico e non si puo' annullare.**
+- `Plan = The user who runs the flow` e' il piano standard: il flusso consuma le richieste
+  della licenza dell'utente che lo esegue.
+- `Increase flow capacity` corrisponde all'assegnazione di una **Process license** al
+  singolo flusso (250.000 azioni/24h dedicate, fino a 10 licenze impilabili). Disabled =
+  nessuna licenza dedicata assegnata. *Questo accostamento e' la lettura piu' plausibile
+  della documentazione, non una conferma diretta.*
+
+**Due conseguenze pratiche:**
+
+1. I quattro agent flow consumano **Copilot Credits**. Se l'ambiente resta senza crediti, le
+   nuove esecuzioni vengono bloccate. L'esenzione utile: le run avviate mentre un utente con
+   licenza **Microsoft 365 Copilot** interagisce con l'agente, con il trigger *When an agent
+   calls the flow* — che e' esattamente il nostro — **non vengono addebitate**. Non vale per
+   un agente che gira in autonomia.
+2. **Express mode risulta Enabled su tutti e sei i flussi**, ma la documentazione elenca tra
+   i prerequisiti *"The flow must have a Copilot Studio plan associated with it"*. Su
+   `Get Category Accounts` e `Item Purchase History` quel prerequisito **non e' soddisfatto**.
+   Da capire se su quei due l'impostazione stia semplicemente senza effetto.
+
+Non c'e' niente da sistemare in modo urgente, ma l'allineamento dei due flussi rimasti indietro
+e' una decisione da prendere con gli occhi aperti: la conversione ad agent flow **non si torna
+indietro** e sposta il consumo sui Copilot Credits dell'ambiente.

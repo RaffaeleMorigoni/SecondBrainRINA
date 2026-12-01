@@ -1633,3 +1633,57 @@ Due strade, in ordine di preferenza:
 - L'agente **risponde in inglese a una domanda posta in italiano**
   (*"MMD | Which procurement category would you like me to check?"*): il
   difetto della lingua si presenta anche sulla sua utenza.
+
+---
+
+## Ruoli di Chiara allineati a quelli di Mantese (01/12/2026)
+
+Profilo di riferimento scelto: **RM018 — Roberto Giusto MANTESE**
+(`RM018@RINA.ORG`, societa' RSPA), addetto acquisti reale.
+
+### Prima
+
+`C_110910` aveva il solo ruolo *Utente di sistema*, residuo della rimozione
+di *Amministratore di sistema* fatta in mattinata.
+
+Conferma indipendente della perdita di privilegi: con la sua utenza la pagina
+Utenti rispondeva *"Access Denied: You do not have sufficient permissions to
+open the menu item sysuserinfopage"*.
+
+### Dopo
+
+Sette ruoli, identici a RM018:
+
+| Ruolo |
+|---|
+| [RINew] IT Project Controller |
+| [RInew] Gestione Pagamento Anticipato |
+| [RINEW] Procurement |
+| [RINew] Approvatore RdA |
+| [RINew] Requestor e receiver base FO |
+| [RINew] Requestor e receiver base WEB |
+| Utente di sistema |
+
+### Come
+
+Pagina Utenti > C_110910 > *Assegna ruoli* > riquadro **"Copiare le
+impostazioni da un utente o un gruppo"**, ID = `RM018`, *Includi
+organizzazioni* = Si.
+
+Attenzione per chi ripete l'operazione: il primo OK assegna **solo la riga
+selezionata**, non tutta la lista. Serve spuntare la casella in testata per
+prendere tutti i ruoli proposti. Qui e' servito ripetere il passaggio due
+volte (prima `IT Project Controller` da solo, poi i cinque restanti).
+
+Riferimento dei ruoli di origine in
+`plans/backup/20261201_ruoli_RM018_riferimento.md`; stato precedente di
+Chiara in `plans/backup/20261201_ruoli_C_110910_PRIMA.md`.
+
+### Cosa resta da verificare
+
+Se la domanda sulle categorie dal pannello Copilot di Chiara ora passa, il
+privilegio su `DirPersonUserEntity` e' contenuto in uno di questi sei ruoli.
+**Quale**, non lo sappiamo ancora: la copia in blocco fa funzionare il test ma
+non isola il privilegio. Per saperlo servirebbe togliere i ruoli uno alla
+volta, oppure leggere i privilegi dei singoli ruoli da *Configurazione
+sicurezza*.

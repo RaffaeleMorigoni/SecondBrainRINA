@@ -3,8 +3,9 @@
 Colleghi, non cliente: tono diretto, prima persona. Allegare il resoconto
 `20261202_resoconto_test_utenza_non_admin.md`.
 
-Versione del pomeriggio: aggiunto il secondo difetto (il ciclo di invocazioni),
-emerso rifacendo i test con l'utenza amministrativa.
+Terza versione, di fine giornata: il secondo problema e' stato diagnosticato e
+corretto nel pomeriggio, quindi il messaggio non chiede piu' di aprirlo con
+Microsoft. Le versioni precedenti sono nella storia git di questo file.
 
 ---
 
@@ -12,7 +13,8 @@ Ciao Giorgio, ciao Chiara,
 
 ho fatto la prova dell'agente con un'utenza senza il ruolo Amministratore di
 sistema, quella di cui vi avevo parlato. Sono venuti fuori **due problemi
-distinti**, e il secondo non me lo aspettavo.
+distinti**. Uno e' aperto e serve RINA per chiuderlo, l'altro l'ho gia'
+sistemato nel pomeriggio.
 
 **1. Mancano i privilegi di lettura agli utenti non amministratori.**
 Quattro funzioni su sei non arrivano a rispondere, e si fermano tutte sullo
@@ -36,31 +38,46 @@ definizioni: sono venti, diciotto in lettura e due anche in scrittura (quelle
 della bozza di RdA). Elenco completo in coda al resoconto allegato, pronto da
 girare a Emanuela.
 
-**2. L'agente a volte invoca lo stesso flusso in ciclo e non risponde mai.**
-Questo è il punto che mi preoccupa di più, perché **non dipende dai privilegi**.
-L'ho visto oggi con la mia utenza amministrativa, che legge tutto: alla domanda
-sui conti contabili di una categoria, l'agente ha invocato il flusso **trenta
-volte in tre minuti**, tutte e trenta riuscite, ognuna in meno di un secondo — e
-la chat è rimasta su "Operazione in corso…" senza mai produrre una risposta. Si
-è fermato solo quando ho chiuso il pannello.
+**2. L'agente invocava lo stesso flusso in ciclo senza mai rispondere. Risolto.**
+Questo l'ho visto stamattina con la mia utenza amministrativa, quindi **non
+dipendeva dai privilegi**: alla domanda sui conti contabili di una categoria
+l'agente ha invocato il flusso **una trentina di volte in tre minuti**, tutte
+riuscite e ognuna in meno di un secondo, e la chat è rimasta su "Operazione in
+corso…" senza mai produrre una risposta.
 
-Non è una novità assoluta: lo stesso comportamento l'avevo documentato il 29
-novembre, in forma più lieve (quattro invocazioni in un minuto). Quel giorno,
-nell'arco di due ore e con la configurazione verificata identica, l'agente era
-passato da rispondere correttamente a cinque domande su cinque a sbagliarne o
-non chiuderne quattro su sette.
+La causa l'ho trovata nel pomeriggio, ed è più banale di quanto temessi: si
+innescava **sul caso "non trovato"**. Avevo chiesto i conti della categoria
+"Carbon Credit", che in UAT **non esiste** — ho controllato tutte e 893 le
+categorie della gerarchia RINA e le 847 traduzioni italiane, non c'è. Il flusso
+rispondeva correttamente "non trovata", l'agente non si accontentava di quella
+risposta e ritentava con varianti del testo, all'infinito. C'è anche un motivo
+per cui la domanda era mal posta in partenza: i nomi delle categorie in F&O
+**sono codici** (`Npform110`, `Nptelco`), e la ricerca per nome descrittivo non
+può funzionare. La controprova: stessa domanda con il codice, **una sola
+invocazione**, 23 secondi.
 
-Ho confrontato la configurazione attuale con quella del 29 novembre, tool per
-tool e flusso per flusso: **è identica**. Le uniche modifiche fatte nel
-frattempo sono mie, circoscritte e documentate, e quella sul flusso coinvolto è
-stata annullata lo stesso giorno in cui l'avevo fatta. **Non ho una causa.**
-Quello che posso dire è che non sta in un'impostazione che abbiamo cambiato noi,
-e che un agente che gira a vuoto su un'utenza con tutti i privilegi e un flusso
-che risponde in un secondo è un difetto da aprire con Microsoft, non da
-sistemare in configurazione.
+L'ho sistemato scrivendo nelle descrizioni degli strumenti quello che l'agente
+non sapeva: che l'input è un codice, che se l'utente dà un nome deve chiedere il
+codice invece di tentare, e che "non esiste" e "esiste ma non è configurato"
+sono due risposte diverse da dire in modo diverso. Dopo la correzione, stessa
+domanda: **zero invocazioni inutili e risposta in quindici secondi**, con
+l'agente che chiede il codice.
 
-I due problemi sono indipendenti: anche dando tutti i privilegi, il secondo
-resta.
+Ho poi verificato gli altri strumenti sullo stesso caso limite, per non lasciare
+il problema in giro: ricerca articoli e tipi di contabilizzazione **non ciclano**,
+una invocazione ciascuno. Su quest'ultimo però ho trovato e corretto un difetto
+diverso e secondo me più insidioso: a un codice articolo inesistente rispondeva
+*"non risultano tipi di contabilizzazione configurati"*, che è **falso nel
+merito** — fa pensare a un articolo vero con la matrice incompleta, e manda
+qualcuno a configurare una cosa che non esiste. Ora verifica prima che l'articolo
+esista e risponde "non presente in catalogo".
+
+Due avvertenze oneste su questo punto. La prima: le descrizioni **orientano**
+l'agente, non lo vincolano — regge sulle prove che ho fatto, va riverificato nel
+tempo. La seconda: un episodio simile e più lieve l'avevo documentato il 29
+novembre su un altro strumento, e oggi quello stesso strumento non lo riproduce;
+quindi non escludo che il comportamento torni in altra forma. Ho messo tutto per
+iscritto così, se succede, si riparte da qui invece che da zero.
 
 **Una nota pratica che ci riguarda tutti.** Ogni volta che si ripubblica un
 flusso, le connessioni degli utenti tornano "scadute" e vanno riconfermate una
@@ -68,6 +85,8 @@ volta a testa. E basta **una sola** connessione scaduta, anche su uno strumento
 che con la domanda non c'entra niente, perché l'agente risponda "prima devi
 connetterti" invece di lavorare. Conviene controllare lo stato delle connessioni
 prima di ogni sessione di prova, altrimenti si scambia questo per un guasto.
+(Le correzioni di oggi non toccano i flussi, solo le descrizioni, quindi non
+hanno invalidato niente.)
 
 Chiara, due note per te: ho usato la tua utenza, ho autorizzato le connessioni
 dei flussi e ho allineato i tuoi ruoli a quelli di Mantese. È tutto reversibile
@@ -81,7 +100,7 @@ Era la descrizione dello strumento, che cerca per codice conto e non per nome.
 Ora chiede il codice, e oggi ha funzionato. Resta da decidere se vogliamo anche
 la ricerca per nome, che è sviluppo sul flusso.
 
-Mi dite se mando io la richiesta a Emanuela o preferite passarla voi? Sul
-secondo punto invece sentiamoci, perché va deciso insieme come portarlo avanti.
+Quindi la palla resta su un punto solo: **i privilegi**. Mi dite se mando io la
+richiesta a Emanuela o preferite passarla voi?
 
 Raffaele

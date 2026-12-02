@@ -93,12 +93,18 @@ settimane prima del cambio del 27 novembre, quindi quelle prove sono state
 fatte quando le letture usavano ancora la connessione amministrativa. Non
 risultano registri di prove successivi.
 
-Un punto correlato da verificare: nel controllo delle utenze del 22 settembre
-(`RINA - Abilitazione buyer e tester UAT.xlsx`) l'utenza RM018 risultava attiva
-ma **senza record persona collegato**, con stato "Da sistemare". Nelle note
-dello stesso file è scritto che senza il record persona l'assistente non ricava
-la società. Se quel collegamento non è stato nel frattempo creato, al profilo
-di Mantese mancherebbe anche questo, oltre al privilegio di lettura.
+Un punto correlato, **verificato e rientrato**: nel controllo delle utenze del
+22 settembre (`RINA - Abilitazione buyer e tester UAT.xlsx`) l'utenza RM018
+risultava attiva ma senza record persona collegato, e senza quel record
+l'assistente non ricava la società. Il collegamento **è stato creato il 24
+settembre** ed è oggi a posto: l'entità `PersonUsers`, cioè quella che il
+flusso interroga, restituisce per `RM018@RINA.ORG` la persona
+`ROBERTO GIUSTO MANTESE` (PartyNumber `000901877`, valido dal 24/09/2026), e lo
+stesso PartyNumber è quello del lavoratore matricola 99506. `SystemUsers` dà
+società `RSPA` e utenza attiva.
+
+Quindi al profilo di Mantese **non manca altro che il privilegio di lettura**:
+anagrafica, persona, lavoratore e società sono in ordine.
 
 ---
 

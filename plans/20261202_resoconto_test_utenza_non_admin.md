@@ -86,6 +86,20 @@ Quindi i test precedenti erano validi su quello che volevano verificare (le
 risposte dell'agente), ma **non dicevano nulla sui privilegi dell'utente
 finale**, perché quei privilegi non venivano usati.
 
+**Riscontro documentale.** Il registro delle prove interne
+(`20261008_UAT_RINA_FO_INTERNO.xlsx`) raccoglie trenta osservazioni, **tutte
+datate 8 ottobre 2026**; Roberto Mantese compare in dieci di esse. Sono sette
+settimane prima del cambio del 27 novembre, quindi quelle prove sono state
+fatte quando le letture usavano ancora la connessione amministrativa. Non
+risultano registri di prove successivi.
+
+Un punto correlato da verificare: nel controllo delle utenze del 22 settembre
+(`RINA - Abilitazione buyer e tester UAT.xlsx`) l'utenza RM018 risultava attiva
+ma **senza record persona collegato**, con stato "Da sistemare". Nelle note
+dello stesso file è scritto che senza il record persona l'assistente non ricava
+la società. Se quel collegamento non è stato nel frattempo creato, al profilo
+di Mantese mancherebbe anche questo, oltre al privilegio di lettura.
+
 ---
 
 ## Che cosa serve

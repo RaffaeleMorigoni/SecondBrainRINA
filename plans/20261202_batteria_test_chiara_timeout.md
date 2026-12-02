@@ -136,3 +136,61 @@ secondo. Va portato a RINA come problema a se'.
 Una nota pratica che vale per tutti: **una connessione `Stale` su un tool qualsiasi
 blocca le risposte dell'agente**, anche per domande che quel tool non lo usano. Vale la
 pena verificare lo stato delle connessioni prima di ogni sessione di prova.
+
+---
+
+# Confronto con lo stato del 29/11: cosa e' cambiato davvero
+
+Le cinque date di modifica che ieri non sapevo spiegare sono tutte **mie**, e ognuna ha il
+suo backup. Ricostruzione:
+
+| Quando | Oggetto | Modifica | Stato oggi |
+|---|---|---|---|
+| 30/11 | `Get Category Accounts` (flusso) | espressione della societa' in `Lista matrice` + input `CompanyId` sul trigger | **in vigore**, voluta — backup `20261130_get_category_accounts_PRIMA.md` |
+| 30/11 | `Get Item Accounting Types` (flusso) | filtro di `Lista matrice` con `$orderby`, non piu' `LegalEntity eq 'ALL'` fisso | **in vigore**, voluta — backup `20261130_get_item_accounting_types_PRIMA.md` |
+| 30/11 | `Category Ledger Accounts` (tool del figlio) | eliminato e ricreato, perche' la scheda Inputs si era svuotata | **in vigore**, voluta — backup `20261130_tool_category_ledger_accounts_PRIMA.md` |
+| 01/12 12:11 | `Get Category Accounts` (flusso) | **Express mode spento** | **annullata alle 13:01**: riacceso e verificato `Enabled`, come prima |
+| 01/12 21:51 | `Check Vendor` (tool del sidecar) | descrizione, per far chiedere il codice conto | **in vigore**, e oggi **funziona** (test 3) |
+
+**Sul flusso che oggi cicla non c'e' nessuna modifica in vigore oltre a quelle volute del
+30/11**, e quelle riguardano il filtro della societa', non l'interazione con l'agente. La
+sola modifica del 1/12 su quel flusso e' stata annullata lo stesso giorno, con prova di
+regressione (*Test succeeded*, 29 secondi).
+
+## Un falso indizio che ho scartato
+
+Aprendo il tool `RINA - Get Category Accounts` del sidecar ho trovato il campo **Name
+vuoto**, con l'errore *"Add a display name"* e il badge rosso su *Details*. Sembrava la
+spiegazione del ciclo: un tool senza nome che l'orchestratore non sa come riferire.
+
+**Non lo e'.** Ho controllato altri due tool del sidecar, fra cui `RINA - Check Vendor`,
+che oggi **funziona correttamente** (test 3): hanno lo stesso campo vuoto e lo stesso
+errore. E' come si presentano tutti i tool del sidecar, che appartiene a una soluzione
+managed, non un'anomalia di questo tool. Non va usato come indizio.
+
+## L'unica differenza materiale
+
+Le ripubblicazioni dei flussi — due il 1/12 per Express mode, piu' quella della descrizione
+di `Check Vendor` — **rimettono le connessioni Invoker su `Stale`**. L'avevo annotato io
+stesso il 1/12 come effetto collaterale noto. E' quello che oggi ha fatto trovare
+all'amministratore la connessione di `Create RDA Draft` scaduta, con il conseguente *"Prima
+devi connetterti"*.
+
+Spiega quello, e nient'altro: **non spiega il ciclo**.
+
+## Conclusione del confronto
+
+**Non ho trovato nessuna modifica di configurazione che spieghi il comportamento di oggi.**
+La lista dei quindici tool e' identica riga per riga a quella del 29/11, stati On/Off
+compresi; le modifiche ai flussi sono quelle volute, documentate e circoscritte.
+
+Resta quindi in piedi quello che avevo gia' scritto il 29/11 e che oggi si conferma: **il
+comportamento dell'agente non e' deterministico**. Quel giorno, fra le 10:21 e le 12:22, a
+configurazione verificata identica, si era passati da "cinque tool su cinque funzionano" a
+quattro regressioni su sette, loop compreso. Oggi il ciclo e' solo piu' marcato — trenta
+invocazioni in tre minuti contro quattro in un minuto.
+
+**Non ho una causa.** Quello che posso dire con le prove in mano e' che non sta in una
+impostazione che abbiamo cambiato noi, e che questo difetto va portato a RINA come tale:
+un agente che invoca lo stesso flusso in ciclo senza mai chiudere la risposta, su
+un'utenza che ha tutti i privilegi e con un flusso che risponde in meno di un secondo.

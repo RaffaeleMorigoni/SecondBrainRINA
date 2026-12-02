@@ -140,4 +140,63 @@ L'utenza di Chiara è attualmente configurata con i ruoli di Mantese e con le
 connessioni dei flussi autorizzate. **Consigliamo di lasciarla così**: riproduce
 il caso d'uso reale ed è l'unico modo per accorgersi di problemi come questi
 prima che li incontrino gli utenti. Lo stato precedente è salvato e il
-ripristino è immediato, se preferite il contrario.
+ripristino è immediato, se preferite il contrario.
+
+---
+
+## Allegato — elenco completo delle entità interrogate dai sei flussi
+
+I nomi sono quelli pubblici, come si cercano in F&O sotto
+*Gestione dati → Entità dati*. Sono venti in tutto. L'elenco viene dalla
+lettura della definizione di tutti e sei i flussi, non da una stima.
+
+### In sola lettura (18)
+
+| # | Entità | Usata da |
+|---|---|---|
+| 1 | PersonUsers | Search Items, Get Category Accounts, Create RDA Draft, Check Vendor, Item Purchase History |
+| 2 | SystemUsers | gli stessi cinque |
+| 3 | ProductsV2 | Search Items |
+| 4 | ReleasedProductsV2 | Search Items, Create RDA Draft |
+| 5 | ProductTranslations | Search Items |
+| 6 | ProductCategoryAssignments | Search Items, Get Category Accounts, Get Item Accounting Types |
+| 7 | ProductCategories | Get Category Accounts |
+| 8 | AVAEcoResCategoryTranslations | Search Items |
+| 9 | AVACategoryLedgerMatrixEntity | Get Category Accounts, Get Item Accounting Types |
+| 10 | AccountingTypeConfigs | Get Category Accounts, Get Item Accounting Types |
+| 11 | MainAccounts | Get Category Accounts |
+| 12 | Workers | Create RDA Draft |
+| 13 | HcmWorkerBiEntities | Create RDA Draft |
+| 14 | CompanyInfoCDREntities | Create RDA Draft |
+| 15 | Projects | Create RDA Draft |
+| 16 | VendorsV2 | Check Vendor, Item Purchase History |
+| 17 | PurchaseOrderHeadersV2 | Item Purchase History |
+| 18 | PurchaseOrderLinesV2 | Item Purchase History |
+
+### In lettura e scrittura (2) — solo per la creazione della bozza di RdA
+
+| # | Entità | Operazioni |
+|---|---|---|
+| 19 | PurchaseRequisitionHeaders | lettura, creazione e **cancellazione** |
+| 20 | PurchaseRequisitionLinesV2 | lettura e creazione |
+
+La cancellazione della testata non è un'operazione che l'utente richiede: serve
+a disfare la testata già creata quando l'inserimento della riga fallisce, per
+non lasciare RdA monche.
+
+### Note per chi concede i privilegi
+
+**Le due da fare per prime** sono `PersonUsers` e `SystemUsers`: cinque flussi
+su sei cominciano risolvendo la società dell'utente, quindi finché mancano
+quelle cadono tutti nello stesso punto, prima di arrivare al dato richiesto.
+Nei messaggi d'errore di F&O compaiono con il nome della vista:
+`PersonUsers` è `DirPersonUserEntity`, `ProductsV2` è `EcoResProductV2Entity`.
+
+**Quattro nomi non sono standard** — `AVAEcoResCategoryTranslations`,
+`AVACategoryLedgerMatrixEntity`, `AccountingTypeConfigs`,
+`CompanyInfoCDREntities`: sembrano estensioni fatte per RINA, quindi lì il
+privilegio andrà probabilmente creato e non solo assegnato.
+
+**Sulle restanti sedici** non abbiamo verificato una per una la corrispondenza
+con il nome della vista interna, e non la ipotizziamo: per concedere i diritti
+il nome pubblico è l'identificativo giusto.

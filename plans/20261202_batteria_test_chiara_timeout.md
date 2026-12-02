@@ -69,3 +69,70 @@ quattro funzioni su sei restano inutilizzabili, e la causa e' una sola**, il pri
 di lettura su `DirPersonUserEntity`, `EcoResProductV2Entity` e le altre viste
 dell'elenco gia' mandato a Emanuela. Le due correzioni di ieri sulla descrizione di
 `Check Vendor` hanno invece retto alla prova.
+
+---
+
+# Ripetizione del test 1 con l'utenza amministrativa — 02/12/2026, 12:40–12:50
+
+Rifatto il solo test 1 con `C_110912@rina.org` (societa' RSPA), per sciogliere il dubbio
+sull'instradamento. Ha richiesto un nuovo accesso: il logout di Chiara aveva tolto anche
+la sessione amministrativa.
+
+## 1. Prima risposta: l'agente chiede di connettersi
+
+Alla domanda *"Quali sono i conti contabili della categoria Carbon Credit?"* l'agente non
+ha invocato niente e ha risposto:
+
+> Prima devi connetterti. A quel punto potro' trovare le informazioni per te. **Apri
+> gestione connessione** per verificare le tue credenziali. Non appena la connessione e'
+> pronta, riprova la richiesta.
+
+con i pulsanti *Riprova* / *Annulla*. E' il comportamento introdotto dal passaggio della
+connessione a **`Provided by run-only user`** il 27/11: ogni utente deve autorizzare la
+propria connessione, **l'amministratore compreso**.
+
+La pagina *Manage your connections* di `C_110912@rina.org` mostra pero' tutte le
+connessioni **Connected**, tranne una: **`RINA - Create RDA Draft` = `Stale`**. Quindi
+una singola connessione scaduta, su un tool **che non c'entra con la domanda**, e'
+bastata a bloccare la risposta. Non l'ho rinnovata: rinnovarla significa concedere di
+nuovo il consenso, e non e' un'operazione da fare senza dirlo.
+
+## 2. Seconda risposta: il flusso giusto parte, e parte trenta volte
+
+Dopo *Riprova* la conversazione si e' azzerata; ho riproposto la stessa domanda. Esito:
+
+- `RINA - Get Category Accounts` e' stato invocato **almeno 30 volte in tre minuti**
+  (12:46–12:49), **tutte `Succeeded`**, ciascuna fra 691 ms e 6 secondi.
+- Il pannello Copilot e' rimasto su **"Operazione in corso…"** per tutto il tempo, senza
+  mai produrre una risposta.
+- Le invocazioni si sono fermate solo quando ho **chiuso il pannello**.
+
+## 3. Cosa ne esce
+
+**L'ipotesi dell'instradamento sbagliato e' smentita.** Il tool giusto viene scelto, il
+flusso giusto parte e risponde correttamente. Il problema e' a valle: **l'agente non
+chiude la risposta e ritenta in ciclo**. E' lo stesso difetto documentato il 29/11 sui
+tool raggiunti attraverso *RDA Creation Assistant* (allora quattro invocazioni in un
+minuto), qui in forma molto piu' marcata.
+
+Questo rilegge anche il `FlowActionTimedOut` di stamattina con l'utenza di Chiara: non
+era un instradamento sbagliato ne' un problema nuovo, era **lo stesso ciclo** in cui ogni
+tentativo, mancando il privilegio, impiegava decine di secondi a fallire. Che
+`Get Category Accounts` non registrasse alcuna run si spiega con il fatto che la sessione
+di Chiara non era mai arrivata a invocarlo: la richiesta si fermava prima, come oggi si
+e' fermata sulla connessione.
+
+**Quindi i difetti aperti sono due, distinti e indipendenti:**
+
+| Difetto | Chi colpisce | Stato |
+|---|---|---|
+| Privilegi di lettura mancanti sulle viste F&O | ogni utenza non amministrativa | elenco gia' mandato a Emanuela |
+| L'agente non chiude la risposta e ricicla le invocazioni | **anche l'amministratore** | aperto, nessuna causa individuata |
+
+Il secondo e' il piu' serio dei due, perche' **non si risolve con i privilegi**: oggi
+l'ho visto con un'utenza che legge tutto e con un flusso che risponde in meno di un
+secondo. Va portato a RINA come problema a se'.
+
+Una nota pratica che vale per tutti: **una connessione `Stale` su un tool qualsiasi
+blocca le risposte dell'agente**, anche per domande che quel tool non lo usano. Vale la
+pena verificare lo stato delle connessioni prima di ogni sessione di prova.

@@ -70,3 +70,61 @@ Le quattro invocazioni in un minuto osservate il 29/11 riguardavano
 `Get Item Accounting Types` su un articolo **esistente**. Quel caso resta non spiegato
 da questa diagnosi: puo' essere lo stesso meccanismo innescato da un esito negativo
 diverso (per esempio la matrice vuota per quella societa'), ma non l'ho verificato.
+
+---
+
+# La correzione — 02/12/2026, 13:20
+
+## Cosa ho cambiato
+
+Un solo campo: la **descrizione** del tool `RINA - Category Ledger Accounts`
+(`7f22864b-d62d-4fec-b6ef-5ee1224f8b32`, *Available to: RINA Procurement & MMD
+Assistant*), che e' quello che risponde a questa domanda — il prefisso `MMD |` lo
+identifica. Backup in `backup/20261202_category_ledger_accounts_descrizione_PRIMA.md`.
+
+Da 146 a **798 caratteri**. La parte aggiunta dice tre cose:
+
+```
+L'input e' un codice, per esempio Npform110 per una categoria o SE707501.0002 per un
+articolo: la ricerca non funziona con il nome descrittivo di una categoria. Se l'utente
+nomina una categoria senza darne il codice, chiedi il codice invece di invocare lo
+strumento. Se lo strumento risponde che la categoria non e' stata trovata, significa che
+quella categoria non esiste nella gerarchia RINA: dillo subito all'utente e non invocare
+di nuovo lo strumento con varianti del testo. Non confondere questo caso con una
+categoria che esiste ma non ha conti configurati per la societa' dell'utente: sono due
+risposte diverse e vanno dette in modo diverso.
+```
+
+Salvato (*"The tool was saved"*) e agente pubblicato: *Published 12/2/2026*.
+**Nessuna modifica al flusso**, quindi nessuna connessione Invoker invalidata.
+
+## Prova
+
+Stessa domanda di stamattina, conversazione nuova, utenza `C_110912`, societa' RSPA.
+
+| | Prima | Dopo |
+|---|---|---|
+| Invocazioni del flusso | **almeno 30** in 3 minuti | **zero** |
+| Attesa | ~3 minuti di *"Operazione in corso…"* | **~15 secondi** |
+| Risposta | *"non risulta configurato alcun conto contabile"* (fuorviante) | *"Per verificare i conti contabili della categoria Carbon Credit mi serve il codice della categoria RINA (ad esempio un codice categoria), perche' la ricerca dei conti non puo' essere eseguita dal solo nome descrittivo."* |
+
+**Secondo turno**, rispondendo con il codice `Npform110`: il tool **viene invocato**
+(una sola run, 13:27, 29 secondi, `Succeeded`) e l'agente risponde *"Per la categoria
+Npform110 non risultano conti contabili configurati nella societa' RSPA"* — che e'
+**vero**: in matrice quella categoria ha solo la riga `PATR`.
+
+Quindi il ciclo e' chiuso e la continuita' fra i turni regge.
+
+## Quello che resta da sistemare
+
+1. **L'esempio nella risposta e' vuoto.** L'agente dice *"ad esempio un codice
+   categoria"* invece di riportare il formato (`Npform110`), che pure e' nella
+   descrizione. Per l'utente e' meno utile di quanto potrebbe essere. Difetto minore,
+   si corregge con una riformulazione della descrizione.
+2. **Gli altri tool hanno lo stesso rischio.** La correzione e' circoscritta a questo
+   tool. `Get Item Accounting Types` e `Search Items` possono innescare lo stesso ciclo
+   sul proprio caso "non trovato" — e le quattro invocazioni del 29/11 riguardavano
+   proprio `Get Item Accounting Types`. Vanno riprovate una per una e, se si comportano
+   allo stesso modo, trattate allo stesso modo.
+3. **La correzione e' un suggerimento, non una garanzia.** La descrizione orienta
+   l'orchestratore, non lo vincola. Regge su questa prova; va riverificata nel tempo.

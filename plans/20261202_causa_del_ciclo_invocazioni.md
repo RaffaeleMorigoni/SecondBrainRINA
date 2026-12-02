@@ -128,3 +128,86 @@ Quindi il ciclo e' chiuso e la continuita' fra i turni regge.
    allo stesso modo, trattate allo stesso modo.
 3. **La correzione e' un suggerimento, non una garanzia.** La descrizione orienta
    l'orchestratore, non lo vincola. Regge su questa prova; va riverificata nel tempo.
+
+---
+
+# Verifica degli altri due tool sul caso "non trovato" — 02/12/2026, 14:45-15:05
+
+Utenza `C_110912@rina.org` (amministrativa), societa' RSPA, pannello Copilot nativo di F&O.
+Obiettivo: capire se `Search Items` e `Get Item Accounting Types` innescano lo stesso
+ciclo di `Category Ledger Accounts` quando il dato non esiste.
+
+Codice di prova inventato: `ZZ999999.9999`.
+
+## Esito: il ciclo non si ripete su nessuno dei due
+
+| Tool | Domanda | Run del flusso | Durata | Esito |
+|---|---|---|---|---|
+| `RINA - Search Items` | *"Cerca l'articolo ZZ999999.9999"* | **1** (14:53) | 1m22s | Succeeded |
+| `RINA - Get Item Accounting Types` | *"Quali tipi di contabilizzazione sono ammessi per l'articolo ZZ999999.9999?"* | **1** (14:56) | 21s | Succeeded |
+
+Nessuna invocazione ripetuta, nessuna conversazione appesa. **Il difetto del ciclo era
+specifico di `Get Category Accounts` interrogato con il nome descrittivo di una
+categoria**, e con la correzione alla descrizione e' chiuso.
+
+Una nota sui tempi: la prima risposta ha richiesto circa 110 secondi di attesa in chat
+contro 1m22s di run. La lentezza e' quella gia' misurata oggi sulle chiamate OData di
+F&O (28s-1m28s), non un sintomo nuovo.
+
+## Un difetto di sostanza, pero', c'era: `Get Item Accounting Types`
+
+Prima risposta, verbatim:
+
+> MMD | Per l'articolo ZZ999999.9999 non risultano tipi di contabilizzazione configurati
+
+E' **falsa nel merito**. L'articolo non esiste: dire che "non ha tipi configurati"
+suggerisce un articolo reale con la matrice incompleta, cioe' manda l'utente a cercare
+una configurazione che non va fatta. E' la stessa confusione fra *non esiste* e *esiste
+ma non e' configurato* gia' corretta stamattina sull'altro tool.
+
+### Correzione
+
+Tool `RINA - Get Item Accounting Types` dell'agente figlio
+(`d2b91936-7825-47bc-bf20-66a56ba33ccc`, flusso `8a95aca8`), descrizione portata da
+**371 a 740 caratteri**. Backup in
+`backup/20261202_get_item_accounting_types_mmd_descrizione_PRIMA.md`. Parte aggiunta:
+
+```
+Se lo strumento non restituisce alcun tipo di contabilizzazione, non concludere subito
+che l'articolo non ha tipi configurati: un codice articolo inesistente e un articolo
+esistente ma senza configurazione sono due casi diversi e vanno detti in modo diverso.
+In quel caso verifica prima che l'articolo esista con lo strumento di ricerca articoli,
+e solo dopo rispondi.
+```
+
+Salvato (*"The tool was saved"*) e agente pubblicato alle **15:02**. Nessuna modifica ai
+flussi, quindi nessuna connessione invoker invalidata.
+
+### Prova della correzione
+
+Stessa domanda, stessa utenza, stessa societa'. Risposta, verbatim:
+
+> MMD | L'articolo ZZ999999.9999 non risulta presente nel catalogo MMD della societa'
+> RSPA, pertanto non e' possibile determinare tipi di contabilizzazione ammessi per
+> questo codice.
+
+E il percorso delle invocazioni mostra che l'istruzione e' stata eseguita alla lettera:
+
+| | Prima | Dopo |
+|---|---|---|
+| Flusso invocato | `Get Item Accounting Types` (14:56, 21s) | **`Search Items`** (15:03, 27s) |
+| Invocazioni | 1 | **1** |
+| Risposta | "non risultano tipi configurati" | "non risulta presente nel catalogo" |
+
+L'agente **non ha piu' interrogato la matrice**: ha verificato prima l'esistenza
+dell'articolo con la ricerca, non l'ha trovato, e si e' fermato li'. E' il
+comportamento giusto anche dal lato del carico: una chiamata invece di due.
+
+## Cosa resta
+
+- `Search Items` risponde *"Nessun articolo trovato per il codice indicato nella
+  societa' RSPA"*. Per un codice inventato va bene, ma la formula resta ambigua per un
+  articolo che esiste e non e' rilasciato in quella societa': sono due casi diversi e la
+  frase e' la stessa. Non l'ho toccato — e' un difetto minore e il tool funziona.
+- L'esempio vuoto nella risposta di `Category Ledger Accounts` (*"ad esempio un codice
+  categoria"* invece di `Npform110`) resta aperto.

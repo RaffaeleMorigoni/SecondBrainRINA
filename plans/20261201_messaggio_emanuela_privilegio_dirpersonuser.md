@@ -22,9 +22,13 @@ Il flusso che risponde a quelle domande ricava la societa' dell'utente
 leggendo la vista `DirPersonUserEntity`. Quella lettura richiede un privilegio
 che i profili acquisti non hanno.
 
-**Perche' non ce ne eravamo accorti prima.** I test erano sempre stati fatti
-con utenze che avevano il ruolo *Amministratore di sistema*, che bypassa il
-controllo. Tolto quel ruolo, il problema si vede subito.
+**Perche' non ce ne eravamo accorti prima.** Fino al 27 novembre i flussi
+leggevano F&O con una connessione amministrativa, uguale per tutti: il
+controllo di sicurezza non si applicava mai. Dal 27 novembre le letture usano
+l'identita' di chi fa la domanda — modifica necessaria, perche' l'agente deve
+vedere i dati della societa' dell'utente — e da li' il problema viene a galla.
+I test fatti dopo erano comunque con un'utenza amministrativa, quindi il punto
+e' emerso solo ora.
 
 **Quanto e' esteso.** Abbiamo allineato l'utenza di test ai ruoli esatti di
 Roberto Mantese (RM018), cioe' il profilo di un addetto acquisti reale:
@@ -33,8 +37,8 @@ Approvatore RdA, Requestor e receiver base FO e WEB. **L'errore si ripresenta
 identico.** Abbiamo anche verificato in Configurazione sicurezza che nessuno
 di quei sei ruoli concede la lettura di `DirPersonUserEntity`.
 
-Tradotto: cosi' com'e', **nemmeno Mantese potrebbe usare l'agente** per quelle
-domande.
+Tradotto: cosi' com'e', con il comportamento attuale **un addetto acquisti con
+quel profilo non riesce a usare l'agente** per quelle domande.
 
 **Non e' un caso isolato.** Provando anche le altre funzioni dell'agente con
 la stessa utenza e' uscito un secondo blocco dello stesso tipo: la ricerca

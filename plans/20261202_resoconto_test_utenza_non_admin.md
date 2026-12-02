@@ -15,9 +15,10 @@ fermano su un controllo di sicurezza di F&O, perché agli utenti non
 amministratori manca il diritto di lettura sulle entità dati che i flussi
 interrogano.
 
-Non abbiamo rotto niente: il difetto era già lì. Era invisibile perché tutti i
-test precedenti erano stati fatti con utenze amministrative, che quel controllo
-lo scavalcano.
+Non è una cosa che si è rotta adesso. Era invisibile perché fino al 27 novembre
+i flussi leggevano F&O con una connessione amministrativa, e perché i test
+successivi sono stati fatti con un'utenza che il ruolo di amministratore ce
+l'aveva.
 
 **Serve un intervento di RINA sui privilegi di sicurezza.** Senza quello
 l'agente non è utilizzabile da nessun addetto acquisti, nemmeno dai profili già
@@ -65,9 +66,25 @@ La prima è l'entità che permette al flusso di capire **in quale società si tr
 l'utente che sta scrivendo**. È il primo passo di cinque flussi su sei: se
 quella lettura è negata, tutto il resto non parte nemmeno.
 
-**L'errore si ripresenta identico con i ruoli di Mantese.** Abbiamo anche
-verificato in Configurazione sicurezza che nessuno di quei ruoli concede quel
-diritto. Tradotto: così com'è, **nemmeno Mantese potrebbe usare l'agente.**
+**L'errore si ripresenta identico con i ruoli di Mantese**, e in Configurazione
+sicurezza nessuno di quei sette ruoli risulta concedere quel diritto.
+
+### Perché allora i test di Mantese andavano a buon fine
+
+Perché fino al 27 novembre **i flussi non leggevano F&O con l'utenza di chi
+faceva la domanda**: la connessione *Fin & Ops Apps* era impostata su un'utenza
+amministrativa (`C_110912`), quindi ogni lettura arrivava a F&O con quei
+privilegi, chiunque stesse usando l'agente.
+
+Il 27 novembre quella connessione è passata a *Provided by run-only user*, cioè
+all'identità di chi invoca — era una modifica necessaria, perché l'agente deve
+vedere i dati della società dell'utente e non quelli di un amministratore. Da
+quel momento il controllo di sicurezza di F&O si applica davvero, e il
+privilegio mancante viene a galla.
+
+Quindi i test precedenti erano validi su quello che volevano verificare (le
+risposte dell'agente), ma **non dicevano nulla sui privilegi dell'utente
+finale**, perché quei privilegi non venivano usati.
 
 ---
 
@@ -140,7 +157,8 @@ L'utenza di Chiara è attualmente configurata con i ruoli di Mantese e con le
 connessioni dei flussi autorizzate. **Consigliamo di lasciarla così**: riproduce
 il caso d'uso reale ed è l'unico modo per accorgersi di problemi come questi
 prima che li incontrino gli utenti. Lo stato precedente è salvato e il
-ripristino è immediato, se preferite il contrario.
+ripristino è immediato, se preferite il contrario.
+
 
 ---
 

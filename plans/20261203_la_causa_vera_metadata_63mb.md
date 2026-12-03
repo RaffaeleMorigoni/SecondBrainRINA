@@ -228,3 +228,54 @@ secondi li paga chiunque si colleghi da fuori.
 
 Finche' resta cosi', un flusso che tocca molte entita' diverse in UAT non e'
 affidabile, per quanto bene sia scritto.
+
+---
+
+# Correzione: ridurre le entita' non e' la strada
+
+Sopra avevo scritto che la soluzione fosse chiedere a RINA di limitare le
+entita' esposte all'integrazione. **Misurato il documento, non regge.**
+
+```
+$metadata:  63.307.850 byte, 29,5 s
+EntityType: 5.350    EntitySet: 5.350
+EnumType:   2.701    Property:  101.984
+```
+
+Tre motivi per cui quella richiesta sarebbe inutile:
+
+1. **Non e' un interruttore.** Che un'entita' sia pubblica e' una proprieta'
+   dell'oggetto nell'AOT. Per toglierla alle entita' standard servirebbe
+   un'estensione di codice, oggetto per oggetto, su migliaia di oggetti.
+2. **Il guadagno non basterebbe comunque.** Sono ~11,8 KB di metadati per
+   entita'. Tagliandone mille — un lavoro enorme — si passerebbe da 63 a circa
+   51 MB, cioe' da 25 a 20 secondi. Il problema e' il limite di due minuti del
+   gateway: restare a venti secondi invece che a venticinque non cambia se la
+   chiamata va a buon fine o no.
+3. **Quelle entita' servono ad altri.** Sono la superficie di integrazione di
+   tutto l'ambiente, non solo nostra. Toglierle romperebbe altro.
+
+E 5.350 entita' non sono un'anomalia di RINA: sono l'ordine di grandezza di un
+F&O recente con le sue personalizzazioni.
+
+## La leva vera: non passare dal connettore
+
+Il costo dei metadati lo paga **il connettore Dynamics**, che deve risolvere
+l'entita' prima di comporre la chiamata. Una chiamata **HTTP diretta**
+all'endpoint OData non li scarica: costa quanto la query, cioe' quello che
+abbiamo gia' misurato, fra mezzo secondo e due secondi e mezzo.
+
+E' dentro il nostro perimetro e non richiede niente a RINA sull'ambiente. I
+punti da decidere prima di imboccarla, che non sono banali:
+
+- **Con quale identita'.** Oggi i flussi girano con l'utente che fa la
+  domanda, attraverso la connection reference. Passando a HTTP va deciso se
+  mantenere quel comportamento o usare un'utenza di servizio — ed e' una
+  scelta che cambia anche la richiesta dei privilegi a Emanuela.
+- **Quale azione.** `HTTP` e' premium; `HTTP with Microsoft Entra ID` e' piu'
+  semplice da autenticare. Da verificare cosa e' disponibile nell'ambiente e
+  nel piano.
+- **Quanto lavoro.** Sono una decina di letture da riscrivere in `Search
+  Items`, piu' quelle degli altri flussi.
+
+Da valutare insieme prima di toccare qualcosa.

@@ -51,6 +51,21 @@ accogliere. Possiamo dirle tre cose precise:
 - l'elenco preciso delle entita', con i nomi tecnici esatti — non stimati, ma
   usciti uno per uno dagli errori reali.
 
+Preciso una cosa, perche' me la sono chiesta anch'io: **in UAT potremmo farlo
+da soli, e infatti l'abbiamo fatto.** Quello che non tocca a noi e' il resto.
+Primo, decidere: concedere la lettura su diciassette entita' a una popolazione
+di utenti e' una scelta di sicurezza, e il modello di sicurezza e' di RINA —
+noi l'abbiamo fatto su **una sola utenza di test**, con un ruolo marcato
+`[TEST HUDI]`, per capire se funzionava. Secondo, decidere la forma: un ruolo
+dedicato all'agente, oppure l'estensione dei ruoli Procurement esistenti? Non
+sappiamo come sono organizzati i ruoli in RINA ne' chi li mantiene, e la scelta
+sbagliata diventa debito di qualcun altro. Terzo, la produzione: un oggetto di
+sicurezza creato a mano da interfaccia in UAT non si sposta da solo, va rifatto
+o creato come oggetto nel modello, e li' il proprietario e' RINA.
+
+Quindi non stiamo chiedendo una cosa che non sappiamo fare: **portiamo la
+soluzione gia' verificata, e chiediamo a chi di dovere di adottarla.**
+
 Mi anticipo l'obiezione, perche' me la sono fatta anch'io: *i test con Mantese
 andavano bene*. Andavano bene perche' fino al 27 novembre i flussi leggevano
 F&O con la connessione amministrativa, uguale per tutti — il controllo di
@@ -185,9 +200,11 @@ incostante**. A due domande poste entrambe in italiano ha risposto una volta in
 italiano e una in inglese. E' una regola da mettere nelle istruzioni
 dell'agente, non nelle descrizioni degli strumenti, e la sistemo io.
 
-Quindi, per riassumere chi fa cosa: **sui privilegi la palla e' a RINA**, e vi
-chiedo se mando io la richiesta a Emanuela o preferite passarla voi — e' pronta.
-**I punti 2 e 4 me li guardo io**, e il 2 e' quello su cui vale la pena
+Quindi, per riassumere chi fa cosa. **Sui privilegi non siamo bloccati: la
+soluzione ce l'abbiamo e l'abbiamo verificata in UAT.** Quello che serve da
+RINA e' decidere come concederla agli utenti veri e portarla in produzione. La
+richiesta per Emanuela e' pronta: ditemi se la mando io o preferite passarla
+voi. **I punti 2 e 4 me li guardo io**, e il 2 e' quello su cui vale la pena
 mettere le mani per primo, perche' e' quello che decide se l'agente risponde o
 no una volta sistemati i diritti.
 

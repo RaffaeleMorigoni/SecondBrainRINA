@@ -72,3 +72,76 @@ e' legata a chi l'ha creata. Prima di portarla sui flussi veri va deciso se
 mantenere il comportamento attuale o passare a un'utenza di servizio — scelta
 che cambia anche la richiesta dei privilegi a Emanuela, perche' riguarderebbe
 una sola utenza invece di tutti gli utilizzatori.
+
+---
+
+# Esito della prova: i metadati non erano la causa
+
+Connessione completata a mano (grazie), stato `Connected`. Creato il flusso
+`aTEST HUDI - HTTP OData prova` (id `ea248df7-8fb6-4ed0-a870-64acd6b71204`):
+trigger manuale piu' una sola azione *Invoke an HTTP request*.
+
+| Prova | Chiamata | Esito |
+|---|---|---|
+| 1 | la query esatta di `Lista prodotti 1` | **appesa, oltre 5 minuti** |
+| 2 | `/data/CompanyInfoCDREntities?$top=1` | **appesa, oltre 2 minuti** |
+
+La seconda e' una riga sola da un'entita' piccola. Nessun connettore Dynamics,
+nessun documento di metadati da risolvere, nessun `cross-company`, nessun
+filtro. Dal browser la stessa classe di chiamata costava **485 ms**.
+
+## Quindi la spiegazione dei 63 MB era sbagliata
+
+Era una **correlazione**, non la causa. I 25 secondi del documento dei
+metadati somigliavano troppo ai 20-29 secondi che vedevamo sulle chiamate del
+connettore, e ho preso la somiglianza per un nesso. Non lo era: togliendo del
+tutto i metadati di mezzo, il problema resta identico.
+
+Resta vero, e misurato, tutto il resto:
+
+- il documento pesa davvero 63 MB e richiede 25 s;
+- le query sono davvero velocissime quando interrogate dal browser;
+- la correzione dei rami funziona davvero;
+- `Check Vendor` e `Get Item Accounting Types` chiudono davvero in 28-29 s.
+
+Ma la spiegazione che le teneva insieme non regge.
+
+## Cosa dice davvero la misura
+
+**Da Power Automate verso questo ambiente F&O, una richiesta HTTP non torna**,
+qualunque cosa chieda e per qualsiasi strada passi, mentre lo stesso ambiente
+risponde in meno di un secondo a una richiesta fatta dal browser. Il guasto e'
+nel tragitto fra i due servizi, non nei flussi, non nelle query, non nelle
+entita', non nei privilegi e non nel connettore.
+
+Perche' allora due flussi su sei riuscivano, poco prima, in 28 secondi? Perche'
+e' **intermittente**. E' la stessa intermittenza che ci ha fatto girare in
+tondo tutto il giorno, e che prima avevo attribuito alla cache dei metadati.
+
+## Cosa non sappiamo ancora
+
+Le due run sono rimaste appese e non hanno ancora restituito l'errore finale.
+Quell'errore e' il prossimo dato utile: dira' se la richiesta parte e non
+riceve risposta, oppure se non parte affatto.
+
+Non si puo' nemmeno escludere del tutto che la connessione HTTP sia
+configurata male e che per questo le chiamate non arrivino a destinazione.
+L'errore finale distinguera' anche questo.
+
+## Cosa lascio nell'ambiente
+
+| Oggetto | Stato | Nota |
+|---|---|---|
+| connessione `TEST HUDI - FO OData` | Connected | cancellabile, non serve a nessun flusso |
+| flusso `aTEST HUDI - HTTP OData prova` | salvato, attivo | di prova, cancellabile (la "a" iniziale e' un refuso di battitura) |
+
+Nessuno dei due e' agganciato ai flussi veri. `RINA - Search Items` non e'
+stato toccato in questa prova.
+
+## Dove porta
+
+Se l'errore confermera' che le richieste partono e non tornano, non e' una
+cosa che si risolve riscrivendo i flussi: va aperto un ticket a Microsoft
+sulla connettivita' fra Power Platform e l'ambiente `rina-uat-clm`, con
+davanti queste misure — la stessa richiesta che risponde in mezzo secondo da
+un browser e non torna in cinque minuti da Power Automate.

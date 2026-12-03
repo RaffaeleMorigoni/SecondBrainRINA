@@ -74,36 +74,42 @@ chi fa la domanda (serviva, altrimenti l'agente non vede la societa' giusta), e
 da li' il problema e' venuto a galla. I test di prima erano validi su quello
 che verificavano, ma non toccavano i privilegi dell'utente finale.
 
-**2. I privilegi non bastano: con un'utenza normale le letture sono troppo
-lente e il flusso scade. Questo e' nostro, non di RINA.**
+**2. I privilegi non bastano: il flusso fa quattro chiamate dove ne basta una,
+e scade. Questo e' nostro, non di RINA, e so gia' come si corregge.**
 E' il problema nuovo di oggi, e l'ho visto solo perche' il primo era stato
 tolto di mezzo: prima il flusso moriva al primo passo e non arrivava mai qui.
 
-Tolto il blocco sui privilegi, la ricerca di un articolo fa quattro letture in
-parallelo. Due tornano regolarmente, ma ci mettono **23 e 29 secondi**. Una
-terza resta appesa **due minuti** e viene chiusa dal gateway. E Power Automate
-avverte, in testa alla cronologia, che un flusso in *Express mode* deve
-chiudere entro due minuti. Quindi il flusso scade e in chat l'utente vede di
-nuovo un errore — diverso, ma per lui identico.
+Tolto il blocco sui privilegi, la ricerca di un articolo parte, ma non chiude
+entro i due minuti che Power Automate concede a un flusso in *Express mode*.
+Quindi l'utente vede di nuovo un errore — diverso, ma per lui identico a prima.
 
-Il punto e' il confronto: **la stessa identica ricerca, con la mia utenza
-amministrativa, chiude in una ventina di secondi.** La spiegazione piu'
-probabile e' il controllo di sicurezza sui dati, che per l'amministratore non
-si applica e per un utente normale si'. Lo scrivo come ipotesi, non come
-certezza: va confermato, e me ne occupo io.
+Sono andato a vedere perche', e la risposta non e' quella che mi aspettavo.
+**Non e' F&O a essere lento.** Ho rifatto le stesse identiche query in OData,
+dal browser, con l'utenza di Chiara, cioe' senza nessun privilegio
+amministrativo: quella che dentro il flusso non torna in due minuti risponde in
+**mezzo secondo**. Quindi niente problemi di indici, di volumi o di controlli
+di sicurezza: il dato esce subito.
 
-La conseguenza pratica va detta chiaramente, perche' e' la cosa piu' importante
-di questo messaggio: **quando Emanuela avra' concesso i privilegi, l'agente
-potrebbe ancora non rispondere.** Non perche' lei abbia sbagliato qualcosa, ma
-perche' sotto c'e' questo. Meglio saperlo adesso che scoprirlo il giorno in cui
-diciamo agli utenti che e' pronto.
+Il problema e' il disegno del flusso. Per cercare un articolo fa **quattro
+letture in parallelo**, una per ogni parola che l'utente potrebbe aver
+scritto. Ma cercando un codice la parola e' una sola, e i tre rami che avanzano
+**fanno lo stesso la chiamata, con un valore segnaposto**. Tre chiamate su
+quattro, quindi, non servono a niente. E siccome il passo successivo le aspetta
+tutte, e nel connettore ciascuna costa una ventina di secondi, ne basta una che
+resti indietro per sfondare il limite. Su due prove consecutive e' successo
+entrambe le volte, a una qualsiasi delle quattro.
 
-E qui la palla e' **nostra**: sta nel disegno dei flussi, non nella sicurezza
-di RINA. Quattro letture in parallelo che per l'utente finale costano mezzo
-minuto l'una, dentro un limite di due minuti, non reggono. Le strade che vedo,
-dalla piu' economica alla piu' cara: ridurre il numero di letture parallele,
-restringere i filtri, verificare se il campo su cui filtriamo e' indicizzato,
-e capire se quel limite dei due minuti si possa spostare.
+La correzione e' semplice e tutta dalla nostra parte: **non chiamare F&O quando
+il termine di ricerca e' il segnaposto.** Resta una sola chiamata, e il flusso
+chiude con ampio margine. Me ne occupo io.
+
+Resta una domanda aperta, ma non bloccante: perche' una chiamata da mezzo
+secondo ne costi venti passando dal connettore. La guardo con calma dopo, non
+e' quello che ci impedisce di andare avanti.
+
+La cosa importante da ricordare di questo punto: **quando Emanuela avra'
+concesso i privilegi, l'agente non funzionera' automaticamente.** Serve anche
+questa correzione, che pero' e' nostra e la faccio io.
 
 **3. L'agente invocava lo stesso flusso in ciclo senza mai rispondere.
 Risolto.**

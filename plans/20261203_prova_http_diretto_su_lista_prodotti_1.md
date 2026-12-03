@@ -145,3 +145,75 @@ cosa che si risolve riscrivendo i flussi: va aperto un ticket a Microsoft
 sulla connettivita' fra Power Platform e l'ambiente `rina-uat-clm`, con
 davanti queste misure — la stessa richiesta che risponde in mezzo secondo da
 un browser e non torna in cinque minuti da Power Automate.
+
+---
+
+# L'errore, letto
+
+## Cosa e' successo alle due run
+
+| Run | Chiamata | Esito |
+|---|---|---|
+| 17:12 | la query di `Lista prodotti 1` | **riuscita, dopo 7m 0s e 3 tentativi** |
+| 17:19 | `/data/CompanyInfoCDREntities?$top=1` | ancora in corso dopo **11m 46s** |
+
+La prima **e' riuscita**: non e' un guasto permanente.
+
+## Il messaggio esatto
+
+Dalla cronologia dei tentativi dell'azione `Invoke an HTTP request`:
+
+> **BadRequest** — *Http request failed: **the server did not respond within
+> the timeout limit**. Please see logic app limits at
+> https://aka.ms/logic-apps-limits-and-config#http-limits*
+>
+> Duration: **2 minutes** — Start 5:12:31 PM — End 5:14:31 PM —
+> Status: BadRequest
+
+## Cosa dice, e cosa non dice
+
+**Dice**, con parole sue, che la richiesta **parte** e che **il server non
+risponde** entro il limite. Non e' un errore di indirizzo, di permessi o di
+configurazione della connessione: quelli tornano subito e con altri codici.
+I due minuti sono il limite di Power Automate per una richiesta HTTP sincrona,
+e non si alza.
+
+Quattro cose quindi sono accertate:
+
+1. la richiesta arriva a destinazione e resta senza risposta;
+2. e' **intermittente** — ritentando, prima o poi passa;
+3. **non dipende dal volume**: la chiamata da una riga sola e' andata peggio
+   di quella che ne riporta quaranta;
+4. **non dipende dal connettore Dynamics**: succede identico in HTTP puro.
+
+**Non dice** perche'. E qui mi fermo prima di dare un'altra spiegazione
+sbagliata.
+
+## L'ipotesi che resta in piedi, dichiarata come tale
+
+La differenza piu' vistosa fra le due strade e' **come ci si autentica**: dal
+browser e' una sessione interattiva, da Power Automate e' una chiamata di
+integrazione con un token applicativo. F&O tratta le due cose in modo diverso,
+e alle chiamate di integrazione applica una gestione a priorita' che puo'
+metterle in coda quando la capacita' dell'ambiente e' sotto pressione.
+
+Questo spiegherebbe tutto: la lentezza che non dipende dalla query, la
+differenza fra browser e Power Automate, l'intermittenza, e il fatto che una
+riga sola possa metterci piu' di quaranta.
+
+**Resta un'ipotesi, non l'ho verificata.** Per controllarla servono le pagine
+di monitoraggio di F&O, e la sessione del browser e' scaduta (ora risponde
+401).
+
+## Cosa farei adesso
+
+1. **Verificare il throttling in F&O** con una sessione valida. E' il primo
+   controllo, e chiude o conferma l'ipotesi.
+2. **Guardare la capacita' della sandbox** in LCS: UAT puo' semplicemente
+   essere sottodimensionato per reggere chiamate di integrazione.
+3. Se nessuna delle due spiega, **aprire un ticket a Microsoft** con davanti
+   queste misure, che sono il punto forte: la stessa richiesta risponde in
+   mezzo secondo da un browser e non risponde in due minuti da Power Automate,
+   su una chiamata che restituisce una riga.
+
+Nessuna delle tre si risolve riscrivendo i flussi.

@@ -65,6 +65,40 @@ Issued from Power Automate, same environment, same query:
 | Dynamics 365 connector (`shared_dynamicsax`, GetItems) | no response, action times out at 2 minutes |
 | Plain HTTP (`HTTP with Microsoft Entra ID (preauthorized)`, GET) | identical: no response, 2-minute timeout; one run succeeded after 7m 0s and 3 retries |
 
+**This environment was healthy 28 hours earlier**
+
+This is not a slow integration that we only now noticed. It degraded, and we
+can date the degradation to a window of about two hours.
+
+| When | What was measured | Time |
+|---|---|---|
+| **12/2/2026, 12:46-12:49 PM** | one flow, **30 consecutive runs**, all Succeeded | **691 ms to 6 s** per whole run |
+| **12/2/2026, 3:05-3:25 PM** | full read-only test battery, 10 correct answers out of 10 | whole runs **21 s to 1m22s** |
+| **12/3/2026, morning** | single OData reads inside the flows | **~21 s each**; flows now exceed the 2-minute limit |
+| **12/3/2026, 5:12 PM** | direct HTTP test, real query | succeeded **after 7m 0s and 3 retries** |
+| **12/3/2026, 5:19 PM** | direct HTTP test, **single row** | still pending at **11m 46s** |
+| **12/3/2026, 6:0x PM** | the same queries **from a browser** | **274 ms** and **1,177 ms** |
+
+So the degradation happened between **12:49 PM and 3:05 PM on 12/2/2026**.
+Before that window, whole flow runs completed in under a second. Nothing was
+changed in the flows, the connections or the environment configuration by us
+in that window.
+
+**The time is not spent retrieving data**
+
+On 12/2/2026, before the required read privileges were granted, four OData
+calls were rejected with **403 Forbidden**. A 403 executes no query and reads
+no data, so it should return in milliseconds.
+
+| Run | Outcome | Duration |
+|---|---|---|
+| 11:57 AM, four parallel calls | all **403 Forbidden** | **28 to 38 s each** |
+| 11:57 AM, one of them | **403 Forbidden** | **1 minute 28 seconds** |
+
+An authorization refusal taking 88 seconds to come back establishes that the
+latency is not in query execution or data volume. It is in reaching the
+service at all.
+
 **What we have already ruled out, with evidence**
 
 1. **Permissions** — fails identically when the flow runs under a system
@@ -101,9 +135,12 @@ priority?
 1. Why do requests from Power Automate towards this environment go
    unanswered, while the identical request from an interactive session
    returns in 274 ms?
-2. Is this environment's capacity or configuration limiting
+2. What changed for this environment between 12:49 PM and 3:05 PM on
+   12/2/2026? Platform update, node reallocation, capacity change, anything
+   on the service side.
+3. Is this environment's capacity or configuration limiting
    application-token traffic in a way that is not visible to us?
-3. Confirmation on the throttling priority mapping record described above.
+4. Confirmation on the throttling priority mapping record described above.
 
 **Note on logs**
 

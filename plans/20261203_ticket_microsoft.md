@@ -1,16 +1,22 @@
-# Testo del ticket Microsoft — bozza, aggiornata il 04/12/2026
+# Testo del ticket Microsoft — bozza, aggiornata il 04/12/2026 pomeriggio
 
 Scritto in inglese perche' il supporto Microsoft lavora in inglese. Lo apre
 chi ha il contratto di supporto (RINA), non noi.
 
-> **Cosa e' cambiato rispetto alla versione del 03/12.** La prima stesura
-> diceva che **ogni** chiamata OData costa 26-49 secondi. Le misure del 4
-> dicembre, fatte azione per azione su cinque flussi, dicono una cosa diversa
-> e piu' precisa: **e' la prima chiamata di ogni esecuzione a pagare 20-26
-> secondi**, qualunque entita' interroghi; le successive chiudono in meno di
-> cinque. Ho riscritto il ticket intorno a questa misura, perche' cambia la
-> domanda da porre. Le evidenze del 2 e 3 dicembre restano, come storia del
-> degrado.
+> **Cosa e' cambiato, due volte in un giorno.** La prima stesura (03/12)
+> diceva che **ogni** chiamata OData costa 26-49 secondi. La seconda (04/12
+> mattina) correggeva: **solo la prima chiamata** di ogni esecuzione paga
+> 20-26 secondi, le successive chiudono sotto i cinque. Le misure delle
+> **12:46 del 4 dicembre** smentiscono anche questa: nella stessa corsa, le
+> chiamate intermedie sono costate **33 e 40 secondi**, e l'esecuzione e'
+> **fallita** in 504 Gateway Timeout.
+>
+> Non riscrivo piu' il ticket intorno a una regola: **la regola non c'e'**.
+> Il ticket ora chiede conto della cosa che resta vera in tutte e tre le
+> misure — ogni chiamata OData puo' costare decine di secondi, in modo
+> variabile nell'arco della giornata, mentre la stessa query dal browser
+> risponde in meno di un secondo. La variabilita' **e' essa stessa il
+> sintomo**, e vale la pena presentarla cosi'.
 
 **Dati da mettere nel modulo, prima del testo**
 
@@ -22,41 +28,74 @@ chi ha il contratto di supporto (RINA), non noi.
 | Environment ID | `a485debc-a3ef-e411-8613-fcec887d964f` |
 | Tenant ID | `76e3e3ff-fce0-45ec-a946-bc44d69a9b7e` |
 | Problem type | Integration / OData |
-| Severity | C — l'ambiente risponde, ma ogni esecuzione paga un ritardo fisso. Il 3 dicembre era B, quando non rispondeva affatto |
+| Severity | **B** — le esecuzioni tornano a fallire. Era C stamattina, quando rispondevano con un ritardo fisso |
 
 ---
 
 ## Title
 
-The first OData call of every Power Automate run against this environment
-takes 20-26 seconds, whatever entity it reads; subsequent calls in the same
-run return in under 5 seconds, and the same queries answer in under 1 second
-from an interactive browser session
+OData calls from Power Automate against this environment take tens of
+seconds each, with latency that shifts from hour to hour and now causes runs
+to fail with 504 Gateway Timeout, while the same queries answer in under one
+second from an interactive browser session
 
 ## Description
 
 **Summary**
 
-Every Power Automate run against this finance and operations environment pays
-a fixed penalty of **20 to 26 seconds on its first OData call**. The penalty
-does not depend on the entity, the filter, the number of rows, or the flow:
-it is paid once per run, by whichever call happens to go first. Every later
-call in the same run returns in **under 5 seconds**, usually under one.
+Power Automate flows calling this finance and operations environment over
+OData pay tens of seconds per call. **How that cost is distributed changes
+through the day**, and we can measure the changes:
 
-Issued directly from an interactive browser session against the same
-environment and the same entities, those same queries return in **under one
-second**.
+- on 12/2 before 12:49 PM, whole runs completed in **691 ms to 6 seconds**;
+- on 12/3, calls received **no response at all** and hit the 2-minute limit;
+- on 12/4 at 10:14-10:34 AM, the cost was concentrated on the **first call
+  of each run** — 20 to 26 seconds — and later calls returned in under 5;
+- on 12/4 at **12:46 PM**, that no longer held: in one run the first call
+  cost 21 seconds and two **later** calls cost 33 and 40 seconds. The run
+  **failed** at 1m58s with 504 Gateway Timeout.
 
-Two days earlier the same flows completed end to end in **691 ms to 6
-seconds**. The day in between, requests received **no response at all** and
-hit the 2-minute synchronous HTTP limit. The environment has therefore passed
-through three distinct states in three days, and we can date the transitions.
+Issued from an interactive browser session against the same environment and
+the same entities, those same queries return in **under one second**.
 
-**The measurement, per action**
+Nothing was changed by us — in the flows, the connections or the environment
+configuration — in any of these windows. The flows that ran at 12:46 PM are
+byte-for-byte the ones that ran at 10:34 AM.
 
-Taken on 12/4/2026 from the run history of five different flows, each a
-single manual run. The first column is the first OData call the run makes;
-the second column lists every later OData call in the same run, in order.
+**The measurement that matters: the same flow, two hours apart**
+
+`Item Purchase History`, one manual run each time, same input, same company,
+same connection. The run at 10:34 AM succeeded; the one at 12:46 PM failed.
+
+| Action (OData read) | 10:34 AM | 12:46 PM |
+|---|---|---|
+| `Lista utente` — first call of the run, `PersonUsers $top=1` | 26 s | 21 s |
+| `Lista societa` | 0.2 s | 0.4 s |
+| `Lista righe ordine` | 6 s | **33 s** |
+| `Lista testate` | 6 s | **40 s** |
+| `Lista fornitori` — `VendorsV2 $top=100` | 29 s | 23 s |
+| **Whole run** | **68 s, Succeeded** | **1m58s, Failed** |
+
+The non-OData actions in between (`Componi ordini`, `Componi fornitori`,
+`Testo righe`) each took 0 seconds in both runs. All the time is in the
+calls.
+
+**Exact error on the 12:46 PM run**
+
+> Flow run failed. Action 'Rispondi_all_agente' failed: The execution of
+> template action 'Rispondi_all_agente' is failed: the client application
+> timed out waiting for a response from service. This means that workflow
+> took longer to respond than the alloted timeout value. The connection
+> maintained between the client application and service will be closed and
+> client application will get an HTTP status code 504 Gateway Timeout.
+
+Run ID `08584052221195228080106781313CU31`.
+
+**The morning measurement, for completeness**
+
+Taken on 12/4/2026 between 10:14 and 10:34 AM, from the run history of five
+different flows, one manual run each. At that hour the cost really was paid
+once per run, by whichever call went first.
 
 | Flow | First call | Later calls in the same run |
 |---|---|---|
@@ -65,19 +104,16 @@ the second column lists every later OData call in the same run, in order.
 | Get Item Accounting Types | `ProductCategoryAssignments` — **20 s** | 0.7 s, 0.2 s |
 | Item Purchase History | `PersonUsers` — **26 s** | 0.2 s, 6 s, 6 s, 29 s |
 
-Three things follow from this table.
+Two things follow, and both still hold after 12:46 PM:
 
 1. **It is not the entity.** In *Get Item Accounting Types* the first call is
-   not `PersonUsers` at all, and it costs the same 20 seconds.
+   not `PersonUsers` at all, and it cost the same 20 seconds.
 2. **It is not the query.** `PersonUsers` with `$top=1` is the cheapest read
-   in the whole set. It costs 23-26 seconds when it goes first.
-3. **It is paid once.** After the first call the same connection serves reads
-   in a fraction of a second, including reads against much larger entities.
+   in the whole set, and it cost 21-26 seconds in every run of the day.
 
-The one later call that does not fit the pattern is `VendorsV2` at 29 seconds
-in *Item Purchase History*. That one is a genuinely heavier query —
-`$top=100` with a long disjunction of `or` clauses — and we are not asking
-about it here.
+What does **not** hold is the inference we drew from it this morning — that
+the penalty is paid once, at first contact. At 12:46 PM it was paid three
+times in one run.
 
 **The same queries from an interactive browser session**
 
@@ -91,8 +127,7 @@ Signed in as a user of the same environment, against the same entities:
 
 **How the environment got here**
 
-This is not a slow integration we only now noticed. It degraded, recovered
-partially, and we can date both transitions.
+Four distinct states in three days, all datable.
 
 | When | What was measured | Result |
 |---|---|---|
@@ -103,11 +138,13 @@ partially, and we can date both transitions.
 | **12/3/2026, 5:19 PM** | direct HTTP test, **single row** | still pending at **11m 46s** |
 | **12/3/2026, 6:0x PM** | the same queries **from a browser** | **274 ms** and **1,177 ms** |
 | **12/4/2026, 10:14-10:34 AM** | five flows, one run each | all Succeeded; **first call 20-26 s**, later calls under 5 s |
+| **12/4/2026, 11:51 and 11:56 AM** | the same flow, two runs | Succeeded in **48 s** and **25 s** |
+| **12/4/2026, 12:46 PM** | the same flow again | **Failed at 1m58s**, 504; later calls at **33 s** and **40 s** |
 
-So the first degradation happened between **12:49 PM and 3:05 PM on
-12/2/2026**, and the environment partially recovered overnight into 12/4.
-Nothing was changed by us in the flows, the connections or the environment
-configuration in either window.
+So: a first degradation between **12:49 PM and 3:05 PM on 12/2**, a partial
+recovery overnight into 12/4, and a **second degradation between 11:56 AM
+and 12:46 PM on 12/4** — a window of fifty minutes in which the same flow
+went from 25 seconds to failing.
 
 **Exact error returned on 12/3, when requests went unanswered**
 
@@ -118,9 +155,6 @@ configuration in either window.
 Retry entry: Duration **2 minutes** — Start 12/3/2026 5:12:31 PM — End
 12/3/2026 5:14:31 PM — Status BadRequest — Client request ID
 `b0d53109-648a-4ba3-81f2-9b2a6194939d`.
-
-This error no longer occurs as of 12/4. We include it because it is the same
-environment and, we believe, the same underlying cause in a more severe form.
 
 **The time is not spent retrieving data**
 
@@ -135,8 +169,7 @@ no data, so it should return in milliseconds.
 
 An authorization refusal taking 88 seconds to come back establishes that the
 latency is not in query execution or data volume. It is in reaching the
-service at all — which is consistent with a cost paid once per run, at first
-contact, rather than per query.
+service at all.
 
 **What we have already ruled out, with evidence**
 
@@ -144,22 +177,26 @@ contact, rather than per query.
    administrator account.
 2. **The query** — every variant answers in under 2.4 seconds when sent
    directly; and within Power Automate the *cheapest* query in the set pays
-   the penalty whenever it goes first.
+   tens of seconds.
 3. **The connector** — on 12/3 the failure was byte-for-byte the same over
    plain HTTP (`HTTP with Microsoft Entra ID (preauthorized)`), so it is not
    specific to the Dynamics 365 connector.
 4. **Response size** — a single-row request performs no better than a
    forty-row one, so volume is not the factor.
-5. **Flow design** — we have since removed every unnecessary dependency
-   between actions, so the flows now issue in parallel everything that can go
-   in parallel. This cut total run times by up to 90%, which is exactly what
-   you would expect if the cost is per call rather than per row — but it does
-   not touch the 20-26 seconds on the first call.
-6. **Service health** — no incident reported for the tenant during the tests.
-7. **Priority-based throttling** — a throttled request would return 429 with
-   a `Retry-After` header, immediately; we observed silence on 12/3 and a
-   fixed delay on 12/4, and 10 concurrent interactive calls produced no 429
-   at all. See the question below, though.
+5. **Flow design** — we removed every unnecessary dependency between actions,
+   so the flows now issue in parallel everything that can go in parallel.
+   This cut total run times by up to 90%. It does not touch the per-call
+   cost, and at 12:46 PM it was no longer enough to keep the run inside the
+   2-minute limit.
+6. **Our own changes** — the flow definitions, connections and environment
+   configuration were untouched between the 11:56 AM success and the
+   12:46 PM failure.
+7. **Service health** — no incident reported for the tenant during the tests.
+8. **Priority-based throttling** — a throttled request would return 429 with
+   a `Retry-After` header, immediately; we observed silence on 12/3, a fixed
+   delay on 12/4 morning, and variable multi-second delays at midday, and 10
+   concurrent interactive calls produced no 429 at all. See the question
+   below, though.
 
 **Question about an environment setting**
 
@@ -175,17 +212,18 @@ priority?
 
 **What we are asking**
 
-1. **Why does the first OData call of every Power Automate run against this
-   environment cost 20-26 seconds**, when later calls on the same connection
-   cost under 5 and the same query from an interactive session costs under 1?
-   What happens at first contact — token acquisition, connection
-   establishment, instance warm-up, admission control?
-2. What changed for this environment between **12:49 PM and 3:05 PM on
-   12/2/2026**, when runs went from under a second to tens of seconds?
-   Platform update, node reallocation, capacity change, anything service-side.
-3. What changed again overnight into **12/4/2026**, when requests went from
-   unanswered to answered-but-delayed? We would like to know whether this is
-   stable or whether we should expect it to degrade again.
+1. **Why does an OData call from Power Automate against this environment
+   cost tens of seconds**, when the same query from an interactive session
+   costs under one? What happens on the service side that an interactive
+   session does not pay — token acquisition, connection establishment,
+   instance warm-up, admission control?
+2. **Why does the cost move?** This morning it fell entirely on the first
+   call of each run; at midday it fell on three calls out of five in the
+   same run. A fixed warm-up cost does not behave that way. What varies?
+3. What changed for this environment between **12:49 PM and 3:05 PM on
+   12/2/2026**, and again between **11:56 AM and 12:46 PM on 12/4/2026**?
+   Platform update, node reallocation, capacity change, anything
+   service-side.
 4. Is this environment's capacity or configuration limiting
    application-token traffic in a way that is not visible to us?
 5. Confirmation on the throttling priority mapping record described above.
@@ -194,4 +232,5 @@ priority?
 
 We do not have access to the LCS project for this environment, so we could
 not consult *Environment monitoring > Activity > Raw logs > Requests
-throttled*. RINA can provide it on request.
+throttled*. RINA can provide it on request. The windows worth looking at are
+12/2 12:49 PM - 3:05 PM and 12/4 11:56 AM - 12:46 PM.

@@ -11,17 +11,19 @@ Ciao Emanuela,
 ti scrivo per l'assistente Procurement & MMD in **UAT (rina-uat-clm)**. Siamo
 fermi su un problema che non e' nostro e che non riesco a chiudere da solo.
 
-**Il problema in due righe.** Ogni esecuzione di un flusso paga **20-26
-secondi sulla sua prima chiamata** a F&O, qualunque entita' legga; le
-chiamate successive, sulla stessa connessione, chiudono in meno di cinque. La
-stessa identica query, fatta a mano dal browser sullo stesso ambiente,
-risponde in **274 millisecondi**. Non e' il flusso, non sono i permessi, non
-e' la query: le ho escluse tutte una per una, con le misure davanti.
+**Il problema in due righe.** Ogni chiamata a F&O fatta da un flusso costa
+decine di secondi, e **quanto costa cambia nell'arco della giornata**:
+stamattina alle 10 il ritardo era tutto sulla prima chiamata di ogni
+esecuzione, a mezzogiorno e mezzo era sparso su tre chiamate su cinque e il
+flusso **e' fallito** in timeout. La stessa identica query, fatta a mano dal
+browser sullo stesso ambiente, risponde in **274 millisecondi**. Non e' il
+flusso, non sono i permessi, non e' la query: le ho escluse tutte una per
+una, con le misure davanti, e fra l'esecuzione riuscita delle 11:56 e quella
+fallita delle 12:46 **non abbiamo toccato niente**.
 
-Mercoledi' 3 era peggio: le chiamate non rispondevano affatto e scadevano
-dopo due minuti. Giovedi' mattina l'ambiente risponde di nuovo, ma con quel
-ritardo fisso. Non so se sia stabile, ed e' una delle cose che voglio
-chiedere a Microsoft.
+Mercoledi'3 era peggio ancora: le chiamate non rispondevano affatto e
+scadevano dopo due minuti. L'ambiente ha cambiato stato quattro volte in tre
+giorni e so dire quando: e' la cosa che voglio chiedere a Microsoft.
 
 Ho bisogno di due cose da voi.
 

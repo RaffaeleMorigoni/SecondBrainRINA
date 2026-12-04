@@ -115,3 +115,32 @@ positivo**.
 Istruzioni in `backup/20261204_item_purchase_history_PRIMA.md`: cancellare
 `Verifica natura`, rimettere il filtro originale in `Lista righe ordine`,
 riportare il suo `runAfter` al solo `Lista_societa`, pubblicare.
+
+## Prova end-to-end attraverso l'agente — 04/12/2026 20:23
+
+Le due prove precedenti erano esecuzioni manuali del flusso. Questa e' la
+prima che arriva dall'agente, dal pannello Copilot di F&O, dopo la
+pubblicazione delle istruzioni DOPO4 alle 20:21.
+
+Domanda posta: lo storico acquisti di `Npinfo311` (codice legacy).
+
+Run `08584051946459298795588322051CU19`, 04/12 20:23, 28 secondi, Succeeded.
+Nel Code view dell'azione `Lista righe ordine`:
+
+```
+table:   PurchaseOrderLinesV2
+$filter: dataAreaId eq 'rspa' and ItemNumber eq 'ZZN...'   (troncato a video)
+```
+
+Il segnaposto `ZZNONEZZ` e' al posto del codice: la guardia ha funzionato
+lungo tutta la catena, agente compreso. Nel grafo della run si vedono
+`Lista utente` (21s) e `Verifica natura` (27s) **affiancate**, come previsto:
+il ramo aggiunto non allunga l'esecuzione.
+
+La risposta dell'agente, coerente, e' stata: *"MMD | Per l'articolo Npinfo311
+non risultano acquisti precedenti nella societa' corrente."* Nessun codice
+corrente, nessuna categoria in vecchia nomenclatura: la fuga e' chiusa.
+
+Restano due difetti di formulazione, che sono dell'agente e non del flusso:
+la risposta rimanda il codice legacy digitato dall'utente, e dice "societa'
+corrente" invece di nominare RSPA.

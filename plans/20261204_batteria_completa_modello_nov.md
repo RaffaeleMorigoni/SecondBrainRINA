@@ -166,3 +166,54 @@ tre minuti e mezzo su "Working on it..." e nessuna risposta.
 Modello `GPT Chat Latest (Oct 2026)`. Istruzioni **DOPO3**, pubblicate alle
 15:38. Il prefisso resta corretto; la lingua no; la fuga legacy della Q10 e'
 aperta e secondo me va corretta nel flusso `Item Purchase History`, non qui.
+
+---
+
+# La prova del pannello Test — 04/12/2026, 15:55. **E' il contenitore**
+
+Stesse istruzioni pubblicate, stesso modello, stessa identica domanda.
+
+**In F&O**, alle 15:40:
+
+> MMD | No item matching ZZ999999.9999 was found in the MMD catalog for RSPA.
+
+**Nel pannello Test di Copilot Studio**, un quarto d'ora dopo:
+
+> Per rispondere con i dati corretti ho bisogno di sapere su quale societa'
+> stai lavorando. Indica il codice societa' (per esempio RSPA, RSSE, PATR):
+> lo trovi in alto nella pagina di Finance and Operations.
+
+**Italiano.** Anche il saluto di apertura del pannello e' in italiano.
+
+L'unica variabile cambiata e' **dove gira l'agente**. Quindi la spinta verso
+l'inglese **non viene dalle nostre istruzioni**: viene dal Copilot di F&O
+che fa da contenitore. Nessuna riga di prompt la batte, perche' e' fuori dal
+testo che controlliamo.
+
+## Due riserve, dette per onesta'
+
+1. Nel pannello Test **manca `GlobalLegalEntity`**, quindi l'agente ha
+   chiesto la societa' invece di rispondere: e' una richiesta di
+   chiarimento, non una risposta costruita su dati. Pero' in F&O **anche le
+   richieste di chiarimento tornano in inglese** (la Q8 lo fa), quindi il
+   confronto regge lo stesso.
+2. Quella risposta **non ha il prefisso `MMD | `**. Da annotare: nel
+   pannello Test il prefisso salta, in F&O no.
+
+Volevo anche una risposta con dati veri, ma rispondendo `RSPA` il pannello
+chiede di **autorizzare la connessione `Fin & Ops Apps (Dynamics 365)`** con
+le credenziali dell'utenza. Mi sono fermato li': e' un consenso diverso da
+quello che mi avevi dato.
+
+## Quello che cambia nel piano
+
+Smettere di limare la sezione LANGUAGE: non e' li' la leva.
+
+La domanda da farsi adesso e' un'altra, e potrebbe ribaltare il problema:
+**l'interfaccia F&O di Chiara e' in inglese**. Se il contenitore passa
+all'agente la lingua dell'interfaccia, allora un utente che ha F&O in
+italiano **riceve risposte in italiano**, e quello che stiamo chiamando
+difetto e' l'agente che segue l'impostazione dell'utente.
+
+Prima di toccare altro, la cosa da verificare e' questa: una prova con
+un'utenza che ha F&O in italiano. Non tocco le impostazioni di Chiara.

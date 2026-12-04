@@ -24,12 +24,15 @@ chi ha il contratto di supporto (RINA), non noi.
 > `FlowActionTimedOut`. Prima il client restava in attesa a tempo
 > indefinito, senza dire niente.
 >
-> **Aggiunta delle 18:16.** Nel pomeriggio l'ambiente **si era ripreso**: fra
-> le 18:09 e le 18:16 nove domande di fila, nella stessa sessione, hanno
-> risposto tutte in 50-90 secondi. Alla decima il flusso `Item Purchase
-> History` e' rimasto appeso **17 minuti senza rispondere e senza errore**.
-> Quindi non e' un peggioramento a senso unico: e' un ambiente che cambia
-> stato anche **a meta' di una sessione che sta funzionando**.
+> **Aggiunta delle 18:30, e correzione.** Nel pomeriggio l'ambiente **si era
+> ripreso**: fra le 18:09 e le 18:23 nove domande di fila hanno risposto in
+> 50-90 secondi. Alla decima il client e' rimasto appeso 17 minuti. Avevo
+> scritto che era caduto il flusso `Item Purchase History`: **non e' vero**.
+> La cronologia delle esecuzioni mostra che per quella domanda **il flusso non
+> e' mai partito** — l'ultima esecuzione e' delle 18:23, con l'articolo della
+> domanda precedente, riuscita in 2 secondi. Il blocco sta nello strato
+> dell'agente, non nelle chiamate OData, e **in questo ticket non ci va**.
+> Qui resta solo il recupero del pomeriggio, che e' un dato vero e utile.
 
 **Dati da mettere nel modulo, prima del testo**
 
@@ -70,10 +73,9 @@ through the day**, and we can measure the changes:
 - on 12/4 at **1:26 PM**, the shortest flow in the set failed too. The same
   flow had answered in 52 seconds that morning. The agent that calls it now
   surfaces `FlowActionTimedOut` to the end user;
-- on 12/4 between **6:09 and 6:16 PM**, the environment was healthy again:
-  nine consecutive agent questions in one session, each answered in 50 to 90
-  seconds. The tenth, at **6:16 PM**, never returned: `Item Purchase History`
-  stayed pending for **17 minutes**, with no response and no error code.
+- on 12/4 between **6:09 and 6:23 PM**, the environment was healthy again on
+  its own: nine consecutive agent questions in one session, each answered in
+  50 to 90 seconds, with no change on our side.
 
 Issued from an interactive browser session against the same environment and
 the same entities, those same queries return in **under one second**.
@@ -128,22 +130,23 @@ stamp above is 1:26 PM in the tables.
 This is the first time the failure reached the end user with an error code at
 all: on 12/3 and at 12:46 PM the client simply waited indefinitely.
 
-**6:16 PM on 12/4: the state changes in the middle of a working session**
+**The environment recovered by itself the same afternoon**
 
-By the late afternoon the environment had recovered on its own. Between
-**6:09 and 6:16 PM** we put ten questions to the agent in a single session,
-one after another, with no change to flows, connections or configuration in
-between. The first nine were each answered in **50 to 90 seconds** — slow,
-but well inside the limit.
+By the late afternoon the degradation had cleared with no action on our side.
+Between **6:09 and 6:23 PM** we put nine questions to the agent in a single
+session, one after another; every one was answered, in **50 to 90 seconds**
+each — still slow, but well inside the limit.
 
-The tenth, sent at **6:16 PM**, called `Item Purchase History`. It stayed
-pending for **17 minutes** and then was abandoned by us: no response, no
-`FlowActionTimedOut`, no error of any kind in the client.
+One detail from that window is worth recording. At 6:21 PM a call to
+`Item Purchase History` took **33 seconds**; the orchestrator called the same
+flow again at 6:23 PM with the **same item number and the same user**, and
+that second call returned in **2 seconds**. Same flow, same input, same
+connection, two minutes apart, a 16x difference. That is the variability of
+this environment in its clearest form, and it is visible inside a single
+conversation.
 
-This matters for diagnosis because the degradation did not arrive between
-sessions or overnight. It arrived **between the ninth and the tenth call of
-one session**, minutes apart, against the same environment with the same
-credentials. Whatever changes, changes on a scale of minutes.
+So the environment is not only degrading: it also recovers unprompted, within
+hours. Any explanation has to account for both directions.
 
 **The morning measurement, for completeness**
 
@@ -195,20 +198,20 @@ Five distinct states in three days, all datable.
 | **12/4/2026, 11:51 and 11:56 AM** | the same flow, two runs | Succeeded in **48 s** and **25 s** |
 | **12/4/2026, 12:46 PM** | the same flow again | **Failed at 1m58s**, 504; later calls at **33 s** and **40 s** |
 | **12/4/2026, 1:26 PM** | the **shortest** flow of the set, 52 s that morning | **Failed**; `FlowActionTimedOut` surfaced to the end user |
-| **12/4/2026, 6:09-6:16 PM** | nine consecutive agent questions, one session | all **answered**, 50-90 s each — the environment had recovered |
-| **12/4/2026, 6:16 PM** | the tenth question of the same session, `Item Purchase History` | **no response in 17 minutes**, and no error code at all |
+| **12/4/2026, 6:09-6:23 PM** | nine consecutive agent questions, one session | all **answered**, 50-90 s each — the environment had recovered on its own |
+| **12/4/2026, 6:21 and 6:23 PM** | the same flow, same input, two minutes apart | **33 s**, then **2 s** |
 
 So: a first degradation between **12:49 PM and 3:05 PM on 12/2**, a partial
 recovery overnight into 12/4, a **second degradation between 11:56 AM and
 12:46 PM on 12/4** — a window of fifty minutes in which the same flow went
 from 25 seconds to failing — a **third within the next forty minutes**, after
 which even the cheapest flow of the set no longer completed, a **recovery by
-6:09 PM**, and a **fourth degradation at 6:16 PM**, seven minutes later,
-inside a single session.
+6:09 PM**, again with nothing changed by us.
 
-Seven distinct states in three days. The transitions are not one-way and they
-are not slow: the last two are **seven minutes apart**, in opposite
-directions, with nothing changed by us in between.
+Six distinct states in three days, and the transitions run in **both**
+directions. Within the healthy 6:09-6:23 PM window the same flow still varied
+by a factor of 16 between two calls two minutes apart, so the instability is
+present even when runs succeed.
 
 **Exact error returned on 12/3, when requests went unanswered**
 
@@ -286,15 +289,15 @@ priority?
    same run. A fixed warm-up cost does not behave that way. What varies?
 3. What changed for this environment between **12:49 PM and 3:05 PM on
    12/2/2026**, between **11:56 AM and 12:46 PM on 12/4/2026**, between
-   **12:46 PM and 1:26 PM on 12/4/2026**, and finally between **6:09 PM and
-   6:16 PM on 12/4/2026**? Platform update, node reallocation, capacity
-   change, anything service-side. The environment also recovered on its own
-   between 1:26 PM and 6:09 PM, so we are asking about recoveries as much as
-   about degradations.
-4. **Why does a call sometimes never return at all?** At 6:16 PM a flow
-   stayed pending for 17 minutes without hitting any timeout and without
-   returning an error. We would expect either a response or a documented
-   limit.
+   **12:46 PM and 1:26 PM on 12/4/2026**? Platform update, node reallocation,
+   capacity change, anything service-side. The environment then **recovered
+   on its own** between 1:26 PM and 6:09 PM, so we are asking about the
+   recovery as much as about the degradations: whatever moves, moves in both
+   directions without us.
+4. **Why do two identical calls, two minutes apart, cost 33 seconds and 2
+   seconds?** Same flow, same input, same connection, same user, at 6:21 and
+   6:23 PM on 12/4. This is the variability in its smallest reproducible
+   form.
 5. Is this environment's capacity or configuration limiting
    application-token traffic in a way that is not visible to us?
 6. Confirmation on the throttling priority mapping record described above.
@@ -305,6 +308,6 @@ We do not have access to the LCS project for this environment, so we could
 not consult *Environment monitoring > Activity > Raw logs > Requests
 throttled*. RINA can provide it on request. The windows worth looking at are
 12/2 12:49 PM - 3:05 PM, 12/4 11:56 AM - 12:46 PM, 12/4 12:46 PM - 1:26 PM
-and 12/4 6:09 PM - 6:33 PM (all times CET). The last window is the most
-useful of the four: it contains nine healthy calls and one that never
-returned, seven minutes apart.
+and 12/4 1:26 PM - 6:09 PM (all times CET). The last window is the one in
+which the environment recovered by itself, and may be the most informative of
+the four.

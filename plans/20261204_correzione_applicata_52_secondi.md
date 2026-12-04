@@ -112,3 +112,25 @@ richiesta a RINA e il ticket Microsoft **restano da mandare**.
    (`Lista categorie` 26 s per zero righe utili). Con le chiamate in parallelo
    non e' piu' bloccante, ma resta spreco: e' il difetto 3 del piano, non
    ancora applicato.
+
+## Prova end-to-end dal pannello Copilot — riuscita
+
+Fatta subito dopo, utenza `C_110912`, societa' RSPA, pannello Copilot nativo
+di F&O. Domanda: *"Cerca l'articolo MA101036.0001"*.
+
+Risposta dell'agente, entro il minuto:
+
+> **MMD | L'articolo MA101036.0001 – Fornitura ricambi per attrezzature non e'
+> rilasciato nella societa' RSPA e deve essere richiesto o esteso prima di
+> poter essere utilizzato.**
+
+In italiano, con il prefisso `MMD`, corretta nel merito. **Nessun
+`FlowActionTimedOut`**: e' la prima volta da ieri mattina.
+
+Una differenza da annotare, non un difetto: il 02/12 la stessa domanda
+otteneva anche **l'elenco delle sette societa'** in cui l'articolo e'
+rilasciato; qui l'agente si ferma a dire che non e' rilasciato in RSPA. Il
+flusso le ha restituite tutte e sette — e' nel corpo della risposta verificato
+sopra — quindi e' l'orchestratore che ha scelto una formulazione piu' corta,
+non un dato perduto. Da riguardare quando si sistemano le istruzioni
+dell'agente, insieme agli altri punti aperti sulla formulazione.

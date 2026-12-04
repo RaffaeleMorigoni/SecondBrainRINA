@@ -17,6 +17,12 @@ chi ha il contratto di supporto (RINA), non noi.
 > variabile nell'arco della giornata, mentre la stessa query dal browser
 > risponde in meno di un secondo. La variabilita' **e' essa stessa il
 > sintomo**, e vale la pena presentarla cosi'.
+>
+> **Aggiunta delle 13:26.** Un'ora dopo cade anche il flusso piu' leggero
+> dell'insieme, che stamattina rispondeva in 52 secondi, e per la prima
+> volta l'errore arriva all'utente finale con un codice citabile:
+> `FlowActionTimedOut`. Prima il client restava in attesa a tempo
+> indefinito, senza dire niente.
 
 **Dati da mettere nel modulo, prima del testo**
 
@@ -28,7 +34,7 @@ chi ha il contratto di supporto (RINA), non noi.
 | Environment ID | `a485debc-a3ef-e411-8613-fcec887d964f` |
 | Tenant ID | `76e3e3ff-fce0-45ec-a946-bc44d69a9b7e` |
 | Problem type | Integration / OData |
-| Severity | **B** — le esecuzioni tornano a fallire. Era C stamattina, quando rispondevano con un ritardo fisso |
+| Severity | **B** — le esecuzioni tornano a fallire, e alle 13:26 cade anche il flusso piu' leggero. Era C stamattina, quando rispondevano con un ritardo fisso |
 
 ---
 
@@ -53,7 +59,10 @@ through the day**, and we can measure the changes:
   of each run** — 20 to 26 seconds — and later calls returned in under 5;
 - on 12/4 at **12:46 PM**, that no longer held: in one run the first call
   cost 21 seconds and two **later** calls cost 33 and 40 seconds. The run
-  **failed** at 1m58s with 504 Gateway Timeout.
+  **failed** at 1m58s with 504 Gateway Timeout;
+- on 12/4 at **1:26 PM**, the shortest flow in the set failed too. The same
+  flow had answered in 52 seconds that morning. The agent that calls it now
+  surfaces `FlowActionTimedOut` to the end user.
 
 Issued from an interactive browser session against the same environment and
 the same entities, those same queries return in **under one second**.
@@ -91,6 +100,23 @@ calls.
 
 Run ID `08584052221195228080106781313CU31`.
 
+**Exact error surfaced to the end user at 1:26 PM, from the shortest flow**
+
+An hour later the degradation reached the cheapest flow in the set, which had
+answered in 52 seconds that same morning. The agent calling it returned this
+to the user in the client:
+
+> Sorry, the bot can't talk for a while. Please try again later.
+> Error code: FlowActionTimedOut.
+> Conversation ID: E1tYwKfqA9dGXeJCLMIUn5-eu.
+> Time (UTC): 12/4/2026 12:26:06 PM.
+
+All other times in this ticket are local (CET, UTC+1), so the 12:26:06 PM UTC
+stamp above is 1:26 PM in the tables.
+
+This is the first time the failure reached the end user with an error code at
+all: on 12/3 and at 12:46 PM the client simply waited indefinitely.
+
 **The morning measurement, for completeness**
 
 Taken on 12/4/2026 between 10:14 and 10:34 AM, from the run history of five
@@ -127,7 +153,7 @@ Signed in as a user of the same environment, against the same entities:
 
 **How the environment got here**
 
-Four distinct states in three days, all datable.
+Five distinct states in three days, all datable.
 
 | When | What was measured | Result |
 |---|---|---|
@@ -140,11 +166,15 @@ Four distinct states in three days, all datable.
 | **12/4/2026, 10:14-10:34 AM** | five flows, one run each | all Succeeded; **first call 20-26 s**, later calls under 5 s |
 | **12/4/2026, 11:51 and 11:56 AM** | the same flow, two runs | Succeeded in **48 s** and **25 s** |
 | **12/4/2026, 12:46 PM** | the same flow again | **Failed at 1m58s**, 504; later calls at **33 s** and **40 s** |
+| **12/4/2026, 1:26 PM** | the **shortest** flow of the set, 52 s that morning | **Failed**; `FlowActionTimedOut` surfaced to the end user |
 
 So: a first degradation between **12:49 PM and 3:05 PM on 12/2**, a partial
-recovery overnight into 12/4, and a **second degradation between 11:56 AM
-and 12:46 PM on 12/4** — a window of fifty minutes in which the same flow
-went from 25 seconds to failing.
+recovery overnight into 12/4, a **second degradation between 11:56 AM and
+12:46 PM on 12/4** — a window of fifty minutes in which the same flow went
+from 25 seconds to failing — and a **further one within the next forty
+minutes**, after which even the cheapest flow of the set no longer completes.
+Five distinct states in three days, and the trend over the last two
+transitions is one way only.
 
 **Exact error returned on 12/3, when requests went unanswered**
 
@@ -221,9 +251,10 @@ priority?
    call of each run; at midday it fell on three calls out of five in the
    same run. A fixed warm-up cost does not behave that way. What varies?
 3. What changed for this environment between **12:49 PM and 3:05 PM on
-   12/2/2026**, and again between **11:56 AM and 12:46 PM on 12/4/2026**?
-   Platform update, node reallocation, capacity change, anything
-   service-side.
+   12/2/2026**, between **11:56 AM and 12:46 PM on 12/4/2026**, and again
+   between **12:46 PM and 1:26 PM on 12/4/2026**? Platform update, node
+   reallocation, capacity change, anything service-side. The last two
+   transitions are forty minutes apart and both in the same direction.
 4. Is this environment's capacity or configuration limiting
    application-token traffic in a way that is not visible to us?
 5. Confirmation on the throttling priority mapping record described above.
@@ -233,4 +264,5 @@ priority?
 We do not have access to the LCS project for this environment, so we could
 not consult *Environment monitoring > Activity > Raw logs > Requests
 throttled*. RINA can provide it on request. The windows worth looking at are
-12/2 12:49 PM - 3:05 PM and 12/4 11:56 AM - 12:46 PM.
+12/2 12:49 PM - 3:05 PM, 12/4 11:56 AM - 12:46 PM and 12/4 12:46 PM -
+1:26 PM (all times CET).

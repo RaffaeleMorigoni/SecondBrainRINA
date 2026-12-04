@@ -21,7 +21,7 @@ flusso, non sono i permessi, non e' la query: le ho escluse tutte una per
 una, con le misure davanti, e fra l'esecuzione riuscita delle 11:56 e quella
 fallita delle 12:46 **non abbiamo toccato niente**.
 
-Mercoledi'3 era peggio ancora: le chiamate non rispondevano affatto e
+Mercoledi' 3 era peggio ancora: le chiamate non rispondevano affatto e
 scadevano dopo due minuti. L'ambiente ha cambiato stato quattro volte in tre
 giorni e so dire quando: e' la cosa che voglio chiedere a Microsoft.
 

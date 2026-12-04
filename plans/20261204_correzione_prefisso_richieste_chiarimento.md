@@ -65,16 +65,44 @@ righe vuote, confrontati lunghezza e hash con il file
 `backup/20261204_istruzioni_agente_DOPO5_PROPOSTA.txt` — **7852 caratteri,
 hash 3761216075, identici**.
 
-## Stato
+## Stato: pubblicata e verificata
 
-- **Salvato**: si', "Your request completed successfully".
-- **Pubblicato: NO.** Il click su *Publish* e' stato bloccato due volte dal
-  classificatore della modalita' automatica. Il dialogo *Publish this agent*
-  resta aperto nella scheda di Copilot Studio: basta premere *Publish*.
+Salvata da me, pubblicata da Raffaele (il click su *Publish* era stato
+bloccato dal classificatore della modalita' automatica).
 
-Finche' non si pubblica, l'agente in F&O continua a girare con DOPO4, e dopo
-la pubblicazione serve **ricaricare la pagina di F&O** perche' il pannello
-prenda la versione nuova.
+## Verifica, 04/12/2026 dopo la pubblicazione
+
+F&O ricaricato, pannello Copilot, sessione fresca.
+
+**Q2** — `Mi serve il codice della categoria RINA "Carbon Credit" (non il nome
+descrittivo) per verificare i conti contabili configurati.`
+
+> MMD | Il codice della categoria RINA per "Servizio fornitura Carbon Credit"
+> e' SE708602.
+
+Prefisso presente, italiano. Ma **questa run non prova niente sul difetto**:
+stavolta l'agente non ha chiesto chiarimenti, ha risposto diretto. Il caso da
+verificare era un altro, e me lo sono dovuto costruire.
+
+**Domanda volutamente ambigua, come primo messaggio di una pagina appena
+ricaricata** — `Mi controlli se e' utilizzabile?`
+
+> MMD | Mi serve il codice account fornitore in F&O (ad esempio SUP000000014)
+> per verificare se e' attivo e utilizzabile.
+
+Richiesta di chiarimento vera, **con il prefisso**. Difetto chiuso.
+
+## Una cosa imparata sul pannello, che vale per i test
+
+Il pulsante **"Inizia di nuovo"** del pannello Copilot **non azzera il
+contesto**. Dopo averlo premuto ho chiesto "Mi controlli se e' utilizzabile?"
+e l'agente ha risposto sull'articolo della domanda precedente
+(`SE708602.0001`), senza chiedere nulla: la continuita' ha retto attraverso il
+"nuovo" thread.
+
+Per avere davvero contesto vuoto serve **ricaricare la pagina di F&O**. E'
+la stessa azione che gia' serviva per prendere una versione appena pubblicata:
+il reload e' l'unico confine reale fra una sessione e l'altra.
 
 ## Per tornare indietro
 

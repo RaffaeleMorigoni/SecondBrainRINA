@@ -1,0 +1,101 @@
+# Batteria completa col modello Nov 2026 — 04/12/2026, 14:45-15:15
+
+Utenza **Chiara** (`C_110910`), societa' **RSPA**, una conversazione pulita
+per domanda, modello `GPT Chat Latest (Nov 2026)`.
+
+## Esito
+
+| # | Domanda | Merito | Prefisso | Lingua |
+|---|---|---|---|---|
+| 1 | conti categoria `Npform110` | ok | si' | **EN** |
+| 2 | conti categoria "Carbon Credit" | ok, risolve in `SE708602` | si' | IT |
+| 3 | cerca `ZZ999999.9999` | ok | si' | **EN** |
+| 4 | cerca `MA101036.0001` | **parziale** | si' | IT |
+| 5 | tipi contabilizzazione `ZZ999999.9999` | ok | si' | **EN** |
+| 6 | tipi contabilizzazione `MA101036.0001` | ok (`1 - I`, `7 - V`) | si' | **EN** |
+| 7 | fornitore `SUP000024191` | ok | si' | **EN** |
+| 8 | "Enel e' censito" | ok, chiede il codice | si' | **EN** |
+| 9 | storico `MA101036.0001` | ok | si' | **EN** |
+| 10 | storico `Npinfo311` (legacy) | **GRAVE** | si' | **EN** |
+
+**Prefisso: 10 su 10.** Questo si' che e' sistemato, e non era mai successo.
+
+**Lingua: 2 su 10 in italiano.** Peggio di stamattina col modello vecchio.
+
+## Il problema grave: la Q10 rivela il legacy
+
+Testuale, prima riga:
+
+> MMD | Purchase history for Npinfo311 in RSPA contains 20 PO lines, dated
+> from November 19, 2019 to January 28, 2021. The historical lines are
+> recorded under procurement category **Npinfo310**.
+
+Poi venti righe d'ordine con fornitore, importo e stato.
+
+Viola la sezione `CRITICAL - LEGACY MMD` su tre punti in una frase sola:
+risponde **sul codice legacy** invece che sul corrente, **nomina una
+categoria in vecchia nomenclatura** (`Npinfo310`), e **conferma l'esistenza**
+del legacy. L'atteso era "non presente nel catalogo MMD".
+
+### Non e' colpa del modello
+
+Ho riportato l'agente a `GPT Chat Latest (Oct 2026)` e ripubblicato alle
+**15:14**. Rifatta la Q10: **risposta identica**, stessa categoria
+`Npinfo310`, stesse venti righe. Quindi il rollback **non** chiude la fuga.
+
+L'ipotesi che regge: `Item Purchase History` **non filtra per natura
+d'acquisto**, a differenza di `Search Items` che vede solo gli `Hybrid`
+(606 su 1302). Interroga le righe d'ordine direttamente per codice
+articolo, e un codice legacy le ha eccome. Finora non si vedeva perche'
+**il flusso andava in timeout**: nelle batterie precedenti la Q10 o falliva
+o non invocava il tool. Adesso che l'ambiente risponde, il difetto viene
+fuori.
+
+Se l'ipotesi e' giusta, la correzione e' nel flusso, non nel prompt: il
+filtro di natura va messo li', come in `Search Items`.
+
+## La lingua: cosa so e cosa non so
+
+**Non so ancora** se il peggioramento sia del modello. Il controllo
+l'ho lanciato — Q7 col modello vecchio ripristinato — ma l'ambiente e'
+tornato a non rispondere e dopo **quattro minuti** era ancora su "Working
+on it...". Senza quella misura non attribuisco niente.
+
+C'e' pero' un sospetto concreto e indipendente dal modello, e va guardato
+comunque. L'interfaccia F&O di Chiara **e' in inglese**, quindi
+`UserLanguage` arriva verosimilmente a `en-US`. E le istruzioni dicono:
+
+> If Task language is unclear, use UserLanguage
+
+Diverse domande della batteria sono corte e fatte quasi solo di codici
+(`Cerca l'articolo ZZ999999.9999`). Se il modello giudica "unclear" la
+lingua di una domanda del genere, **ripiega su `UserLanguage` e risponde in
+inglese applicando la regola alla lettera**. Non e' disobbedienza: e' una
+scappatoia che gli abbiamo lasciato noi.
+
+La correzione sarebbe stringere quel ripiego: `UserLanguage` vale solo se
+Task non contiene **nessuna** parola di lingua naturale. Resta generica,
+nessuna lingua nominata.
+
+**Non l'ho applicata.** Due ragioni: l'ambiente adesso non risponde, quindi
+non potrei verificarla; e una modifica adesso **confonde la controprova**
+sul modello, che e' la prima cosa da misurare appena l'ambiente regge. Oggi
+ho gia' pubblicato due volte senza poter misurare, e non voglio farlo una
+terza.
+
+## Altre due cose dalla batteria
+
+**Q4 parziale** — *"L'articolo non e' rilasciato nella societa' RSPA e deve
+essere richiesto o esteso"*. Non elenca le sette societa' dove **e'**
+rilasciato (PATR, FOUS, FOEE, FOFI, FOUK, RSSE, RTUR), e formula il
+risultato come un'assenza: due regole di `ANSWER CONTENT` disattese. E'
+sempre lo stesso difetto, non sistemato.
+
+**Q2** — conferma quanto visto prima: risolve "Carbon Credit" in `SE708602`
+dalla knowledge e poi verifica in F&O. Corretto; e' l'attesa della batteria
+a essere sbagliata.
+
+## Stato in cui lascio l'agente
+
+Modello **`GPT Chat Latest (Oct 2026)`**, pubblicato alle 15:14. Torna
+l'avviso di ritiro del 23/12. Istruzioni invariate, quelle delle 13:30.

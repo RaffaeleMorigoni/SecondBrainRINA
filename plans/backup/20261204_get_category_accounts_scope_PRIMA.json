@@ -1,0 +1,264 @@
+{
+  "type": "Scope",
+  "actions": {
+    "Lista_utente": {
+      "type": "OpenApiConnection",
+      "inputs": {
+        "parameters": {
+          "dataset": "rina-uat-clm.sandbox.operations.eu.dynamics.com",
+          "table": "PersonUsers",
+          "$filter": "@concat('UserEmail eq ''', trim(string(triggerBody()?['text_1'])), '''')",
+          "$top": 1
+        },
+        "host": {
+          "apiId": "/providers/Microsoft.PowerApps/apis/shared_dynamicsax",
+          "connection": "shared_dynamicsax",
+          "operationId": "GetItems"
+        }
+      }
+    },
+    "Lista_system_user": {
+      "type": "OpenApiConnection",
+      "inputs": {
+        "parameters": {
+          "dataset": "rina-uat-clm.sandbox.operations.eu.dynamics.com",
+          "table": "SystemUsers",
+          "$filter": "@concat('UserID eq ''', first(outputs('Lista_utente')?['body/value'])?['UserId'], '''')",
+          "$top": 1
+        },
+        "host": {
+          "apiId": "/providers/Microsoft.PowerApps/apis/shared_dynamicsax",
+          "connection": "shared_dynamicsax",
+          "operationId": "GetItems"
+        }
+      },
+      "runAfter": {
+        "Lista_utente": [
+          "Succeeded"
+        ]
+      }
+    },
+    "Lista_assegnazione": {
+      "type": "OpenApiConnection",
+      "inputs": {
+        "parameters": {
+          "dataset": "rina-uat-clm.sandbox.operations.eu.dynamics.com",
+          "table": "ProductCategoryAssignments",
+          "$filter": "@concat('ProductCategoryHierarchyName eq ''RINA'' and ProductNumber eq ''', trim(string(triggerBody()?['text'])), '''')",
+          "$top": 1
+        },
+        "host": {
+          "apiId": "/providers/Microsoft.PowerApps/apis/shared_dynamicsax",
+          "connection": "shared_dynamicsax",
+          "operationId": "GetItems"
+        }
+      },
+      "runAfter": {
+        "Lista_system_user": [
+          "Succeeded"
+        ]
+      }
+    },
+    "Lista_categoria_nome": {
+      "type": "OpenApiConnection",
+      "inputs": {
+        "parameters": {
+          "dataset": "rina-uat-clm.sandbox.operations.eu.dynamics.com",
+          "table": "ProductCategories",
+          "$filter": "@concat('ProductCategoryHierarchyName eq ''RINA'' and CategoryName eq ''', if(contains(trim(string(triggerBody()?['text'])), '.'), first(split(trim(string(triggerBody()?['text'])), '.')), trim(string(triggerBody()?['text']))), '''')",
+          "$top": 1
+        },
+        "host": {
+          "apiId": "/providers/Microsoft.PowerApps/apis/shared_dynamicsax",
+          "connection": "shared_dynamicsax",
+          "operationId": "GetItems"
+        }
+      },
+      "runAfter": {
+        "Lista_assegnazione": [
+          "Succeeded"
+        ]
+      }
+    },
+    "Compose_categoria": {
+      "type": "Compose",
+      "inputs": "@coalesce(first(outputs('Lista_assegnazione')?['body/value'])?['AVA_ProductCategoryRecId'], first(outputs('Lista_categoria_nome')?['body/value'])?['CategoryRecordId'], 0)",
+      "runAfter": {
+        "Lista_categoria_nome": [
+          "Succeeded"
+        ]
+      }
+    },
+    "Lista_matrice": {
+      "type": "OpenApiConnection",
+      "inputs": {
+        "parameters": {
+          "dataset": "rina-uat-clm.sandbox.operations.eu.dynamics.com",
+          "table": "AVACategoryLedgerMatrixEntity",
+          "$filter": "EcoResCategoryId eq @{outputs('Compose_categoria')} and (LegalEntity eq 'ALL' or LegalEntity eq '@{toUpper(if(empty(triggerBody()?['text_2']), first(outputs('Lista_system_user')?['body/value'])?['Company'], triggerBody()?['text_2']))}')",
+          "$top": 5
+        },
+        "host": {
+          "apiId": "/providers/Microsoft.PowerApps/apis/shared_dynamicsax",
+          "connection": "shared_dynamicsax",
+          "operationId": "GetItems"
+        }
+      },
+      "runAfter": {
+        "Compose_categoria": [
+          "Succeeded"
+        ]
+      }
+    },
+    "Lista_tipi": {
+      "type": "OpenApiConnection",
+      "inputs": {
+        "parameters": {
+          "dataset": "rina-uat-clm.sandbox.operations.eu.dynamics.com",
+          "table": "AccountingTypeConfigs"
+        },
+        "host": {
+          "apiId": "/providers/Microsoft.PowerApps/apis/shared_dynamicsax",
+          "connection": "shared_dynamicsax",
+          "operationId": "GetItems"
+        }
+      },
+      "runAfter": {
+        "Lista_matrice": [
+          "Succeeded"
+        ]
+      }
+    },
+    "Filtra_tipi": {
+      "type": "Query",
+      "inputs": {
+        "from": "@outputs('Lista_tipi')?['body/value']",
+        "where": "@not(empty(first(outputs('Lista_matrice')?['body/value'])?[concat('CategoryItemGroup', string(item()?['AccountingType']))]))"
+      },
+      "runAfter": {
+        "Lista_tipi": [
+          "Succeeded"
+        ]
+      }
+    },
+    "Seleziona_tipi_conti": {
+      "type": "Select",
+      "inputs": {
+        "from": "@body('Filtra_tipi')",
+        "select": "@concat(string(item()?['AccountingType']), ' - ', item()?['Description'], ' -> conto ', first(outputs('Lista_matrice')?['body/value'])?[concat('CategoryItemGroup', string(item()?['AccountingType']))], ' - project category ', coalesce(first(outputs('Lista_matrice')?['body/value'])?[concat('ProjCategory', string(item()?['AccountingType']))], 'n/d'))"
+      },
+      "runAfter": {
+        "Filtra_tipi": [
+          "Succeeded"
+        ]
+      }
+    },
+    "Seleziona_conti": {
+      "type": "Select",
+      "inputs": {
+        "from": "@body('Filtra_tipi')",
+        "select": "@concat('MainAccountId eq ', decodeUriComponent('%27'), first(outputs('Lista_matrice')?['body/value'])?[concat('CategoryItemGroup', string(item()?['AccountingType']))], decodeUriComponent('%27'))"
+      },
+      "runAfter": {
+        "Seleziona_tipi_conti": [
+          "Succeeded"
+        ]
+      }
+    },
+    "Lista_conti": {
+      "type": "OpenApiConnection",
+      "inputs": {
+        "parameters": {
+          "dataset": "rina-uat-clm.sandbox.operations.eu.dynamics.com",
+          "table": "MainAccounts",
+          "$filter": "@concat('(', if(empty(body('Seleziona_conti')), 'MainAccountId eq ''#none#''', join(union(body('Seleziona_conti'), body('Seleziona_conti')), ' or ')), ')')",
+          "$top": 20,
+          "$select": "MainAccountId,Name,MainAccountType"
+        },
+        "host": {
+          "apiId": "/providers/Microsoft.PowerApps/apis/shared_dynamicsax",
+          "connection": "shared_dynamicsax",
+          "operationId": "GetItems"
+        }
+      },
+      "runAfter": {
+        "Seleziona_conti": [
+          "Succeeded"
+        ]
+      }
+    },
+    "Seleziona_descrizioni": {
+      "type": "Select",
+      "inputs": {
+        "from": "@outputs('Lista_conti')?['body/value']",
+        "select": "@concat(item()?['MainAccountId'], ' - ', item()?['Name'], ' (', item()?['MainAccountType'], ')')"
+      },
+      "runAfter": {
+        "Lista_conti": [
+          "Succeeded"
+        ]
+      }
+    },
+    "Rispondi_all_agente": {
+      "type": "Response",
+      "kind": "Skills",
+      "inputs": {
+        "schema": {
+          "type": "object",
+          "properties": {
+            "found": {
+              "title": "Found",
+              "description": "true if a RINA category and its ledger matrix row were found",
+              "type": "boolean",
+              "x-ms-content-hint": "BOOLEAN",
+              "x-ms-dynamically-added": true
+            },
+            "categoryname": {
+              "title": "CategoryName",
+              "description": "RINA category used for the answer",
+              "type": "string",
+              "x-ms-content-hint": "TEXT",
+              "x-ms-dynamically-added": true
+            },
+            "accountingtypes": {
+              "title": "AccountingTypes",
+              "description": "One line per allowed accounting type: 'id - description -> conto <account> - project category <projcategory>'",
+              "type": "string",
+              "x-ms-content-hint": "TEXT",
+              "x-ms-dynamically-added": true
+            },
+            "accounts": {
+              "title": "Accounts",
+              "description": "Ledger accounts with name and type, one per line",
+              "type": "string",
+              "x-ms-content-hint": "TEXT",
+              "x-ms-dynamically-added": true
+            },
+            "company": {
+              "title": "Company",
+              "description": "Legal entity used for the lookup",
+              "type": "string",
+              "x-ms-content-hint": "TEXT",
+              "x-ms-dynamically-added": true
+            }
+          },
+          "additionalProperties": {}
+        },
+        "statusCode": 200,
+        "body": {
+          "found": "@not(empty(body('Filtra_tipi')))",
+          "categoryname": "@{coalesce(first(outputs('Lista_assegnazione')?['body/value'])?['ProductCategoryName'], first(outputs('Lista_categoria_nome')?['body/value'])?['CategoryName'], '')}",
+          "accountingtypes": "@{join(body('Seleziona_tipi_conti'), decodeUriComponent('%0A'))}",
+          "accounts": "@{join(union(body('Seleziona_descrizioni'), body('Seleziona_descrizioni')), decodeUriComponent('%0A'))}",
+          "company": "@{toUpper(if(empty(triggerBody()?['text_2']), first(outputs('Lista_system_user')?['body/value'])?['Company'], triggerBody()?['text_2']))}"
+        }
+      },
+      "runAfter": {
+        "Seleziona_descrizioni": [
+          "Succeeded"
+        ]
+      }
+    }
+  },
+  "runAfter": {}
+}

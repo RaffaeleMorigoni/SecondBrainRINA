@@ -99,3 +99,70 @@ a essere sbagliata.
 
 Modello **`GPT Chat Latest (Oct 2026)`**, pubblicato alle 15:14. Torna
 l'avviso di ritiro del 23/12. Istruzioni invariate, quelle delle 13:30.
+
+---
+
+# Correzione della lingua — 04/12/2026, 15:38. **Non ha funzionato**
+
+Applicata la regola come l'hai detta: la lingua e' quella della domanda,
+punto.
+
+Modifiche al testo (backup in `backup/20261204_istruzioni_agente_DOPO3.txt`):
+
+1. **Tolto `UserLanguage` dall'elenco degli input.** Se non lo usiamo, non
+   lo documentiamo: era una tentazione in piu'.
+2. **Tolto il ripiego.** Dove c'era *"If Task language is unclear, use
+   UserLanguage; if UserLanguage is empty too, answer in Italian"* ora c'e':
+
+   > Task decides it: never fall back to UserLanguage or to the interface
+   > language. A Task mostly of codes is still written in a language, and
+   > that is the language to answer in. Never ask which to use.
+
+3. **Controllo finale piu' esplicito**: da "the language of Task" a "the
+   **whole response written in** the language of Task".
+
+Contatore dell'editor **7994/8000**, ultima riga integra, 16 regole chiave
+su 16 ancora presenti. Salvato e pubblicato.
+
+## L'esito
+
+Riprovata subito la Q3 — `Cerca l'articolo ZZ999999.9999`, cioe' il caso
+esatto che la correzione prendeva di mira:
+
+> MMD | No item matching ZZ999999.9999 was found in the MMD catalog for RSPA.
+
+**Ancora inglese.** Quindi **il ripiego su `UserLanguage` non era la
+causa**. L'ipotesi che avevo scritto stamattina e' sbagliata e la tolgo dal
+tavolo.
+
+## Cosa resta in piedi
+
+Due candidati, e si distinguono con una prova sola.
+
+1. **Il contenitore.** L'agente gira dentro il Copilot di F&O, che ha una
+   propria orchestrazione in inglese, e l'interfaccia di Chiara e' in
+   inglese. Se il peso viene da li', **nessuna riga di prompt lo batte**: e'
+   fuori dal testo che controlliamo.
+2. **Il testo stesso.** Le istruzioni sono interamente in inglese: su
+   risposte corte e negative, generate quasi solo dalle istruzioni e non dai
+   dati, l'inglese del prompt trascina.
+
+**La prova che separa le due**: la stessa domanda dal pannello Test di
+Copilot Studio, dove il contesto F&O non c'e'. Se li' risponde in italiano,
+e' il contenitore (1) e il prompt non e' la leva. Se risponde in inglese
+anche li', e' il testo (2), e allora la strada e' scrivere la sezione
+LANGUAGE in modo che valga come vincolo di output e non come preferenza —
+o, piu' radicale, valutare istruzioni in italiano.
+
+Il pannello Test chiede prima una **conferma di consenso**: non l'ho
+cliccata, aspetto il tuo via.
+
+Una seconda prova l'avevo lanciata — stessa domanda in italiano disteso,
+per vedere se conta la lunghezza — ma **l'ambiente si e' fermato di nuovo**:
+tre minuti e mezzo su "Working on it..." e nessuna risposta.
+
+## Stato in cui lascio l'agente
+
+Modello `GPT Chat Latest (Oct 2026)`. Istruzioni **DOPO3**, pubblicate alle
+15:38. Il prefisso resta corretto; la lingua no; la fuga legacy della Q10 e'
+aperta e secondo me va corretta nel flusso `Item Purchase History`, non qui.

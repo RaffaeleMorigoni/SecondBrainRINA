@@ -334,3 +334,46 @@ and 12/4 1:26 PM - 6:09 PM (all times CET), plus **12/5 8:56 - 9:10 AM CET**
 for the episode with no runs. The 12/4 1:26 PM - 6:09 PM window is the one in
 which the environment recovered by itself, and may be the most informative of
 the five.
+
+## Update, 12/5/2026 2:27 PM CET: the flow is healthy — a manual run proves it
+
+The cleanest control experiment of the whole investigation, and it narrows
+the fault to a single layer.
+
+Today the agent invoked `RINA - Item Purchase History` four times (around
+8:56 AM, 9:10 AM, 1:25 PM and 1:40 PM CET). Each call hung and ended in
+`FlowActionTimedOut`, and **none of them left a run in the flow's history**.
+
+At 2:27 PM CET we started the *same flow*, in the *same environment*, with
+the *same inputs* (`ItemNumber = MA101036.0001`,
+`UserEmail = C_110912@rina.org`), but **manually from the Power Automate
+portal** instead of through the agent:
+
+```
+Dec 5, 02:27 PM   00:00:33   Succeeded
+```
+
+So, at the same moment in which the agent could not get the flow to start:
+
+- the flow is **On** and enabled (last modified 12/4 6:52 PM, with two
+  successful runs after that change, at 7:01 PM and 8:23 PM);
+- its **connection reference** to Fin & Ops Apps (Dynamics 365) works;
+- **F&O answers** — the flow queries it and returns in 33 seconds;
+- the **environment is not refusing to run flows**: this run was created,
+  executed and recorded normally.
+
+The only variable that separates a run that happens from one that does not
+is **who invokes it**. Invoked from the portal: it runs. Invoked by the
+agent: no run is created at all, and the agent receives
+`FlowActionTimedOut`.
+
+This rules out the flow, its connection, F&O and flow execution in general,
+and places the fault squarely in the **dispatch layer between Copilot Studio
+and Power Automate**.
+
+One secondary observation worth recording: the flow's normal duration
+(28-33 seconds) sits close to the synchronous budget an agent action is
+given. That is not the cause of the episodes above — a timeout at the end of
+a run would still leave the run behind, and here there is none — but it
+leaves no margin, and is the reason we are evaluating Express mode for the
+agent flows.

@@ -302,12 +302,35 @@ priority?
    application-token traffic in a way that is not visible to us?
 6. Confirmation on the throttling priority mapping record described above.
 
+**Update, 12/5/2026 morning: a seventh state, and the cleanest evidence yet**
+
+At **7:56:13 AM UTC on 12/5/2026** the agent returned
+`FlowActionTimedOut` (conversation ID `IVEZDW8li0RFRNPWcTCBqM-eu`) on a call
+to the `RINA - Item Purchase History` flow. A second call, a few minutes
+later, hung the same way.
+
+What makes this episode worth more than the others: **the flow's run history
+shows no run at all on 12/5**. The last run is 8:23 PM on 12/4. So the two
+calls of this morning **never started the flow**. The timeout happened
+upstream of it, in the layer that connects the agent to Power Automate.
+
+The same agent, in the same session, **answers normally** when the answer
+does not need a flow: a knowledge-only question returned a correct, complete
+answer in a few seconds, between the two timed-out calls. So the agent is
+alive, the session is healthy, the connection is configured: what fails is
+the invocation of a flow, and it fails without leaving a run behind.
+
+This is the distinction we could not make cleanly before. Earlier episodes
+were measured as *slow runs*; this one has **no run to measure**, which
+places the problem outside flow execution.
+
 **Note on logs**
 
 We do not have access to the LCS project for this environment, so we could
 not consult *Environment monitoring > Activity > Raw logs > Requests
 throttled*. RINA can provide it on request. The windows worth looking at are
 12/2 12:49 PM - 3:05 PM, 12/4 11:56 AM - 12:46 PM, 12/4 12:46 PM - 1:26 PM
-and 12/4 1:26 PM - 6:09 PM (all times CET). The last window is the one in
+and 12/4 1:26 PM - 6:09 PM (all times CET), plus **12/5 8:56 - 9:10 AM CET**
+for the episode with no runs. The 12/4 1:26 PM - 6:09 PM window is the one in
 which the environment recovered by itself, and may be the most informative of
-the four.
+the five.

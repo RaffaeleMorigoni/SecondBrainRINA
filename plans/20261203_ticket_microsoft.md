@@ -377,3 +377,54 @@ given. That is not the cause of the episodes above — a timeout at the end of
 a run would still leave the run behind, and here there is none — but it
 leaves no margin, and is the reason we are evaluating Express mode for the
 agent flows.
+
+## Update, 12/6/2026 9:44 AM CET: republishing the agent does not fix it, and the fault survived the night
+
+Two new facts, both of which narrow the picture further.
+
+**Republishing the agent changes nothing.** On the hypothesis that the
+agent's binding to the flow action had gone stale after the instruction
+updates of 12/4, the agent was published again. Then F&O was reloaded as a
+full page (the only way a new published version is picked up and the only
+way a conversation starts with a genuinely empty context), the Copilot panel
+was opened, and the usual probe was sent:
+
+```
+Lo storico acquisti dell'articolo MA101036.0001
+```
+
+The panel showed "Operazione in corso..." for about ninety seconds and then
+returned:
+
+```
+Il bot non puo' parlare per al momento. Il problema deve essere risolto dal
+proprietario del bot. Codice errore: FlowActionTimedOut.
+ID conversazione: 1IUU5qa29kY5bMQNTazIR-eu. Ora (UTC): 12/6/2026 8:44:14 AM.
+```
+
+The flow's run history was checked immediately afterwards and was unchanged:
+
+```
+Dec 5, 02:27 PM   00:00:35   (the manual control run)
+Dec 4, 08:23 PM   00:00:28   (the last run the agent ever triggered)
+```
+
+Again **no run was created**. This is the fifth agent invocation in a row
+that leaves no trace in Power Automate.
+
+**The fault is no longer episodic.** Every previous occurrence resolved on
+its own within hours - the 12/4 window between 1:26 PM and 6:09 PM is the
+clearest example. This one started around 7:56 AM UTC on 12/5 and is still
+present at 8:44 AM UTC on 12/6: it has now survived more than 24 hours and a
+full night of no activity. Whatever recovered the environment on the
+previous occasions has not happened this time.
+
+Taken together with the manual control run of 12/5, the picture is:
+
+- the flow, its connection, F&O and flow execution all work (proven);
+- the agent itself works for anything that does not need a flow (proven);
+- republishing the agent does not restore the link (new);
+- the failure has stopped self-healing (new).
+
+The remaining layer is the dispatch between Copilot Studio and Power
+Automate, and it now needs intervention from Microsoft rather than waiting.

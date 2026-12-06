@@ -428,3 +428,38 @@ Taken together with the manual control run of 12/5, the picture is:
 
 The remaining layer is the dispatch between Copilot Studio and Power
 Automate, and it now needs intervention from Microsoft rather than waiting.
+
+## Update, 12/6/2026 3:00 PM CET: manual runs are now affected too
+
+The control experiment of 12/5 no longer reproduces.
+
+At 2:55 PM CET the flow was started manually from the Power Automate portal,
+exactly as on 12/5, with `ItemNumber = MA101021.0001` and
+`UserEmail = C_110912@rina.org`. Yesterday the equivalent run completed in
+35 seconds. Today, **after more than four minutes the run was still in
+progress**, stalled inside the parallel branch of the `Leggi storico
+acquisti` scope, with `Verifica natura` not yet returned.
+
+This widens the fault. Until this morning the distinction was clean:
+
+- invoked by the agent: no run created, `FlowActionTimedOut`;
+- invoked manually: runs normally in about 35 seconds.
+
+The second half of that no longer holds. Manual execution now hangs as well,
+on an F&O connector action. The problem is therefore not confined to the
+Copilot Studio dispatch layer: the connector calls into F&O themselves are
+now degrading.
+
+Relevant per-action timings from the last healthy run (12/5, 35 seconds in
+total) for comparison:
+
+```
+Verifica natura        27 s
+Lista utente            3.1 s
+Lista societa           0.5 s
+Lista righe ordine      0.8 s
+Lista testate           0.5 s
+```
+
+Even when healthy, `Verifica natura` — an F&O connector call — accounts for
+most of the elapsed time. That is the action that is now hanging.

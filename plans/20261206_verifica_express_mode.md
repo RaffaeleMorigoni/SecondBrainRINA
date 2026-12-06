@@ -107,3 +107,81 @@ comunque, Express o no.
    payload delle azioni `Lista...`: meno colonne, filtri piu' stretti.
 4. La strada per il guasto attuale resta l'escalation a Microsoft, con le
    prove raccolte in [20261203_ticket_microsoft.md](20261203_ticket_microsoft.md).
+
+## Misura del payload di `Lista righe ordine` (06/12, pomeriggio)
+
+Il rischio dei 64 KB che avevo segnalato **non regge**: l'azione e' gia'
+limitata all'origine. Ecco la query vera, letta dagli input di una run.
+
+```
+table:    PurchaseOrderLinesV2
+$filter:  dataAreaId eq 'rspa' and ItemNumber eq '<codice>'
+$orderby: PurchaseOrderNumber desc
+$top:     20
+$select:  PurchaseOrderNumber, LineNumber, ItemNumber,
+          ProcurementProductCategoryName, OrderedPurchaseQuantity,
+          PurchaseUnitSymbol, PurchasePrice, LineAmount,
+          MainAccountIdDisplayValue, PurchaseOrderLineStatus,
+          RequestedShippingDate, ConfirmedShippingDate, LineDescription
+```
+
+Quindi `$top` e `$select` **ci sono gia'**, ed e' una correzione a quanto
+avevo scritto stamattina: non c'e' nessun payload da ridurre, il lavoro era
+gia' stato fatto.
+
+### Misure diretto sui byte
+
+Recuperato il contenuto `ActionOutputs` di due run e misurato:
+
+| Run | Articolo | Righe | Body | Totale |
+|---|---|---|---|---|
+| 05/12 14:27 | `MA101036.0001` | 0 | 291 B | 1.263 B |
+| 04/12 19:01 | (test agente) | 0 | 291 B | 1.263 B |
+
+**Zero righe in entrambe.** Va detto chiaramente, perche' ridimensiona
+anche la prova di controllo di ieri: quella run ha dimostrato che il flusso
+*gira* e che il connettore *risponde*, non che restituisca dati.
+
+Il motivo e' visibile in F&O: aperti gli ordini fornitore di RSPA, le righe
+sono in larga parte **per categoria di approvvigionamento, senza numero
+articolo** (l'ordine `RSPAPO24000877` ne e' un esempio). Un filtro
+`ItemNumber eq '...'` su quelle righe non trova nulla.
+
+### Il limite, per calcolo
+
+Con `$top: 20` la risposta non puo' mai superare le 20 righe. Le 13 colonne
+selezionate sono scalari corti — numeri d'ordine, quantita', prezzi, date,
+stati — e l'unica potenzialmente lunga e' `LineDescription`. Per arrivare a
+64 KB servirebbero circa **3,2 KB per riga**: impossibile, salvo descrizioni
+di riga da migliaia di caratteri. Una stima realistica sta fra i 10 e i
+15 KB nel caso peggiore, cioe' **un quarto abbondante di margine**.
+
+**Conclusione: `Lista righe ordine` non e' un ostacolo a Express mode.**
+Resterebbe da verificare, il giorno in cui Express fosse disponibile, il
+peso di `Lista testate` e `Lista fornitori`, che non hanno un `$top`
+altrettanto evidente.
+
+### Dove sta davvero il tempo
+
+Dai tempi per azione della run del 05/12 (35 s totali):
+
+| Azione | Durata |
+|---|---|
+| `Verifica natura` | 27 s |
+| `Lista utente` | 3,1 s |
+| `Lista societa` | 0,5 s |
+| **`Lista righe ordine`** | **0,8 s** |
+| `Lista testate` | 0,5 s |
+| tutte le Compose | 0 s |
+
+L'azione che pesa e' `Verifica natura`, non la lettura delle righe. Se un
+giorno si volesse accorciare il flusso, e' li' che bisogna guardare.
+
+### Nota: l'ambiente e' peggiorato
+
+La run lanciata a mano alle 14:55 del 06/12 su `MA101021.0001` era **ancora
+in corso dopo oltre quattro minuti**, ferma nel ramo parallelo. Ieri gli
+stessi identici input chiudevano in 35 secondi. Il degrado quindi **non
+colpisce piu' solo le invocazioni dell'agente**: ora rallenta anche le
+esecuzioni manuali. E' un peggioramento rispetto al quadro del mattino e va
+riportato nel ticket.

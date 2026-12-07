@@ -500,7 +500,22 @@ connection, returned in 3 to 4 seconds. So the latency is not uniform even
 input as the healthy control run of 12/5, which took 35 seconds. After
 **4 minutes 50 seconds** the run was still in progress and **not one action
 had returned**: both `Lista utente` and `Verifica natura`, the two parallel
-first calls, were still pending.
+first calls, were still pending. It eventually **failed after 15 minutes 41
+seconds**, again on the synchronous response.
+
+The three runs of the same flow, same input, on three consecutive days:
+
+```
+Dec 5, 02:27 PM    00:00:35    Succeeded
+Dec 6, 01:11 PM    00:07:21    Failed
+Dec 7, 10:10 AM    00:15:41    Failed
+```
+
+At **10:26 AM** a question was also put to the agent in a fresh F&O session
+with an empty conversation. **Eight minutes later the client was still
+waiting**, with no answer and no error at all — not even the
+`FlowActionTimedOut` of the previous days. The client now hangs
+indefinitely, as it did on 12/3.
 
 The degradation is therefore in its **third consecutive day**, and this is
 the longest unbroken episode observed since the investigation began on 12/2.

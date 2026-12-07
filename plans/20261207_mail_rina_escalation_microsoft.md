@@ -9,6 +9,15 @@ Sostituisce e assorbe la richiesta del 03/12
 quella chiedeva l'accesso a LCS mentre il problema era ancora intermittente,
 questa chiede di aprire il ticket perche' non si risolve piu' da solo.
 
+> ## NON MANDARE — da riscrivere
+>
+> Il 07/12 verso le 11:00 e' venuto fuori che l'impianto di questa mail e'
+> sbagliato: **l'assistente non e' fermo**. `Search Items` risponde in
+> trenta secondi, e' `Item Purchase History` a non funzionare. Vedi
+> [20261207_correzione_non_e_tutto_fermo.md](20261207_correzione_non_e_tutto_fermo.md).
+> La mail va rifatta su un perimetro stretto: una funzione su quattro,
+> in peggioramento, con `Verifica natura` come sospetto unico.
+
 **Verificato stamattina 07/12 alle 10:10:** l'ambiente e' ancora fermo. La
 run di controllo lanciata a mano dopo quasi cinque minuti non aveva ancora
 ricevuto risposta da nessuna chiamata. La mail e' aggiornata con questo dato

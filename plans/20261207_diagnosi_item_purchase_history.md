@@ -110,3 +110,44 @@ Nessuna modifica e' stata applicata: il flusso e' stato solo letto.
 ## Nota a margine
 
 `Search Items` ha gia' il parametro `UserLanguage` con la descrizione giusta. Il difetto della lingua (domande 22 e 29 risposte in inglese) non e' quindi un buco di progetto: il parametro esiste e va capito perche' non produce l'effetto atteso.
+
+---
+
+## Dato di prova creato — e la prova end-to-end del difetto
+
+**07/12/2026, sessione di Chiara (`C_110910@rina.org`), societa' RSSE.**
+
+Ordine d'acquisto creato in UAT:
+
+| campo | valore |
+|---|---|
+| Ordine | **RSSEPO24020137** |
+| Societa' | **RSSE** |
+| Fornitore | SUP000027050 — ALD AUTOMOTIVE ITALIA SRL |
+| Progetto | 0002077 — test1 |
+| Riga 1 — articolo | **MA101001.0001** (natura `Hybrid`) — Fornitura materiale cancelleria |
+| Quantita' / prezzo | 25 × 12,50 EUR = **312,50 EUR** |
+| Data di consegna richiesta | 22/12/2026 |
+| Stato | Open order / Approved — riga `Backorder` |
+
+E' il primo ordine su un articolo `Hybrid` dell'ambiente: sblocca la causa 1.
+
+Subito dopo, stessa sessione, ho chiesto all'agente:
+
+> **Quali ordini di acquisto ci sono per l'articolo MA101001.0001?**
+
+Risposta dell'agente:
+
+> "Per l'articolo MA101001.0001 - Fornitura materiale cancelleria **non risultano ordini di acquisto precedenti nella societa' RSSE**."
+
+La run corrispondente (`08584049449505862916838683736CU20`) ha eseguito:
+
+```
+$filter: dataAreaId eq 'rspa' and ItemNumber eq 'MA101001.0001'
+```
+
+**L'agente dichiara RSSE e interroga RSPA.** La risposta non e' solo vuota: e' falsa e porta con se' il nome della societa' sbagliata, quindi l'utente non ha alcun modo di accorgersene. Questo e' il controllo negativo della causa 2, ora riproducibile in un passaggio.
+
+Dopo l'aggiunta di `CompanyId` al trigger, la stessa domanda deve restituire l'ordine RSSEPO24020137 con 25 pezzi a 12,50 EUR.
+
+**Da ripulire a fine collaudo**: ordine `RSSEPO24020137` in RSSE.

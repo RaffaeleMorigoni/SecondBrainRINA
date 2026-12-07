@@ -9,9 +9,10 @@ Sostituisce e assorbe la richiesta del 03/12
 quella chiedeva l'accesso a LCS mentre il problema era ancora intermittente,
 questa chiede di aprire il ticket perche' non si risolve piu' da solo.
 
-**Da verificare prima di premere invio:** la prima riga dice che siamo fermi
-da due giorni. Se stamattina l'ambiente e' tornato a rispondere, la frase va
-cambiata — il resto della mail regge comunque, perche' sono misure passate.
+**Verificato stamattina 07/12 alle 10:10:** l'ambiente e' ancora fermo. La
+run di controllo lanciata a mano dopo quasi cinque minuti non aveva ancora
+ricevuto risposta da nessuna chiamata. La mail e' aggiornata con questo dato
+e si puo' mandare com'e'.
 
 Il testo del ticket per Microsoft, in inglese, e' in
 [20261203_ticket_microsoft.md](20261203_ticket_microsoft.md): e' l'allegato a
@@ -19,13 +20,13 @@ cui la mail rimanda.
 
 ---
 
-**Oggetto:** UAT rina-uat-clm — assistente Procurement fermo da due giorni:
+**Oggetto:** UAT rina-uat-clm — assistente Procurement fermo da tre giorni:
 serve aprire un ticket Microsoft
 
 Ciao Emanuela,
 
 ti scrivo perche' sull'assistente **Procurement & MMD** in UAT
-(`rina-uat-clm`) siamo fermi da due giorni su un problema di piattaforma, e
+(`rina-uat-clm`) siamo fermi da tre giorni su un problema di piattaforma, e
 per andare avanti serve un ticket a Microsoft. Lo puo' aprire solo chi ha il
 contratto di supporto, quindi RINA. Il testo l'ho scritto io, in inglese, con
 tutte le misure dentro: lo trovi in allegato, pronto da incollare nel
@@ -73,16 +74,21 @@ avviene e' **chi la chiama**.
 La prima: **il guasto non si ripara piu' da solo.** Tutti gli episodi
 precedenti rientravano nell'arco di qualche ora — il piu' chiaro e' quello
 del 04/12, degradato alle 13:26 e tornato sano alle 18:09, senza che noi
-facessimo niente. Questo e' iniziato il 05/12 verso le 09:00 ed era ancora
-presente il 06/12: ha superato le ventiquattro ore e una notte intera di
-inattivita'.
+facessimo niente. Questo e' iniziato il 05/12 verso le 09:00 ed e' ancora
+qui mentre ti scrivo: tre giorni pieni, due notti di inattivita' in mezzo.
 
-La seconda: **ora rallentano anche le esecuzioni manuali.** Sabato 06/12 alle
+La seconda: **ora cadono anche le esecuzioni manuali.** Sabato 06/12 alle
 13:11 ho lanciato a mano lo stesso flusso che il giorno prima chiudeva in 35
-secondi: dopo oltre quattro minuti era **ancora in corso**, fermo su una
-chiamata al connettore F&O. La distinzione pulita di venerdi' — agente rotto,
-esecuzione manuale sana — non vale piu'. Il degrado ha raggiunto anche le
-chiamate verso F&O.
+secondi: e' **fallito dopo 7 minuti e 21 secondi**, in 504 Gateway Timeout.
+Le letture da F&O sono andate tutte a buon fine, ma due di loro da sole hanno
+mangiato tutto il tempo — una **7 minuti**, un'altra **84 secondi**, dove il
+giorno prima costavano 27 secondi e mezzo secondo. La distinzione pulita di
+venerdi' — agente rotto, esecuzione manuale sana — non vale piu'.
+
+Stamattina, **domenica 07/12 alle 10:10**, ho rifatto la stessa prova con gli
+stessi identici dati della run sana di venerdi': dopo quasi cinque minuti non
+era tornata **nessuna** delle chiamate. Siamo al terzo giorno consecutivo, ed
+e' l'episodio piu' lungo da quando ho iniziato a misurare, il 2 dicembre.
 
 **Cosa chiedo.**
 
@@ -102,6 +108,7 @@ chiamate verso F&O.
    - 05/12, 14:27 — l'esecuzione manuale riuscita, come riferimento sano
    - 06/12, 09:44 — la chiamata dopo la ripubblicazione dell'agente
    - 06/12, dalle 13:11 — l'esecuzione manuale finita in errore dopo 7m21s
+   - 07/12, dalle 10:10 — la run di controllo di stamattina, ancora ferma
    - 04/12, 13:26 - 18:09 — l'episodio in cui l'ambiente si e' ripreso da
      solo, probabilmente il piu' informativo di tutti
 

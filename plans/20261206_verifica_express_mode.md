@@ -179,7 +179,7 @@ giorno si volesse accorciare il flusso, e' li' che bisogna guardare.
 
 ### Nota: l'ambiente e' peggiorato
 
-La run lanciata a mano alle 14:55 del 06/12 su `MA101021.0001` era **ancora
+La run lanciata a mano alle 13:11 del 06/12 su `MA101021.0001` era **ancora
 in corso dopo oltre quattro minuti**, ferma nel ramo parallelo. Ieri gli
 stessi identici input chiudevano in 35 secondi. Il degrado quindi **non
 colpisce piu' solo le invocazioni dell'agente**: ora rallenta anche le

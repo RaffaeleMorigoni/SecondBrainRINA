@@ -433,7 +433,7 @@ Automate, and it now needs intervention from Microsoft rather than waiting.
 
 The control experiment of 12/5 no longer reproduces.
 
-At 2:55 PM CET the flow was started manually from the Power Automate portal,
+At 1:11 PM CET the flow was started manually from the Power Automate portal,
 exactly as on 12/5, with `ItemNumber = MA101021.0001` and
 `UserEmail = C_110912@rina.org`. Yesterday the equivalent run completed in
 35 seconds. Today, **after more than four minutes the run was still in
@@ -463,3 +463,44 @@ Lista testate           0.5 s
 
 Even when healthy, `Verifica natura` — an F&O connector call — accounts for
 most of the elapsed time. That is the action that is now hanging.
+
+## Update, 12/7/2026 10:15 AM CET: the 12/6 manual run ended in 504, and today is no better
+
+**How the 12/6 manual run ended.** The run left in progress in the previous
+update (started 1:11 PM CET, `08584050478042572485593620490CU27`) **failed
+after 7 minutes 21 seconds**, with the same error the 12/4 run gave:
+
+> Flow run failed. Action 'Rispondi_all_agente' failed: The execution of
+> template action 'Rispondi_all_agente' is failed: the client application
+> timed out waiting for a response from service. [...] HTTP status code 504
+> Gateway Timeout.
+
+Every OData action in that run **eventually succeeded**. The run failed only
+because the total exceeded the synchronous budget. The per-action timings,
+against the healthy run of 12/5 with the same flow and comparable input:
+
+| Action (OData read) | 12/5, healthy | 12/6, 1:11 PM |
+|---|---|---|
+| `Verifica natura` | 27 s | **7 m 10 s** |
+| `Lista utente` | 3.1 s | 20 s |
+| `Lista societa` | 0.5 s | **1 m 24 s** |
+| `Lista righe ordine` | 0.8 s | 4 s |
+| `Lista testate` | 0.5 s | 3 s |
+| `Lista fornitori` | — | 4 s |
+| **Whole run** | **35 s, Succeeded** | **7 m 21 s, Failed (504)** |
+
+Two single calls account for almost all of it: one at **7 minutes** and one
+at **84 seconds**, for queries that cost 27 seconds and half a second the day
+before. The three reads that follow them, in the same run and over the same
+connection, returned in 3 to 4 seconds. So the latency is not uniform even
+**within one run**: it attaches to individual calls.
+
+**State on 12/7.** A manual run was started at **10:10 AM CET** with
+`ItemNumber = MA101036.0001` and `UserEmail = C_110912@rina.org` — the same
+input as the healthy control run of 12/5, which took 35 seconds. After
+**4 minutes 50 seconds** the run was still in progress and **not one action
+had returned**: both `Lista utente` and `Verifica natura`, the two parallel
+first calls, were still pending.
+
+The degradation is therefore in its **third consecutive day**, and this is
+the longest unbroken episode observed since the investigation began on 12/2.

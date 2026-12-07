@@ -78,7 +78,7 @@ presente il 06/12: ha superato le ventiquattro ore e una notte intera di
 inattivita'.
 
 La seconda: **ora rallentano anche le esecuzioni manuali.** Sabato 06/12 alle
-14:55 ho lanciato a mano lo stesso flusso che il giorno prima chiudeva in 35
+13:11 ho lanciato a mano lo stesso flusso che il giorno prima chiudeva in 35
 secondi: dopo oltre quattro minuti era **ancora in corso**, fermo su una
 chiamata al connettore F&O. La distinzione pulita di venerdi' — agente rotto,
 esecuzione manuale sana — non vale piu'. Il degrado ha raggiunto anche le
@@ -101,7 +101,7 @@ chiamate verso F&O.
    - 05/12, 08:56 - 09:10 — le prime chiamate senza nessuna esecuzione
    - 05/12, 14:27 — l'esecuzione manuale riuscita, come riferimento sano
    - 06/12, 09:44 — la chiamata dopo la ripubblicazione dell'agente
-   - 06/12, dalle 14:55 — l'esecuzione manuale rimasta appesa
+   - 06/12, dalle 13:11 — l'esecuzione manuale finita in errore dopo 7m21s
    - 04/12, 13:26 - 18:09 — l'episodio in cui l'ambiente si e' ripreso da
      solo, probabilmente il piu' informativo di tutti
 

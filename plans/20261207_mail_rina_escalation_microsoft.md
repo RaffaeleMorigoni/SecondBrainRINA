@@ -1,148 +1,200 @@
-# Mail a RINA — prove raccolte ed escalation a Microsoft
+# Mail a RINA — perimetro del guasto ed escalation a Microsoft
 
 Da mandare a mio nome. Destinatario principale **Emanuela** (contatto
-dell'ambiente), in copia **Giorgio** e **Chiara** perche' il blocco ferma la
-batteria di test della Wave 1 che stiamo portando avanti insieme.
+dell'ambiente), in copia **Giorgio** e **Chiara**.
 
-Sostituisce e assorbe la richiesta del 03/12
-([20261203_richiesta_rina_lcs_e_throttling.md](20261203_richiesta_rina_lcs_e_throttling.md)):
-quella chiedeva l'accesso a LCS mentre il problema era ancora intermittente,
-questa chiede di aprire il ticket perche' non si risolve piu' da solo.
+Seconda stesura. La prima, scritta la mattina del 07/12, diceva "l'assistente
+e' fermo da tre giorni": era sbagliata, e l'ho bloccata nel pomeriggio. Vedi
+[20261207_correzione_non_e_tutto_fermo.md](20261207_correzione_non_e_tutto_fermo.md)
+e [20261207_batteria_wave1_secondo_giro.md](20261207_batteria_wave1_secondo_giro.md).
 
-> ## NON MANDARE — da riscrivere
->
-> Il 07/12 verso le 11:00 e' venuto fuori che l'impianto di questa mail e'
-> sbagliato: **l'assistente non e' fermo**. `Search Items` risponde in
-> trenta secondi, e' `Item Purchase History` a non funzionare. Vedi
-> [20261207_correzione_non_e_tutto_fermo.md](20261207_correzione_non_e_tutto_fermo.md).
-> La mail va rifatta su un perimetro stretto: una funzione su quattro,
-> in peggioramento, con `Verifica natura` come sospetto unico.
+Assorbe anche la richiesta del 03/12
+([20261203_richiesta_rina_lcs_e_throttling.md](20261203_richiesta_rina_lcs_e_throttling.md)).
 
-**Verificato stamattina 07/12 alle 10:10:** l'ambiente e' ancora fermo. La
-run di controllo lanciata a mano dopo quasi cinque minuti non aveva ancora
-ricevuto risposta da nessuna chiamata. La mail e' aggiornata con questo dato
-e si puo' mandare com'e'.
-
-Il testo del ticket per Microsoft, in inglese, e' in
-[20261203_ticket_microsoft.md](20261203_ticket_microsoft.md): e' l'allegato a
-cui la mail rimanda.
+**Prima di mandarla** va rifatto anche il testo del ticket in inglese
+([20261203_ticket_microsoft.md](20261203_ticket_microsoft.md)): e' ancora
+impostato sul perimetro vecchio ed e' l'allegato a cui questa mail rimanda.
 
 ---
 
-**Oggetto:** UAT rina-uat-clm — assistente Procurement fermo da tre giorni:
-serve aprire un ticket Microsoft
+**Oggetto:** UAT rina-uat-clm — assistente Procurement: 504 sulle chiamate a
+freddo e risposte perse. Serve un ticket Microsoft
 
 Ciao Emanuela,
 
-ti scrivo perche' sull'assistente **Procurement & MMD** in UAT
-(`rina-uat-clm`) siamo fermi da tre giorni su un problema di piattaforma, e
-per andare avanti serve un ticket a Microsoft. Lo puo' aprire solo chi ha il
-contratto di supporto, quindi RINA. Il testo l'ho scritto io, in inglese, con
-tutte le misure dentro: lo trovi in allegato, pronto da incollare nel
-modulo.
+ti aggiorno sull'assistente **Procurement & MMD** in UAT (`rina-uat-clm`).
+Comincio dalla notizia buona, perche' c'e' ed e' quella che conta di piu'.
 
-Metto in copia Giorgio e Chiara perche' la batteria di test della Wave 1 e'
-bloccata da questo, non dalle domande.
+**L'assistente risponde, e risponde meglio di settembre.** Oggi ho rifatto con
+Chiara una parte della batteria Wave 1: su undici domande, **sette corrette, una
+parziale, una confermata negativa e due perse**. Fra le corrette ce ne sono
+cinque che a settembre erano *KO* o *Parziale* — i codici di laboratorio, i
+reagenti chimici, la prestazione ISO 9001, lo sviluppo software a CAPEX, il
+codice legacy Npprom141. Sul merito il lavoro fatto si vede.
 
-**Cosa succede.** L'assistente non riesce piu' a far partire i flussi che
-interrogano F&O. L'utente vede questo:
+Il problema non e' quindi la qualita' delle risposte. E' che **una parte delle
+risposte non arriva all'utente**, e per quello serve Microsoft: e' un problema
+di piattaforma, non nostro. Il ticket lo puo' aprire solo chi ha il contratto di
+supporto, quindi RINA. Il testo in inglese lo scrivo io, con tutte le misure
+dentro, pronto da incollare nel modulo.
 
-> Il bot non puo' parlare al momento. Il problema deve essere risolto dal
-> proprietario del bot. Codice errore: FlowActionTimedOut.
+Metto in copia Giorgio e Chiara perche' questo e' il motivo per cui la batteria
+procede a singhiozzo.
 
-**La prova piu' pesante che ho** e' che in Power Automate, per quelle
-chiamate, **non risulta nessuna esecuzione**. Non e' un flusso che va in
-timeout: e' un flusso che non parte. Sono cinque invocazioni di fila che non
-lasciano traccia, dal 05/12 mattina al 06/12.
+---
 
-**Come ho isolato il guasto.** Venerdi' 05/12 alle 14:27 ho lanciato lo
-stesso flusso, nello stesso ambiente, con gli stessi dati in ingresso, ma
-**a mano dal portale Power Automate** invece che dall'assistente: e' andato a
-buon fine in 33 secondi. Quindi il flusso e' attivo, la connessione a F&O
-funziona, F&O risponde e l'ambiente non si rifiuta di eseguire flussi.
-L'unica variabile che distingue un'esecuzione che avviene da una che non
-avviene e' **chi la chiama**.
+## Difetto 1 — la prima chiamata dopo una pausa finisce in 504
 
-**Cosa ho escluso, con le misure in mano:**
+Questo e' il piu' importante, perche' e' **riproducibile a comando** e ha un
+codice d'errore esplicito. Basta ricaricare la pagina di F&O e fare la prima
+domanda: quella fallisce quasi sempre. La seconda, identica, funziona.
 
-- **non e' una nostra modifica** — il flusso e' stato toccato l'ultima volta
-  il 04/12 alle 18:52 e dopo quella modifica ha girato due volte senza
-  errori, alle 19:01 e alle 20:23;
-- **non e' l'agente** — nella stessa sessione in cui le chiamate ai flussi
-  restano appese, una domanda che non richiede flussi riceve risposta
-  corretta in pochi secondi;
-- **non e' il collegamento da ripubblicare** — ho ripubblicato l'agente il
-  06/12 e ricaricato F&O a pagina intera: identico, nessuna esecuzione
-  creata;
-- **non e' il peso dei dati** — ho misurato il payload dell'azione che legge
-  le righe d'ordine: e' limitata a 20 righe con 13 campi espliciti, e i corpi
-  misurati pesano **291 byte**. Non c'e' niente da alleggerire.
+L'utente vede questo:
 
-**Due cose sono peggiorate rispetto alla settimana scorsa.**
+> Sorry, the bot can't talk for a while. It's something the bot's owner needs to
+> address. **Error code: FlowActionTimedOut.**
+> Conversation ID: 7zi8ofDtaIrJKkquhZIrYl-eu — Time (UTC): 12/7/2026 12:07:44 PM
 
-La prima: **il guasto non si ripara piu' da solo.** Tutti gli episodi
-precedenti rientravano nell'arco di qualche ora — il piu' chiaro e' quello
-del 04/12, degradato alle 13:26 e tornato sano alle 18:09, senza che noi
-facessimo niente. Questo e' iniziato il 05/12 verso le 09:00 ed e' ancora
-qui mentre ti scrivo: tre giorni pieni, due notti di inattivita' in mezzo.
+Lato Power Automate la run corrispondente (`RINA - Search Items`, 07/12 ore
+13:06, durata **1m49s**, *Failed*) dice testualmente:
 
-La seconda: **ora cadono anche le esecuzioni manuali.** Sabato 06/12 alle
-13:11 ho lanciato a mano lo stesso flusso che il giorno prima chiudeva in 35
-secondi: e' **fallito dopo 7 minuti e 21 secondi**, in 504 Gateway Timeout.
-Le letture da F&O sono andate tutte a buon fine, ma due di loro da sole hanno
-mangiato tutto il tempo — una **7 minuti**, un'altra **84 secondi**, dove il
-giorno prima costavano 27 secondi e mezzo secondo. La distinzione pulita di
-venerdi' — agente rotto, esecuzione manuale sana — non vale piu'.
+> Action `Rispondi_all_agente` failed: the client application timed out waiting
+> for a response from service. This means that workflow took longer to respond
+> than the alloted timeout value. (...) client application will get an **HTTP
+> status code 504 Gateway Timeout**.
 
-Stamattina, **domenica 07/12 alle 10:10**, ho rifatto la stessa prova con gli
-stessi identici dati della run sana di venerdi': dopo quasi cinque minuti non
-era tornata **nessuna** delle chiamate. Siamo al terzo giorno consecutivo, ed
-e' l'episodio piu' lungo da quando ho iniziato a misurare, il 2 dicembre.
+Dentro lo scope `Cerca articoli`, le tre diramazioni parallele hanno pagato
+tutte una penale enorme sulla **prima** chiamata OData:
 
-**Cosa chiedo.**
+| Azione             | A freddo | A caldo      |
+|--------------------|----------|--------------|
+| `Lista prodotti 1` | 26 s     | sotto il secondo |
+| `Condition`        | 45 s     | sotto il secondo |
+| `Lista categorie`  | 33 s     | sotto il secondo |
+| **scope totale**   | **1m49s**| **~25 s**    |
 
-1. **Aprire il ticket Microsoft** con il testo in allegato. Prodotto
-   *Dynamics 365 Finance and Operations*, ambiente `rina-uat-clm`,
-   severita' **B**: le esecuzioni non partono o restano appese e l'assistente
-   e' inutilizzabile, ma siamo in UAT e la produzione non e' coinvolta.
-   Se preferisci, il ticket lo apri tu e metti me come contatto tecnico: le
-   misure le ho tutte io e rispondo alle controdomande del supporto in
-   giornata.
+Rimandata la stessa identica domanda a flusso caldo, ha risposto in un minuto.
+Non e' il peso dei dati, non e' la complessita' della query: e' il **primo
+accesso** a F&O che costa decine di secondi, e il client molla prima.
 
-2. **I log di LCS**, che e' la prova che a noi manca. Servono i *Raw logs*
-   sotto *Environment monitoring > Activity*, in particolare
-   *Requests throttled*. Le finestre da guardare sono queste (ora italiana):
+La stessa cosa, in grande, affossa il flusso `RINA - Item Purchase History`, che
+e' chiamato di rado e quindi parte sempre a freddo. Sta peggiorando di giorno in
+giorno:
 
-   - 05/12, 08:56 - 09:10 — le prime chiamate senza nessuna esecuzione
-   - 05/12, 14:27 — l'esecuzione manuale riuscita, come riferimento sano
-   - 06/12, 09:44 — la chiamata dopo la ripubblicazione dell'agente
-   - 06/12, dalle 13:11 — l'esecuzione manuale finita in errore dopo 7m21s
-   - 07/12, dalle 10:10 — la run di controllo di stamattina, ancora ferma
-   - 04/12, 13:26 - 18:09 — l'episodio in cui l'ambiente si e' ripreso da
-     solo, probabilmente il piu' informativo di tutti
+```
+05/12  14:27    00:00:35    Succeeded
+06/12  13:11    00:07:21    Failed      (504)
+07/12  10:10    00:15:41    Failed
+```
 
-   Non serve necessariamente darmi l'accesso: va benissimo anche che quei log
-   li guardiate voi, le finestre esatte sono quelle sopra. Se invece volete
-   darmi visibilita' in lettura sul progetto LCS dell'UAT, l'utenza e'
-   `C_110912@rina.org` — ci entro, ma non vedo nessun progetto perche' non
-   sono membro del vostro.
+Nella run di ieri c'e' anche un **502 BadGateway** sul primo tentativo di una
+lettura, rifiutato dopo 1m45s e riuscito al secondo tentativo dopo altri 5m25s.
+Nella run di oggi, quindici minuti e cinque secondi sono stati spesi su
+`PersonUsers $top=1`, che e' la query piu' banale dell'intero flusso.
 
-3. **Una conferma su un'impostazione dell'ambiente**, che resta aperta dal
-   03/12. In *Amministrazione sistema > Impostazioni > Mapping priorita'
-   limitazione* c'e' **un solo record** ed e' incompleto: tipo di
-   autenticazione *Applicazione Microsoft Entra ID*, **ID client vuoto**, ID
-   utente vuoto, priorita' **Bassa**, che e' la soglia piu' aggressiva delle
-   tre. Non l'ho modificato: sono entrato solo per leggere i campi.
-   Sapete se e' voluto e da quando c'e'? Non so dire se un ID client vuoto
-   sia inerte o valga come jolly su tutte le applicazioni — nel secondo caso
-   ogni integrazione a token applicativo di quell'ambiente girerebbe a
-   priorita' Bassa. La domanda e' anche nel ticket, cosi' risponde Microsoft
-   se voi non avete lo storico.
+Per togliere ogni dubbio sulla nostra parte, **ho misurato dal browser** la
+query che sospettavo (quella sul campo custom della natura d'acquisto):
+sei esecuzioni, **224, 183, 337, 241, 520, 177 millisecondi**. Mediana circa 230
+ms. Il campo custom non costa niente. Il problema non e' la query.
 
-**Nel frattempo.** La batteria delle 33 domande della Wave 1 resta in attesa:
-le ho pronte e parto appena l'ambiente risponde, senza bisogno di
-riorganizzare niente. Il lavoro sull'agente che non dipende dall'ambiente
-(istruzioni, correzioni ai flussi, documentazione) va avanti normalmente.
+## Difetto 2 — risposte prodotte e mai consegnate
+
+Questo e' piu' insidioso perche' **non produce nessun errore**.
+
+Domande 8 e 18 della batteria: in Power Automate le run di `Search Items`
+esistono tutte e sono **tutte riuscite**, fra 25 e 56 secondi. Il pannello di
+F&O resta su `Working on it...` per minuti e non mostra mai niente: nessuna
+risposta, nessun errore, nessun codice. L'utente non ha modo di capire che la
+risposta c'era.
+
+Le finestre esatte di oggi: **13:30 (29 s, Succeeded)**, **13:33 (56 s,
+Succeeded)**, ed entrambe perse.
+
+Cosa ho verificato per restringere il campo:
+
+- **non e' una questione di privilegi** — succede identico con la mia utenza
+  amministrativa e con l'utenza di Chiara;
+- **non e' la lunghezza della conversazione** — ho ripetuto la domanda 18 dopo
+  *Start over*, in una conversazione appena aperta: persa di nuovo, con la run
+  riuscita in 56 secondi;
+- **non e' l'altro flusso** — `Item Purchase History` non ha nessuna esecuzione
+  oggi dopo le 10:10, quindi non e' coinvolto;
+- **non dipende dalla domanda** — le stesse domande, in altri momenti, hanno
+  risposto correttamente.
+
+Resta lo strato che riporta il risultato del flusso all'agente.
+
+## Una nota su Express mode
+
+Correggo una cosa che avevo detto la settimana scorsa: **Express mode e'
+supportato in questo ambiente**. `Search Items` lo mostra fra le proprieta' e il
+portale scrive che il flusso *"qualifies for Express mode"*. `Item Purchase
+History` non lo mostra perche' non si qualifica, e il criterio e' la cronologia
+delle esecuzioni: un flusso che impiega quindici minuti non puo' qualificarsi
+per una modalita' pensata per i due minuti. E' un circolo vizioso, non una
+limitazione della licenza.
+
+---
+
+## Cosa chiedo
+
+1. **Aprire il ticket Microsoft** con il testo che vi mando in allegato.
+   Prodotto *Dynamics 365 Finance and Operations*, ambiente `rina-uat-clm`,
+   severita' **B**: l'assistente e' usabile ma inaffidabile, e siamo in UAT, la
+   produzione non e' coinvolta.
+   Se preferisci lo apri tu e metti me come contatto tecnico: le misure le ho
+   tutte io e rispondo alle controdomande del supporto in giornata.
+
+2. **I log di LCS**, che e' la prova che a noi manca. Servono i *Raw logs* sotto
+   *Environment monitoring > Activity*, in particolare **Requests throttled**.
+   Le finestre da guardare (ora italiana):
+
+   - **07/12, 13:06** — il 504 su `Rispondi_all_agente`, il caso meglio
+     documentato
+   - **07/12, 13:30 e 13:33** — le due run riuscite la cui risposta non e'
+     arrivata
+   - **07/12, dalle 10:10** — `Item Purchase History`, 15m41s
+   - **06/12, dalle 13:11** — `Item Purchase History`, 7m21s, col 502 dentro
+   - **05/12, 14:27** — run sana in 35 secondi, da usare come riferimento
+   - **04/12, 13:26 - 18:09** — l'episodio in cui l'ambiente e' peggiorato ed e'
+     tornato normale da solo, probabilmente il piu' informativo di tutti
+
+   Non serve darmi l'accesso: va benissimo che quei log li guardiate voi, le
+   finestre esatte sono quelle sopra. Se invece volete darmi visibilita' in
+   lettura sul progetto LCS dell'UAT, l'utenza e' `C_110912@rina.org` — ci
+   entro, ma non vedo nessun progetto perche' non sono membro del vostro.
+
+3. **Una conferma su un'impostazione dell'ambiente**, aperta dal 03/12. In
+   *Amministrazione sistema > Impostazioni > Mapping priorita' limitazione* c'e'
+   **un solo record** ed e' incompleto: tipo di autenticazione *Applicazione
+   Microsoft Entra ID*, **ID client vuoto**, ID utente vuoto, priorita'
+   **Bassa**, che e' la soglia piu' aggressiva delle tre. Non l'ho modificato:
+   sono entrato solo per leggere i campi.
+   Sapete se e' voluto e da quando c'e'? Non so dire se un ID client vuoto sia
+   inerte o valga come jolly su tutte le applicazioni — nel secondo caso ogni
+   integrazione a token applicativo di quell'ambiente girerebbe a priorita'
+   Bassa, e la penale di prima chiamata avrebbe una spiegazione immediata. La
+   domanda e' anche nel ticket, cosi' risponde Microsoft se voi non avete lo
+   storico.
+
+## Nel frattempo
+
+La batteria Wave 1 va avanti: ventidue domande su trentatre' sono gia' passate
+fra stamattina e oggi pomeriggio, e proseguo con le restanti. Dove una domanda
+si perde la rifaccio, quindi i tempi si allungano ma il lavoro non si ferma.
+
+Sul nostro lato ho un intervento gia' individuato che riduce l'esposizione al
+difetto 1 senza aspettare Microsoft: in `Item Purchase History` c'e' una lettura
+dedicata che si puo' eliminare, recuperando lo stesso dato dalla chiamata che il
+flusso fa gia'. Non risolve la causa, ma toglie una chiamata a freddo dal
+percorso critico. Procedo se siete d'accordo.
+
+C'e' poi un difetto nostro, non di piattaforma, che segnalo qui per completezza:
+**l'assistente risponde nella lingua dell'interfaccia invece che in quella della
+domanda**. Con l'interfaccia di Chiara in inglese, oggi la maggior parte delle
+risposte a domande italiane e' arrivata in inglese, e in un caso in un ibrido
+(`Fuel Supply [Fornitura di Carburanti]`). Era gia' annotato a settembre, lo
+sistemo io.
 
 In produzione non chiedo e non tocco niente finche' l'UAT non e' a posto.
 

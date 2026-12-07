@@ -1,0 +1,112 @@
+# Item Purchase History — perche' non restituisce mai dati
+
+**Data**: 07/12/2026
+**Ambiente**: `rina-uat-clm` (UAT)
+**Flusso**: `Item Purchase History` — `25dfc123-bac1-f111-aaaf-7ced8d12eeda`
+**Agente**: Procurement & MMD Assistant — `dfd051a3-a19f-f111-b8dc-7ced8d12eeda`
+
+Il flusso non e' piu' lento: le due run del 07/12 alle 14:52 sono durate **2 e 13 secondi**, entrambe `Succeeded` (il 07/12 alle 10:10 una run era durata 15m41s). Ma le domande che ne dipendono — 33, 45, 46, 47 della batteria da 50 — continuano a ricevere "non risultano dati verificati".
+
+Ho aperto le due run, letto la definizione del flusso e interrogato direttamente OData di F&O. Le cause sono **tre, indipendenti**. La prima da sola basta a rendere il flusso incapace di rispondere.
+
+---
+
+## Causa 1 — In UAT nessun articolo ammesso ha storico ordini
+
+L'azione `Verifica natura` non controlla se l'articolo esiste: controlla se e' di natura **`Hybrid`**.
+
+```
+table:   ProductsV2
+$filter: AVY0587_PurchaseNature eq Microsoft.Dynamics.DataEntities.AVYCR11352_ItemPurchaseNature'Hybrid'
+         and ProductNumber eq '<ItemNumber>'
+$top:    1
+```
+
+Se la verifica non trova nulla, il filtro successivo usa una sentinella:
+
+```
+$filter: dataAreaId eq '<societa>' and ItemNumber eq 'ZZNONEZZ'
+```
+
+Ho confrontato i due insiemi via OData sulla sessione F&O:
+
+| insieme | numerosita' |
+|---|---|
+| Articoli di natura `Hybrid` in UAT | **606** |
+| Articoli distinti presenti su righe d'ordine d'acquisto (campione 5.000 righe, cross-company) | **137** |
+| **Intersezione** | **0** |
+
+I 137 articoli con storico sono tutti della codifica legacy (`Np…`, `ptec.…`, `pvar.…`, `pexp.…`). I 606 `Hybrid` sono tutti della nuova codifica (`PS…`, `MA…`, `SE…`, `EX…`).
+
+**I due insiemi non si toccano. In UAT, allo stato attuale, `Item Purchase History` non puo' restituire nulla, per costruzione** — nemmeno correggendo tutto il resto.
+
+Serve un dato di prova: almeno un ordine d'acquisto su un articolo `Hybrid`.
+
+---
+
+## Causa 2 — Il flusso usa la societa' sbagliata
+
+Il filtro degli ordini costruisce `dataAreaId` cosi':
+
+```
+toLower(string(first(outputs('Lista_societa')?['body/value'])?['Company']))
+```
+
+`Lista societa` legge la tabella utenti con `$filter UserID eq '<utente>'` e ne prende il campo `Company`, che e' la **societa' predefinita dell'utente**, non quella della sessione F&O in corso.
+
+Prova dalla run delle 14:52:15:
+
+- Sessione F&O di Chiara: `?cmp=rsse`
+- `Lista societa` → `value.0.Company = RSPA`
+- filtro eseguito: `dataAreaId eq 'rspa' and ItemNumber eq 'MA101021.0001'`
+- esito: HTTP 200, **zero righe**
+
+Non e' un dettaglio: in UAT RSSE ha 3.783 righe d'ordine nel campione, RSPA solo 365. L'utente guarda una societa' e il flusso ne interroga un'altra.
+
+**La correzione e' gia' scritta nell'altro flusso.** `Search Items` ha quattro parametri di trigger:
+
+| parametro | descrizione |
+|---|---|
+| Keywords | Item code, or up to 4 single keywords… |
+| UserEmail | Email (UPN) of the user who is chatting… |
+| **CompanyId** | **Legal entity (dataAreaId) of the F&O session the user is currently in** |
+| UserLanguage | Code of the language the user actually wrote their own message in |
+
+`Item Purchase History` ne ha solo due: `ItemNumber` e `UserEmail`. Basta allinearlo: aggiungere `CompanyId` al trigger e usarlo al posto di `Lista societa`. Si eliminano anche due chiamate OData dal percorso critico (`Lista utente` e `Lista societa`).
+
+---
+
+## Causa 3 — La sentinella e' muta, e l'agente inventa i codici
+
+Quando `Verifica natura` non trova l'articolo, il flusso non si ferma: esegue comunque la query con `ItemNumber eq 'ZZNONEZZ'`, che per definizione non trova nulla. All'agente arriva una lista vuota, identica a quella di un articolo reale senza ordini. L'agente non puo' distinguere i due casi e risponde sempre "non risultano dati verificati".
+
+E' quello che e' successo nella run delle **14:52:42, durata 2 secondi**: il trigger ha ricevuto
+
+```
+ItemNumber = Npassi111
+UserEmail  = C_110910@rina.org
+```
+
+`Npassi111` **non esiste**. Esiste `Npasso111`, che ha 7 righe d'ordine in RSSE. L'agente ha storpiato il codice — verosimilmente modellandolo sul placeholder `Npcons111` che compare nella descrizione del parametro del trigger (`F&O released product number of one requisition line, e.g. Npcons111`).
+
+Due conseguenze distinte:
+
+- il flusso dovrebbe restituire un esito esplicito (`articolo inesistente` / `natura non ammessa` / `nessun ordine`) invece di una lista vuota indistinguibile;
+- l'agente dovrebbe risolvere il codice con `Search Items` prima di chiamare lo storico, e mai passare un codice non verificato. Conviene anche togliere l'esempio dalla descrizione del parametro, o marcarlo chiaramente come tale.
+
+---
+
+## Interventi proposti, in ordine
+
+1. **Creare in UAT almeno un ordine d'acquisto su un articolo `Hybrid`** (per esempio `PS101002.0002`), nella societa' di test. Senza questo nessuna correzione e' verificabile.
+2. **Aggiungere `CompanyId` al trigger** di `Item Purchase History` e usarlo nel filtro al posto di `Lista societa`; rimuovere `Lista utente` e `Lista societa`. Allinea il flusso a `Search Items` e accorcia il percorso critico.
+3. **Rendere esplicito l'esito negativo**: distinguere "articolo inesistente", "natura non ammessa" e "nessun ordine", e restituirlo all'agente.
+4. **Istruire l'agente** a risolvere sempre il codice con `Search Items` prima di chiamare lo storico; correggere la descrizione del parametro `ItemNumber`.
+
+Nessuna modifica e' stata applicata: il flusso e' stato solo letto.
+
+---
+
+## Nota a margine
+
+`Search Items` ha gia' il parametro `UserLanguage` con la descrizione giusta. Il difetto della lingua (domande 22 e 29 risposte in inglese) non e' quindi un buco di progetto: il parametro esiste e va capito perche' non produce l'effetto atteso.

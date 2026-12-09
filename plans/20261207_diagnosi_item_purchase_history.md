@@ -203,3 +203,91 @@ Test: in F&O, sessione **RSSE**, chiedere all'agente
 Atteso: l'ordine **RSSEPO24020137**, 25 pz a 12,50 EUR, fornitore ALD AUTOMOTIVE ITALIA SRL.
 Prima della correzione la stessa domanda rispondeva *"non risultano ordini... nella societa' RSSE"*
 mentre interrogava `rspa`.
+
+---
+
+## Seconda sessione di correzione — 09/12/2026 (pomeriggio)
+
+La prova di regressione da F&O ha fatto emergere **altri tre difetti**, tutti a valle del primo.
+Vanno letti in sequenza: ognuno nascondeva il successivo.
+
+### Difetto 2 — il connettore non esce dalla societa' della connessione
+
+Con `CompanyId = RSSE` passato correttamente, il flusso girava ma **restituiva zero righe**.
+Verificato con due chiamate OData sulla sessione F&O, stesso filtro:
+
+```
+dataAreaId eq 'rsse' and ItemNumber eq 'MA101001.0001'
+  senza cross-company -> 0 righe
+  con   cross-company -> 1 riga: RSSEPO24020137, 25 pz
+```
+
+Il connettore Fin & Ops, senza `cross-company`, resta dentro la societa' di default
+dell'utente della connessione. Filtrare una societa' diversa non basta: non la vede.
+
+**Correzione**: parametro avanzato `Cross Company = Yes` su `Lista righe ordine`,
+`Lista testate` e `Lista fornitori`. `Verifica natura` (ProductsV2) non lo richiede:
+e' un'entita' globale senza `dataAreaId`.
+
+### Difetto 3 — `FlowActionBadRequest` dal canale F&O
+
+Dal pannello Copilot di F&O ogni domanda falliva con `FlowActionBadRequest` e **nessuna run**
+nello storico: la chiamata veniva rifiutata prima di arrivare al flusso.
+
+Causa: `Global.CompanyId` **non viene mai valorizzata nel canale F&O**. Il topic `Agent Inputs`
+la chiede all'utente solo se e' vuota, ma in F&O non scatta. Siccome `CompanyId` era
+obbligatorio nel trigger, il parametro assente faceva 400.
+
+**Correzione**: sul trigger, `CompanyId` -> *Make the field optional*
+(`text_2` rimosso dall'array `required`). Agente ripubblicato.
+
+### Difetto 4 — `trim(null)`
+
+Reso opzionale il parametro, la chiamata passava ma il flusso falliva con
+`InvalidTemplate: The provided parameters for template language function 'trim' are not valid`:
+`trim(triggerBody()?['text_2'])` su valore nullo.
+
+**Correzione**, sui tre filtri:
+
+```
+-  toLower(trim(triggerBody()?['text_2']))
++  toLower(trim(coalesce(triggerBody()?['text_2'],'')))
+```
+
+> Nota operativa: nel designer nuovo il pulsante **Update** dell'editor di espressioni
+> **silenziosamente non applica** la modifica, a intermittenza. Succede spesso.
+> Dopo ogni Update va riletto il Code view dell'azione: due dei tre filtri erano tornati
+> all'espressione vecchia e il bug sembrava non risolto.
+
+### Esito della prova di regressione
+
+In F&O, sessione RSSE, utente Chiara, domanda
+*"Quali ordini di acquisto ci sono per l'articolo MA101001.0001?"* — risposta dell'agente:
+
+> MMD | Non riesco a leggere lo storico degli ordini di acquisto per MA101001.0001 perche'
+> l'entita' legale della sessione non e' stata acquisita correttamente. Lo storico deve quindi
+> essere verificato prima di poter indicare ordini, fornitori e prezzi.
+
+**Il comportamento pericoloso e' chiuso.** Prima l'agente rispondeva con sicurezza
+*"non risultano ordini"* interrogando la societa' sbagliata; ora dichiara di non poter leggere.
+La sentinella `COMPANY_NOT_PROVIDED` funziona end-to-end.
+
+**Il difetto di fondo resta aperto**: F&O non passa la societa' della sessione all'agente.
+E' esattamente il perimetro del ticket Microsoft (`20261203_ticket_microsoft.md`): non esiste
+una variabile supportata che porti `dataAreaId` della sessione dentro Copilot Studio.
+
+### Prova che la catena funziona quando la societa' arriva
+
+Run `08584047980470129611539276482CU08` (09/12/2026 10:34), lanciata dal pannello di test di
+Copilot Studio indicando a mano `RSSE`: trigger con `CompanyId = RSSE`, filtro
+`dataAreaId eq 'rsse' and ItemNumber eq 'MA1...'`, statusCode 200, tutte le azioni verdi.
+Quella run e' pero' **precedente** a `cross-company` e infatti tornava zero righe.
+Va rifatta ora per chiudere la verifica sul dato.
+
+### Prossimi passi
+
+- Rifare la run di prova passando `RSSE` a mano dal pannello di test, con `cross-company` attivo:
+  deve tornare RSSEPO24020137, 25 pz a 12,50 EUR, ALD AUTOMOTIVE ITALIA SRL.
+- Decidere il ripiego per il go-live: far chiedere la societa' all'utente anche nel canale F&O
+  (il topic `Agent Inputs` oggi non scatta li'), oppure attendere la risposta Microsoft.
+- Riscrivere `20261203_ticket_microsoft.md` sul perimetro corretto.

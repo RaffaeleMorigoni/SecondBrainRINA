@@ -276,7 +276,26 @@ La sentinella `COMPANY_NOT_PROVIDED` funziona end-to-end.
 E' esattamente il perimetro del ticket Microsoft (`20261203_ticket_microsoft.md`): non esiste
 una variabile supportata che porti `dataAreaId` della sessione dentro Copilot Studio.
 
-### Prova che la catena funziona quando la societa' arriva
+### Prova che la catena funziona quando la societa' arriva — ESEGUITA
+
+Run `08584047937293751255530610865CU17`, 09/12/2026 11:45, **Test succeeded**, 47 secondi,
+tutte e 12 le azioni verdi. Lanciata dal pannello Test del flusso passando i parametri a mano:
+`ItemNumber = MA101001.0001`, `UserEmail = C_110910@rina.org`, `CompanyId = RSSE`.
+
+Dato restituito:
+
+| campo | valore |
+|---|---|
+| Ordine | RSSEPO24020137 |
+| Quantita' | 25 pz |
+| Prezzo unitario | 12,50 EUR |
+| Importo riga | 312,50 EUR |
+| Fornitore | SUP000027050 — ALD AUTOMOTIVE ITALIA SRL |
+
+Coincide con il risultato atteso. **La catena dati e' corretta.** Quando la societa' arriva,
+il flusso legge il dato giusto nella societa' giusta.
+
+### Prova precedente (superata)
 
 Run `08584047980470129611539276482CU08` (09/12/2026 10:34), lanciata dal pannello di test di
 Copilot Studio indicando a mano `RSSE`: trigger con `CompanyId = RSSE`, filtro
@@ -286,8 +305,6 @@ Va rifatta ora per chiudere la verifica sul dato.
 
 ### Prossimi passi
 
-- Rifare la run di prova passando `RSSE` a mano dal pannello di test, con `cross-company` attivo:
-  deve tornare RSSEPO24020137, 25 pz a 12,50 EUR, ALD AUTOMOTIVE ITALIA SRL.
 - Decidere il ripiego per il go-live: far chiedere la societa' all'utente anche nel canale F&O
   (il topic `Agent Inputs` oggi non scatta li'), oppure attendere la risposta Microsoft.
 - Riscrivere `20261203_ticket_microsoft.md` sul perimetro corretto.

@@ -151,3 +151,55 @@ $filter: dataAreaId eq 'rspa' and ItemNumber eq 'MA101001.0001'
 Dopo l'aggiunta di `CompanyId` al trigger, la stessa domanda deve restituire l'ordine RSSEPO24020137 con 25 pezzi a 12,50 EUR.
 
 **Da ripulire a fine collaudo**: ordine `RSSEPO24020137` in RSSE.
+
+---
+
+## Correzione applicata — 09/12/2026
+
+Backup della definizione originale (trigger + scope, 12 azioni) in
+`plans/backup/20261209_item_purchase_history_PRE-FIX.json`, catturato dal Code view prima di toccare il flusso.
+
+### Cosa e' stato cambiato nel flusso `Item Purchase History`
+
+1. **Nuovo parametro di trigger `CompanyId`** (chiave interna `text_2`, obbligatorio),
+   descrizione allineata a quella di `Search Items`:
+   *"Legal entity (dataAreaId) of the F&O session the user is currently in. Filled automatically by the agent, never ask the user."*
+
+2. **Tre filtri** passano dalla societa' di default dell'utente alla societa' della sessione.
+   In `Lista righe ordine`, `Lista testate` e `Lista fornitori`:
+
+   ```
+   -  toLower(string(first(outputs('Lista_societa')?['body/value'])?['Company']))
+   +  toLower(trim(triggerBody()?['text_2']))
+   ```
+
+   Nota emersa in corso d'opera: i filtri da correggere erano **tre**, non uno.
+   `Lista testate` e `Lista fornitori` leggevano la stessa societa' sbagliata; con il solo
+   `Lista righe ordine` corretto l'agente avrebbe trovato le righe ma non testate e fornitori.
+
+3. **Sentinella `status` della Response** riallineata: non controlla piu' `Lista_societa`
+   ma il parametro di trigger, e il messaggio diventa `COMPANY_NOT_PROVIDED` invece di
+   `USER_NOT_RESOLVED`.
+
+`Lista utente` e `Lista societa` **restano nel flusso** ma non alimentano piu' nessun filtro.
+Toglierle e' un intervento separato: due chiamate OData in meno sul percorso critico.
+
+Flow checker: 0 errori, 0 warning. Flusso salvato e **pubblicato**.
+
+### Cosa e' stato cambiato in Copilot Studio
+
+Nel tool `RINA - Item Purchase History` il nuovo input `CompanyId` e' stato impostato su
+**Custom value → `Global.CompanyId`**, esattamente come fa `Search Items`.
+Tool salvato, agente **ripubblicato** (09/12/2026).
+
+### Verifica di regressione — DA FARE
+
+La prova non e' ancora stata eseguita: ricaricando F&O la sessione e' scaduta e si e' fermata
+sul selettore account, quindi serve il login manuale.
+
+Test: in F&O, sessione **RSSE**, chiedere all'agente
+*"Quali ordini di acquisto ci sono per l'articolo MA101001.0001?"*
+
+Atteso: l'ordine **RSSEPO24020137**, 25 pz a 12,50 EUR, fornitore ALD AUTOMOTIVE ITALIA SRL.
+Prima della correzione la stessa domanda rispondeva *"non risultano ordini... nella societa' RSSE"*
+mentre interrogava `rspa`.

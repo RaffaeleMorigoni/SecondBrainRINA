@@ -9,10 +9,37 @@
 Le 33 domande sono quelle del foglio "Wave 1 - Q&A", rieseguite una per una nell'ordine
 originale, mantenendo i follow-up nella stessa conversazione.
 
-> Attenzione al confronto: il baseline è stato raccolto fra settembre e ottobre 2026 da
-> utenti diversi e, in alcuni casi, su **società diverse** (Q12 e Q13 erano su RSPA, qui
-> sono su RSSE). Dove la società cambia, la differenza di risultato è legittima e non è
-> un difetto.
+## Attenzione al confronto
+
+Il baseline non è stato prodotto nelle stesse condizioni di questa esecuzione. Tre
+differenze vanno tenute presenti prima di leggere i numeri.
+
+**Società diverse.** Il baseline è stato raccolto fra il 25/09 e il 06/10/2026, ciascun
+utente sulla propria società. Q12 e Q13 erano su RSPA, qui sono su RSSE. Dove la società
+cambia, la differenza di risultato è legittima e non è un difetto.
+
+**Sei utenti in sessioni separate contro una sola conversazione.** Il baseline è opera di
+sei utenti di business reali — Roberto Mantese (14 domande), Emanuela Ferrari (7), Enrico
+Cogorno (5), Andrea Maggiora (3), Sara Ferrari (3) — ognuno in una propria sessione. Qui
+le 33 domande sono state poste di fila nella stessa conversazione, mantenendo i follow-up.
+Il contesto si accumula, ed è esattamente il meccanismo che produce l'inconsistenza di Q13:
+l'agente aveva già restituito quel codice sette turni prima. I sei utenti del baseline non
+potevano incappare in quel difetto. **Su questo asse il test di oggi è più severo del
+baseline.**
+
+**Un solo interlocutore esperto contro sei stili diversi.** Qui le domande sono formulate
+da una sola persona, in modo coerente e sapendo cosa aspettarsi; il baseline raccoglieva
+sei modi di chiedere, più ingenui. **Su questo asse il test di oggi è più facile del
+baseline.**
+
+Le ultime due distorsioni vanno in direzioni opposte e non si compensano in modo
+misurabile. Il conteggio "11 risolti, 3 regressioni" vale come indicazione della
+direzione, non come metrica.
+
+**Nota sull'utenza.** Il baseline non è mai stato prodotto con l'utenza amministrativa:
+le esecuzioni con quell'utenza sono avvenute solo nel pannello di test di Copilot Studio,
+durante la costruzione dei flussi, e non hanno prodotto esiti della Wave 1. Il confronto
+di questo report è quindi F&O contro F&O, utente di business contro utente di business.
 
 ---
 

@@ -32,9 +32,14 @@ da una sola persona, in modo coerente e sapendo cosa aspettarsi; il baseline rac
 sei modi di chiedere, più ingenui. **Su questo asse il test di oggi è più facile del
 baseline.**
 
-Le ultime due distorsioni vanno in direzioni opposte e non si compensano in modo
-misurabile. Il conteggio "11 risolti, 3 regressioni" vale come indicazione della
-direzione, non come metrica.
+Le ultime due distorsioni vanno in direzioni opposte e nessuna delle due è abbastanza
+grande da spiegare il salto osservato. Contando la colonna `stato` del foglio originale,
+il baseline aveva **12 domande su 33 marcate OK**, con 7 KO e 11 Parziale; qui sono
+**26 OK e 3 KO**. Il risultato è quasi raddoppiato, e diversi miglioramenti non dipendono
+da come è formulata la domanda: la matrice di contabilizzazione con i conti, prima assente
+in molte risposte, ora c'è; l'agente non chiede più in che lingua rispondere; lo storico
+acquisti non produce più falsi negativi. Le riserve qui sopra servono a leggere le singole
+domande, non a ridimensionare il quadro complessivo.
 
 **Nota sull'utenza.** Il baseline non è mai stato prodotto con l'utenza amministrativa:
 le esecuzioni con quell'utenza sono avvenute solo nel pannello di test di Copilot Studio,

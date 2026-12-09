@@ -5,10 +5,19 @@ aggiornamento su "Procurement & MMD Assistant" prima del SAL di domani.
 Ho rifatto tutte e 33 le domande della Wave 1 direttamente dal pannello Copilot
 di F&O, in sessione RSSE. Esito: 26 OK, 3 KO, 4 risposte arrivate in inglese.
 
-La notizia buona e' che undici difetti segnalati nei test di settembre/ottobre
-sono risolti. Tra questi i due piu' fastidiosi per l'utente: l'agente non chiede
-piu' in che lingua rispondere, e ora fornisce la matrice di contabilizzazione con
-i conti, che prima in diversi casi mancava.
+Il confronto con i vostri test di settembre e ottobre e' netto: allora le domande
+marcate OK erano 12 su 33, con 7 KO e 11 parziali. Oggi sono 26 OK e 3 KO. Il
+risultato e' quasi raddoppiato.
+
+Tra i miglioramenti, i due piu' sensibili per chi usa l'agente: non chiede piu' in
+che lingua rispondere, e ora fornisce la matrice di contabilizzazione con i conti,
+che prima in diversi casi mancava.
+
+Un avvertimento sul 12 a 26, cosi' nessuno ci casca: il 12 l'ho contato dalla
+colonna "stato" del foglio originale, che e' compilata in modo disomogeneo - due
+domande sono senza stato e una e' marcata "fuori tema". Ricontando con criteri un
+po' diversi potrebbe uscire 13 o 14, non 20. L'ordine di grandezza regge, la
+singola unita' no.
 
 Ho anche chiuso un difetto serio sullo storico acquisti. Prima l'agente rispondeva
 con sicurezza "non risultano ordini" mentre interrogava la societa' sbagliata: una

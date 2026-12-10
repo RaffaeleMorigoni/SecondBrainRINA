@@ -131,3 +131,9 @@ nella lingua dell'utente" ([[rina-ricerca-francese-non-trova]]). L'esito positiv
 quindi riletto alla luce di [[rina-keyword-non-deterministiche]]: con la ricerca sul padre, la
 regola del figlio non puo' agire. Se serve, va portata nella descrizione di `Keywords` dello
 strumento sul padre (gia' fatto il 30/10) o nelle istruzioni del padre, che pero' sono a 7.989/8.000.
+
+**Controrettifica del 10/12/2026:** la nota qui sopra si basa sull'inventario dell'11/11, quando
+Search Items era intestato al padre. **I due interruttori sono stati invertiti il 17/11**
+([[rina-search-items-padre]]): oggi la ricerca la esegue il figlio, quindi la regola sulle
+keyword italiane e' nell'agente giusto e l'esito del 29/10 non va riletto. Soprattutto: **non
+portare quella regola nelle istruzioni del padre**, che sono a 7.989/8.000 e dove non serve.

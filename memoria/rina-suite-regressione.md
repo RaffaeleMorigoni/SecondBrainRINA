@@ -326,3 +326,27 @@ regola vieta. Su tre run compare in due.
 concetto che vieta, il problema non e' la formulazione: il dato arriva dallo strumento e il modello
 lo considera legittimo. Smettere di riscrivere la regola e filtrare nel flusso. Vale anche per il
 marcatore `[1]`: due difetti diversi, stessa lezione.
+
+**28/11/2026 - la suite non e' piu' eseguibile da quando i flussi usano le credenziali
+dell'utente.** Portati i cinque flussi su *Provided by run-only user* (connessione di chi
+invoca invece di quella dell'autore), nel canale **Evaluation** l'agente risponde
+*"It only asks the user to connect and verify credentials"* e il giudice marca `Not answered`.
+Tre run: **36%/6%** prima di correggere `CompanyId`, **20%/8%** dopo, e **20%/8%** di nuovo
+selezionando esplicitamente la connessione nel dialog *Manage profile and connections*
+(dove risultavano tre connessioni `C_110912@rina.org`, tutte verdi). Due run identiche di
+fila: segnale, non la variabilita' nota.
+
+In F&O l'utente vede la scheda di consenso e preme Consenti; nella valutazione a risposta
+singola non c'e' nessuno che possa farlo, e il caso muore. **Non e' un difetto dell'agente:
+e' lo strumento di misura che non sa superare il passo di consenso.**
+
+**How to apply:** oggi **non si hanno insieme** l'identita' dell'utente finale e la suite
+automatica. Prima di rieseguire la suite, verificare su quale modalita' stanno le
+connessioni dei flussi: se sono su *Provided by run-only user*, i punteggi non misurano
+l'agente e non vanno confrontati con lo storico sopra.
+
+**Correzione utile fatta nello stesso giorno:** l'input `CompanyId` del tool
+`RINA - Search Items` era su *Dynamically fill with AI*. Il modello, non potendo conoscere
+quel dato, aveva iniziato a chiederlo all'utente invece di rispondere. **Rimosso l'input**:
+il flusso usa il fallback sulla societa predefinita dell'utente, e i casi tornano a
+invocare `SearchItems`. Non chiedere mai a un modello un dato che non puo' conoscere.

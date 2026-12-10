@@ -1,0 +1,143 @@
+{
+  "type": "Scope",
+  "actions": {
+    "Lista_categoria": {
+      "type": "OpenApiConnection",
+      "inputs": {
+        "parameters": {
+          "dataset": "rina-uat-clm.sandbox.operations.eu.dynamics.com",
+          "table": "ProductCategoryAssignments",
+          "$filter": "@concat('ProductNumber eq ''', trim(triggerBody()?['text']), ''' or ProductCategoryName eq ''', first(split(trim(triggerBody()?['text']), '.')), '''')",
+          "$top": 1
+        },
+        "host": {
+          "apiId": "/providers/Microsoft.PowerApps/apis/shared_dynamicsax",
+          "connection": "shared_dynamicsax",
+          "operationId": "GetItems"
+        }
+      }
+    },
+    "Lista_matrice": {
+      "type": "OpenApiConnection",
+      "inputs": {
+        "parameters": {
+          "dataset": "rina-uat-clm.sandbox.operations.eu.dynamics.com",
+          "table": "AVACategoryLedgerMatrixEntity",
+          "$filter": "EcoResCategoryId eq @{coalesce(first(outputs('Lista_categoria')?['body/value'])?['AVA_ProductCategoryRecId'], 0)} and (LegalEntity eq 'ALL' or LegalEntity eq '@{if(empty(triggerBody()?['text_1']), 'ALL', toUpper(triggerBody()?['text_1']))}')",
+          "$orderby": "LegalEntity desc",
+          "$top": 5
+        },
+        "host": {
+          "apiId": "/providers/Microsoft.PowerApps/apis/shared_dynamicsax",
+          "connection": "shared_dynamicsax",
+          "operationId": "GetItems"
+        }
+      },
+      "runAfter": {
+        "Lista_categoria": [
+          "Succeeded"
+        ]
+      }
+    },
+    "Lista_tipi": {
+      "type": "OpenApiConnection",
+      "inputs": {
+        "parameters": {
+          "dataset": "rina-uat-clm.sandbox.operations.eu.dynamics.com",
+          "table": "AccountingTypeConfigs"
+        },
+        "host": {
+          "apiId": "/providers/Microsoft.PowerApps/apis/shared_dynamicsax",
+          "connection": "shared_dynamicsax",
+          "operationId": "GetItems"
+        }
+      },
+      "runAfter": {
+        "Lista_matrice": [
+          "Succeeded"
+        ]
+      }
+    },
+    "Filtra_tipi": {
+      "type": "Query",
+      "inputs": {
+        "from": "@outputs('Lista_tipi')?['body/value']",
+        "where": "@not(empty(first(outputs('Lista_matrice')?['body/value'])?[concat('CategoryItemGroup', string(item()?['AccountingType']))]))"
+      },
+      "runAfter": {
+        "Lista_tipi": [
+          "Succeeded"
+        ]
+      }
+    },
+    "Seleziona_tipi": {
+      "type": "Select",
+      "inputs": {
+        "from": "@body('Filtra_tipi')",
+        "select": "@concat(string(item()?['AccountingType']), ' - ', item()?['Description'])"
+      },
+      "runAfter": {
+        "Filtra_tipi": [
+          "Succeeded"
+        ]
+      }
+    },
+    "Seleziona_id": {
+      "type": "Select",
+      "inputs": {
+        "from": "@body('Filtra_tipi')",
+        "select": "@string(item()?['AccountingType'])"
+      },
+      "runAfter": {
+        "Seleziona_tipi": [
+          "Succeeded"
+        ]
+      }
+    },
+    "Rispondi_all_agente": {
+      "type": "Response",
+      "kind": "Skills",
+      "inputs": {
+        "schema": {
+          "type": "object",
+          "properties": {
+            "accountingtypecount": {
+              "title": "AccountingTypeCount",
+              "description": "Number of accounting types allowed for the item",
+              "type": "number",
+              "x-ms-content-hint": "NUMBER",
+              "x-ms-dynamically-added": true
+            },
+            "accountingtypes": {
+              "title": "AccountingTypes",
+              "description": "Allowed accounting types as 'id - description' separated by '; '",
+              "type": "string",
+              "x-ms-content-hint": "TEXT",
+              "x-ms-dynamically-added": true
+            },
+            "accountingtypeids": {
+              "title": "AccountingTypeIds",
+              "description": "Allowed accounting type ids separated by ','",
+              "type": "string",
+              "x-ms-content-hint": "TEXT",
+              "x-ms-dynamically-added": true
+            }
+          },
+          "additionalProperties": {}
+        },
+        "statusCode": 200,
+        "body": {
+          "accountingtypecount": "@length(body('Filtra_tipi'))",
+          "accountingtypes": "@{join(body('Seleziona_tipi'), '; ')}",
+          "accountingtypeids": "@{join(body('Seleziona_id'), ',')}"
+        }
+      },
+      "runAfter": {
+        "Seleziona_id": [
+          "Succeeded"
+        ]
+      }
+    }
+  },
+  "runAfter": {}
+}

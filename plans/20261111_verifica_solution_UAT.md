@@ -124,9 +124,11 @@ Questo chiude anche la vecchia questione dei "flussi scollegati": i sei ci sono 
 sono nella solution.
 
 > **Rettifica del 10/12/2026:** essere nella solution non vuol dire essere agganciati.
-> L'inventario dello stesso giorno (`20261111_inventario_solution.md`) mostra che Item Purchase
-> History non è registrato su nessun agente e Check Vendor solo verso RDA Creation Assistant (Off).
-> La questione dei flussi scollegati quindi **non** è chiusa.
+> L'inventario dello stesso giorno (`20261111_inventario_solution.md`) mostrava Item Purchase
+> History non registrato su nessun agente e Check Vendor solo verso RDA Creation Assistant (Off).
+> La questione dei flussi scollegati **non era chiusa all'11/11**. Item Purchase History è stato
+> poi agganciato e risponde da F&O (prove del 09/12,
+> `20261209_misura_tempi_risposta.md`); su Check Vendor il punto resta aperto.
 
 ---
 

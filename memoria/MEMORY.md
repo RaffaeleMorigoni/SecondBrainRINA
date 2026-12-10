@@ -16,8 +16,8 @@
 - [Espressioni Power Automate: l'editor fx non salva](power-automate-espressioni-non-si-salvano.md) — scriverle a mano nel campo con la @, poi Save draft + reload + Publish
 - [Sentinella #none# nei filtri](rina-sentinella-none-filtri.md) — rompeva le ricerche da codice vecchio: ora ZZNONEZZ, restano i 4 Lista prodotti
 - [Loop sulla contabilizzazione dei servizi](rina-loop-contabilizzazione-servizi.md) — InfiniteLoopDetected riprodotto: il figlio non chiude il turno e il padre ridelega
-- [Flusso storico acquisti](rina-flusso-storico-acquisti.md) — capitolo 2 del BRD: stato di costruzione, cosa manca
-- [Flussi scollegati dall'agente](rina-flussi-scollegati-dall-agente.md) — ricollegati il 07/10 sullo standalone; all'11/11 Item Purchase History non e' su nessun agente
+- [Flusso storico acquisti](rina-flusso-storico-acquisti.md) — capitolo 2 del BRD: funzionante da F&O dal 09/12, quattro cause corrette
+- [Flussi scollegati dall'agente](rina-flussi-scollegati-dall-agente.md) — ricollegati il 07/10; il buco dell'11/11 su Item Purchase History e' chiuso: a dicembre risponde da F&O
 - [UPN non email](rina-upn-non-email.md) — gli strumenti vogliono User.PrincipalName: con User.Email la catena F&O si rompe in silenzio
 - [Descrizioni degli strumenti: cosa reggono](rina-descrizioni-strumenti-limiti.md) — governano lo strumento, non l'orchestrazione; limite 1024 caratteri troncati in silenzio
 - [Istruzioni: limite 8000 che tronca in silenzio](copilot-studio-istruzioni-limite-8000.md) — vale per l'orchestratore (caratteri + newline); il limite del figlio a 29.550 non e' documentato
@@ -61,4 +61,5 @@
 - [Onsite: elencava tutto perche glielo dicevamo](rina-onsite-elenca-tutto.md) — i codici venivano dalla ricerca, non inventati: era "all items". Risolto, ma la rosa si e ristretta
 - [Rilascio: il padre non si pacchettizza](rina-rilascio-padre-managed.md) — managed di Microsoft con unmanaged layer Active: la solution porta solo figlio e flussi
 - [Timeout di Search Items](rina-timeout-search-items.md) — soglia del client non nota (riuscite fino a 1m16s); il tetto di 2 minuti e' di Express mode
-- [Tre agenti con nomi simili](rina-tre-agenti.md) — orchestratore 679d8694, figlio connesso b4a1f29d (F&O), standalone dfd051a3 (suite): dire sempre quale si tocca
+- [Search Items era intestato al padre](rina-search-items-padre.md) — causa dei feedback tester del 12/11, corretta il 17/11; controllare sempre a quale agente è intestato lo strumento
+- [Tre agenti con nomi simili](rina-tre-agenti.md) — tre id in gioco (679d8694, b4a1f29d, dfd051a3): dire sempre quale si tocca, ma l'attribuzione dei ruoli e' da riverificare

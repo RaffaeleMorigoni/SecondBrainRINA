@@ -75,11 +75,16 @@ Prima del go-live: una verifica di provenienza (codici in risposta contro output
 
 ### 1.8 Quale agente si collauda — da chiarire
 
-La suite da 50 casi gira sullo **standalone** `dfd051a3`, mentre in F&O risponde
-l'orchestratore con l'agente connesso `b4a1f29d`, l'unico che va in solution
-(`memoria/rina-tre-agenti.md`). Nel test inoltre `CompanyId` arriva vuoto e il flusso ripiega
-sulla società predefinita. **La suite non è il collaudo del percorso di produzione**: i passi 3 e
-15 vanno fatti anche in F&O, con i casi canonici, e va deciso che cosa fare dello standalone.
+La suite da 50 casi gira su `dfd051a3`, e nel pannello di test `CompanyId` arriva vuoto, così il
+flusso ripiega sulla società predefinita. **Quindi la suite non è il collaudo del percorso di
+produzione**: i passi 3 e 15 vanno fatti anche in F&O, con i casi canonici — come si è fatto il
+09/12 con la batteria delle 33 domande (`plans/20261209_report_batteria_33_fo.md`).
+
+*Attenzione (10/12):* l'attribuzione dei ruoli fra `dfd051a3` e `b4a1f29d` in
+`memoria/rina-tre-agenti.md` **non è verificata** e le prove di dicembre la contraddicono (le
+domande in F&O hanno fatto partire i flussi agganciati a `dfd051a3`). Prima di decidere che cosa
+portare in produzione, aprire la lista Tools dell'orchestratore e stabilire quale id risponde
+davvero in F&O.
 
 ### 1.9 Express mode — decidere prima, non riattivare per default
 
@@ -90,9 +95,13 @@ impone un tetto di **2 minuti netti** (ricerca ampia TimedOut a 02:00 con Expres
 
 ### 1.10 Strumenti in solution ma non registrati
 
-All'11/11 `RINA - Item Purchase History` è nella solution e acceso ma **non è registrato su nessun
-agente**; `Check Vendor` lo è solo verso RDA Creation Assistant, che è spento. Search Items è
+All'11/11 `RINA - Item Purchase History` era nella solution e acceso ma **non registrato su nessun
+agente**; `Check Vendor` solo verso RDA Creation Assistant, che è spento. Search Items è
 registrato quattro volte con stati incoerenti (`plans/20261111_inventario_solution.md`).
+Due di queste voci sono state sistemate dopo: i due interruttori di Search Items sono stati
+invertiti il **17/11** (`memoria/rina-search-items-padre.md`) e Item Purchase History **risponde
+da F&O** nelle prove del 09/12 (`plans/20261209_misura_tempi_risposta.md`). Resta da rifare il
+censimento aggiornato delle registrazioni: quello dell'11/11 non è più lo stato attuale.
 Decidere quali registrazioni portare in prod e scriverle nella baseline: in produzione si
 ricreano a mano.
 

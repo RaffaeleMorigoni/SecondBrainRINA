@@ -253,3 +253,23 @@ dichiara spontaneamente in fondo alla risposta, il che e' corretto ma va spiegat
   per questo.
 - **All'11/11 il flusso non e' registrato su nessun agente** (`plans/20261111_inventario_solution.md`):
   in F&O il capitolo 2 del BRD non e' raggiungibile, anche se il flusso e' nella solution e acceso.
+
+## Controrettifica del 10/12/2026 (sessione di dicembre): il flusso risponde da F&O
+
+La nota qui sopra viene da un audit fatto su un checkout fermo a meta' novembre e **non vale
+come stato attuale**:
+
+- **Il flusso e' raggiungibile da F&O.** Il 09/12/2026 le domande scritte nel pannello Copilot
+  di F&O con l'utenza di Chiara (`C_110910`, societa' RSSE) hanno generato run reali di
+  `RINA - Item Purchase History`: `08584047937293751255530610865CU17` (47s),
+  `08584047882893253655392818532CU11` (1m04s), `08584047788394467031685738596CU20` (9s).
+  Vedi `plans/20261209_misura_tempi_risposta.md`. Il capitolo 2 del BRD **e' raggiungibile**:
+  la registrazione e' stata fatta fra l'11/11 e dicembre.
+- **La risoluzione utente funziona.** In quelle run `Lista utente` ha restituito l'utenza e il
+  ramo `USER_NOT_RESOLVED` non e' mai scattato. Quindi `UserEmail` non e' un difetto aperto:
+  prima di toccarlo, leggere il valore registrato oggi sullo strumento.
+- **Le quattro cause corrette a dicembre** erano altre: `dataAreaId` dalla societa' predefinita
+  invece che dalla sessione (risolto col parametro `CompanyId` -> `text_2`), `cross-company`
+  mancante sul connettore, `text_2` `required` che dava HTTP 400 `FlowActionBadRequest`, e
+  `trim(null)` risolto con `coalesce(..., '')`. Vedi
+  `plans/20261207_diagnosi_item_purchase_history.md` e i commit del 08-09/12.

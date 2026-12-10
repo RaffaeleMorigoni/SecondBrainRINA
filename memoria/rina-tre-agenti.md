@@ -29,3 +29,21 @@ Ricostruito il 10/12/2026 dall'audit del repo. Nell'ambiente `rina-uat-clm` gli 
 **How to apply:** in ogni nota, piano o rollback indicare l'id dell'agente toccato. Prima del
 rilascio decidere che cosa fare dello standalone (allinearlo o ritirarlo) e spostare la suite sul
 percorso reale. Collegato a [[rina-rilascio-padre-managed]].
+
+## Controrettifica del 10/12/2026 (sessione di dicembre): l'attribuzione dei ruoli non e' dimostrata
+
+La tabella sopra e' ricostruita dall'inventario dell'11/11, che **non contiene affatto** Item
+Purchase History fra le 11 registrazioni: non puo' quindi stabilire chi risponde in F&O. Due
+fatti la contraddicono:
+
+- Tutto il lavoro di dicembre (quattro correzioni al flusso, batteria delle 33 domande con 26 OK,
+  misura dei tempi) e' stato fatto sull'agente `dfd051a3`, e le prove sono state **eseguite dal
+  pannello Copilot di F&O**: le domande in F&O hanno fatto partire i flussi agganciati a
+  `dfd051a3`. O i ruoli di `dfd051a3` e `b4a1f29d` sono invertiti, o i due nomi uguali sono lo
+  stesso agente visto da due pagine diverse.
+- La riga "la ricerca oggi la esegue il padre" e' superata dal 17/11
+  ([[rina-search-items-padre]]).
+
+**Non usare questa tabella per decidere dove intervenire** finche' non e' verificata in Copilot
+Studio, aprendo la lista Tools dell'orchestratore e confrontando i bot id. La regola utile
+resta una sola: scrivere sempre su quale id si sta lavorando.

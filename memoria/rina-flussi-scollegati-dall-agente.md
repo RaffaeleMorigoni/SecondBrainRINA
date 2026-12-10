@@ -71,3 +71,16 @@ usare lo strumento.
   solo Search Items (Off), Get Item Accounting Types, Category Ledger Accounts e l'MCP.
   Check Vendor e' registrato solo verso RDA Creation Assistant (spento), **Item Purchase History
   su nessun agente**.
+
+## Controrettifica del 10/12/2026 (sessione di dicembre)
+
+La "Stato all'11/11" qui sopra e' uno **snapshot di novembre**, non il presente:
+
+- **Item Purchase History e' agganciato e risponde da F&O** (tre run del 09/12 in
+  `plans/20261209_misura_tempi_risposta.md`). Il buco e' chiuso.
+- **Search Items verso il figlio non e' piu' Off:** i due interruttori sono stati invertiti il
+  17/11, vedi [[rina-search-items-padre]]. La ricerca la fa il figlio, non il padre.
+- `UserEmail`: nelle run di dicembre l'utenza viene risolta, vedi la controrettifica in
+  [[rina-flusso-storico-acquisti]].
+
+**Regola che resta valida:** prima di fidarsi di una tabella di registrazioni, guardarne la data.

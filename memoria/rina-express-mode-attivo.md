@@ -48,3 +48,11 @@ cioe' del rischio gia' documentato il 15/10.
 decidere con una misura ripetuta (almeno tre run per lato, stessa domanda, ricerca ampia
 compresa) se tenerlo. Finche' non e' deciso, **non riattivarlo in produzione** (la guida di
 rilascio del 11/11 lo prevedeva: corretta il 10/12).
+
+**Dato del 06/12/2026 (una tessera della verifica richiesta qui sopra):** su
+`RINA - Item Purchase History` l'interruttore Express mode **non compare affatto** nella scheda
+del trigger, che secondo la documentazione Microsoft significa ambiente non ancora abilitato; il
+flusso riporta `Plan: The user who runs the flow`, non un piano Copilot Studio. Vedi
+`plans/20261206_verifica_express_mode.md`. Non vale automaticamente per
+`RINA - Search Items`, che e' il flusso di cui parla questa nota: la verifica va fatta sul suo
+trigger.

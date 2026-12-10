@@ -1,6 +1,6 @@
 ---
 name: rina-utenze-tester-societa
-description: I permessi F&O dei tester non incidono sulle risposte; incide la societa predefinita dell'utenza, e i tester chiave sono su RSPA che e vuota
+description: "I permessi F&O dei tester non incidono sulle risposte; fino al 12/10 incideva la societa predefinita (poi sostituita da dataAreaId della sessione), e i tester chiave sono su RSPA che e vuota"
 metadata:
   type: project
 ---
@@ -80,3 +80,15 @@ Istruzioni a 21034 caratteri. Non e servito il passaggio a "Send specific respon
 [[rina-company-sessione-dataareaid]] deve correggere: la ricerca segue la societa' predefinita,
 non quella selezionata.
 
+## Nota del 10/12/2026 (audit del repo)
+
+- **Superato in parte**: dal 12/10 la ricerca usa la societa' della sessione F&O
+  (`dataAreaId`, [[rina-company-sessione-dataareaid]]), non piu' la predefinita. La predefinita
+  conta ancora come **fallback** quando `CompanyId` arriva vuoto: succede nel pannello di test e
+  nella suite, che quindi cercano sulla predefinita di `C_110912`.
+- **Dato contraddittorio sulla societa' di `C_110912`**: RSSE il 29/09 (dopo il PATCH di prova
+  "ripristinata a RSSE") e il 06/10 ([[rina-flusso-storico-acquisti]]), **RSPA** il 12/10. O il
+  ripristino non era riuscito, o qualcuno l'ha cambiata dopo il 06/10. Da rileggere su
+  `SystemUsers` prima di interpretare una run di test.
+- **Societa' di Emanuela**: qui `EF005` e' RSSE; [[rina-rspa-anagrafica-mmd-vuota]] la cita come
+  tester su RSPA. Vale la tabella di questa nota (verificata via OData il 29/09).

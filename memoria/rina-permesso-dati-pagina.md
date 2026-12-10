@@ -41,3 +41,11 @@ divieti non avevano retto.
 **Ma la run e' finita in `TimedOut` a `00:02:00`** e l'utente ha visto `FlowActionTimedOut`.
 Il difetto si e' spostato dal routing al 2494. Vedi
 [[rina-ricerca-parole-italiano-iniziaper]] e `plans/20261029_2418_afreddo_e_collo_di_bottiglia.md`.
+
+## Nota del 10/12/2026: il 2418 ha piu' cause, non una
+
+Tre note dichiarano ciascuna la "causa vera" del 2418: [[rina-currentuserrequest-non-aggiornato]]
+(input del secondo turno), [[rina-knowledge-compete-con-la-ricerca]] (Excel in Knowledge) e
+[[rina-permesso-dati-pagina]] (ramo libero sui dati di pagina). Sono **concause in sequenza**,
+non alternative: ognuna ha spiegato una parte del sintomo, e la prova a freddo superata e' solo
+quella del 29/10 sul permesso. Leggerle insieme, nell'ordine 21/10 -> 22/10 -> 28-29/10.

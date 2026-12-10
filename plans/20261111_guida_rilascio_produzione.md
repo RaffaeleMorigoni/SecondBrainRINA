@@ -2,6 +2,7 @@
 
 **Data:** 11/11/2026
 **Stato:** guida preparatoria, nessuna operazione eseguita
+**Aggiornata il 10/12/2026** dopo l'audit del repo: aggiunti 1.6-1.10, corretti 1.3, A.2, A.4, A.5, punto 10 e il giudizio finale.
 
 ---
 
@@ -16,6 +17,7 @@ Questo agente **non è un singolo oggetto esportabile**. È composto da cinque s
 | **Istruzioni dell'orchestratore padre** (`Copilot for finance and operations apps`) | **no** | **da ricopiare a mano** |
 | **Knowledge** (Excel codici, guida CAPEX/OPEX) | **no** | **da ricaricare a mano** |
 | Condivisioni agli utenti, modello, Express mode, connection reference | **no** | **da riconfigurare per ambiente** |
+| **Strumenti registrati sul padre** (Search Items con `CompanyId` = `Global.PA_Copilot_ServerForm_UserContext.dataAreaId` e `UserEmail` = `User.PrincipalName`; i due MCP) | **no**: sono configurazione dell'orchestratore | **da ricreare a mano, input compresi** |
 
 L'orchestratore padre è l'agente **di sistema** di F&O: esiste già in ogni ambiente, con le sue istruzioni vuote o di default. Le nostre 7.989 caratteri di istruzioni sono configurazione di *quell'ambiente*, non un artefatto nostro. In produzione vanno riscritte.
 
@@ -41,7 +43,7 @@ Le parole chiave con cui l'agente interroga l'anagrafica cambiano a ogni esecuzi
 
 L'agente gira su **GPT Chat Latest**. Non è una versione fissata: è un'etichetta che Microsoft fa avanzare. Il 30 ottobre GPT-5.5 Chat è stato ritirato con preavviso breve e abbiamo dovuto migrare; **succederà di nuovo**, e in produzione significa che il comportamento dell'agente può cambiare in un giorno senza che nessuno abbia toccato niente.
 
-Non è evitabile (non ci sono modelli pinnati a disposizione). Va messo a contratto come rischio noto, con un presidio: rilanciare la suite di regressione dopo ogni avviso di ritiro modello.
+Non è del tutto evitabile. Esistono opzioni a versione fissa (il 30/10 sono stati provati GPT-5 Chat e Claude Sonnet 4.6), ma l'unica col formato giusto è risultata Chat Latest: la scelta è un compromesso, non un obbligo, e va rivalutata prima del go-live. Va messo a contratto come rischio noto, con un presidio: rilanciare la suite di regressione dopo ogni avviso di ritiro modello.
 
 ### 1.4 Selettività dopo il fix onsite — aspettare il riscontro
 
@@ -52,6 +54,47 @@ Il fix del 10/11 ha reso l'agente più selettivo: la domanda sulla manutenzione 
 - Domanda in una lingua con interfaccia F&O in inglese: può rispondere in inglese.
 - Ricerca per parole in francese: intermittente.
 - Società con solo codici legacy (RCSM, RSPA): l'agente non trova codici MMD nuovi perché **non ci sono**. Non è un difetto suo.
+
+### 1.6 I due server MCP — bloccante (aggiunto il 10/12)
+
+`MCP Dynamics 365 ERP Procurement & MMD` e `MCP Dynamics 365 ERP RDA` risultano **On**
+all'11/11. Non ereditano le credenziali dell'autore: quando l'orchestratore li sceglie, l'utente
+riceve la card *"Open connection manager to verify your credentials"* e non ottiene risposta
+(caso reale del 28/10, sessione registrata come *Resolved*). Non servono a nessuna funzione e
+scavalcano flussi, traduzioni e filtro società. **Decisione nostra: spegnerli** (o connetterli
+consapevolmente) prima del go-live. Vedi `memoria/rina-mcp-dynamics-solo-nel-test.md`.
+
+### 1.7 Codici mostrati che non vengono dalla ricerca — da chiudere o dichiarare
+
+Il difetto aperto più grave al 03/11 (`plans/20261103_punto_esatto.md`, punto C.1): quando la
+ricerca torna vuota l'agente può rispondere con codici presi da Knowledge o dal modello, in un
+formato impeccabile. Il fix del 10/11 (*"only the items that answer the request… If none of them
+fits, say so"*) va nella direzione giusta ma non è stato verificato su questo caso.
+Prima del go-live: una verifica di provenienza (codici in risposta contro output delle
+`Lista prodotti`) su almeno tre casi. Se resta aperto, va nel verbale come limite noto.
+
+### 1.8 Quale agente si collauda — da chiarire
+
+La suite da 50 casi gira sullo **standalone** `dfd051a3`, mentre in F&O risponde
+l'orchestratore con l'agente connesso `b4a1f29d`, l'unico che va in solution
+(`memoria/rina-tre-agenti.md`). Nel test inoltre `CompanyId` arriva vuoto e il flusso ripiega
+sulla società predefinita. **La suite non è il collaudo del percorso di produzione**: i passi 3 e
+15 vanno fatti anche in F&O, con i casi canonici, e va deciso che cosa fare dello standalone.
+
+### 1.9 Express mode — decidere prima, non riattivare per default
+
+Le note si contraddicono (`memoria/rina-express-mode-attivo.md`): il 15/10 è stato spento perché
+impone un tetto di **2 minuti netti** (ricerca ampia TimedOut a 02:00 con Express, 00:51 senza), il
+21/10 risulta riattivato, il 29/10 una run è andata in TimedOut a 00:02:00. Misurare con e senza
+(tre run per lato, ricerca ampia compresa) e scrivere l'esito nella baseline.
+
+### 1.10 Strumenti in solution ma non registrati
+
+All'11/11 `RINA - Item Purchase History` è nella solution e acceso ma **non è registrato su nessun
+agente**; `Check Vendor` lo è solo verso RDA Creation Assistant, che è spento. Search Items è
+registrato quattro volte con stati incoerenti (`plans/20261111_inventario_solution.md`).
+Decidere quali registrazioni portare in prod e scriverle nella baseline: in produzione si
+ricreano a mano.
 
 ---
 
@@ -73,10 +116,11 @@ Questi sono i veri fallimenti silenziosi: tutto si installa, niente funziona, e 
 ### Fase A — preparazione (giorni prima)
 
 1. **Congelare UAT.** Dal momento in cui si fa l'export, nessuna modifica in UAT: ogni ritocco successivo è una divergenza da riportare a mano.
-2. **Baseline documentata.** Snapshot di: istruzioni del padre (testo integrale), istruzioni del figlio, descrizioni di tutti gli strumenti e del trigger, elenco knowledge, modello selezionato, stato Express mode. Questo è l'unico modo per ricostruire la configurazione manuale senza dimenticare pezzi.
+2. **Baseline documentata.** Snapshot di: istruzioni del padre (testo integrale), istruzioni del figlio, descrizioni di tutti gli strumenti e del trigger, **registrazioni degli strumenti con destinatario, stato e valori degli input**, descrizione del connected agent, elenco knowledge con l'agente su cui stanno, modello selezionato, stato Express mode. Questo è l'unico modo per ricostruire la configurazione manuale senza dimenticare pezzi.
+   **Attenzione (10/12):** nel repo oggi non c'è una copia integrale aggiornata. L'ultima del padre è del 28/10 (`plans/backup/20261028_istruzioni_padre_PRIMA_fix_invocazione.txt`) e non è fedele all'editor: 8.030 caratteri nel file contro 7.775 dichiarati, per apostrofi e accenti resi dalla pagina. Incollarla in prod rischierebbe il troncamento silenzioso. Quella del figlio è del 21/10 (29.009 contro 29.550). Lo snapshot va preso **copiando dall'editor**, con il conteggio dell'editor annotato, e versionato in `plans/backup/`. Già che ci sei: nel padre il blocco `PROCUREMENT RESULTS` è attaccato al precedente senza a capo (`…before or after it.PROCUREMENT RESULTS`).
 3. **Suite di regressione eseguita in UAT** e esiti registrati: è il metro di confronto, altrimenti in prod non sai distinguere un difetto nuovo da uno preesistente.
-4. **Solution.** Verificare che agente figlio e flussi siano in una solution *unmanaged* dedicata (non in Default). Se sono in Default — probabile — vanno aggiunti a una solution nuova prima di poter esportare.
-5. **Connection reference.** Censire le connessioni usate dai flussi e decidere **con quale utenza di servizio** gireranno in produzione. Questa è una decisione da prendere con RINA, non da noi: in UAT girano sull'utenza `C_110912`, in prod serve un'utenza di servizio dedicata con i permessi F&O corretti e una password che non scade.
+4. **Solution.** Esiste già: *Dynamics 365 F&O Procurement Expert*, unmanaged, publisher HUDi, versione 1.0.0.2 (`plans/20261111_verifica_solution_UAT.md`). Va **ripulita** prima dell'export: contiene l'orchestratore managed di Microsoft e due connection reference `msdyn_fnocopilot`, che in prod andrebbero a toccare l'app Microsoft. Aprire lo zip 1.0.0.2 per capire se l'export porta con sé le istruzioni del padre.
+5. **Connection reference.** Tenere solo le nostre (le due `msdyn_fnocopilot` non vanno portate). Censire le connessioni usate dai flussi e decidere **con quale utenza di servizio** gireranno in produzione. Questa è una decisione da prendere con RINA, non da noi: in UAT girano sull'utenza `C_110912`, in prod serve un'utenza di servizio dedicata con i permessi F&O corretti e una password che non scade.
 
 ### Fase B — rilascio
 
@@ -84,7 +128,8 @@ Questi sono i veri fallimenti silenziosi: tutto si installa, niente funziona, e 
 7. Import in produzione. Durante l'import si mappano le connection reference sulle connessioni di prod (create prima, al punto 5).
 8. **Riscrittura delle istruzioni dell'orchestratore padre** in prod, dalla baseline. Attenzione: incollare, poi **rileggere l'ultimo blocco** per verificare che non sia stato troncato.
 9. **Ricaricamento della knowledge.** Verificare che risultino *Ready* (non basta caricarle: devono completare l'indicizzazione).
-10. **Selezione del modello** e **Express mode** da riattivare: sono per ambiente e non seguono la solution.
+10. **Selezione del modello** e **Express mode** secondo la decisione del punto 1.9 (non riattivarlo per default): sono per ambiente e non seguono la solution.
+10-bis. **Strumenti sul padre**: ricreare la registrazione di Search Items sull'orchestratore con `CompanyId` = `Global.PA_Copilot_ServerForm_UserContext.dataAreaId` e `UserEmail` = `User.PrincipalName` (si trova cercando "Principal", non "User."), con la descrizione della baseline. Verificare dalla lista Tools **del padre** che non resti accesa anche la registrazione verso il figlio, altrimenti si perde la società. MCP spenti (punto 1.6).
 11. **Verifica delle variabili globali** lingua: devono esistere e comportarsi come in UAT.
 12. **Publish.**
 
@@ -132,4 +177,4 @@ Da decidere **prima**, non durante.
 
 ## 7. Il mio giudizio in una riga
 
-Tecnicamente si può rilasciare. **Non lo farei prima di aver fatto tre cose:** liberato spazio nelle istruzioni del padre (1.1), ricevuto il riscontro dei tester sulla selettività (1.4), e verificato i prerequisiti sui dati di produzione (sezione 2). Sono giorni, non settimane. Senza la prima, il primo difetto post-go-live non è correggibile.
+Tecnicamente si può rilasciare. **Non lo farei prima di aver fatto queste cose:** liberato spazio nelle istruzioni del padre (1.1), spento o connesso gli MCP (1.6), preso dall'editor uno snapshot integrale e fedele di padre, figlio e strumenti (A.2), ricevuto il riscontro dei tester sulla selettività (1.4), e verificato i prerequisiti sui dati di produzione (sezione 2). Sono giorni, non settimane. Senza la prima, il primo difetto post-go-live non è correggibile; senza lo snapshot, non c'è rollback.

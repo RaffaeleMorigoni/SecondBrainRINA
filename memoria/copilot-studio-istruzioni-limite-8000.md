@@ -19,3 +19,11 @@ Il campo **Instructions** dell'agente Copilot Studio ha un limite di **8.000**, 
 - L'editor e' virtualizzato: `innerText` e il TreeWalker possono restituire meno di quello che c'e'. Verificare sempre dopo il salvataggio, scrollando fino in fondo alla card Instructions, che la coda finale sia ancora li'.
 
 Verificare la coda e' il controllo piu' economico: se l'ultima riga del FINAL CHECK non c'e' piu', il salvataggio ha tagliato. Vedi [[rina-suite-regressione]] e [[copilot-studio-browser-quirks]].
+
+## Nota del 10/12/2026: a quale agente si applica
+
+Il limite di 8.000 e' misurato sulle istruzioni dell'**orchestratore** `Copilot for finance and
+operations apps` (`679d8694`), oggi a **7.989 / 8.000**. L'agente connesso `b4a1f29d` ha
+istruzioni da **29.550** caratteri, e le modifiche a posizione ~13.200 hanno avuto effetto: per
+lui il limite non e' questo. **Il limite reale del figlio e il suo margine non sono documentati**:
+da verificare (coda delle istruzioni presente dopo il salvataggio) prima della prossima modifica.

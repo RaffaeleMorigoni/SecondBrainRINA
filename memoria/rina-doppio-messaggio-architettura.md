@@ -1,6 +1,6 @@
 ---
 name: rina-doppio-messaggio-architettura
-description: Il doppio messaggio e la label MMD mancante si risolvono nel Response formatting dell'orchestratore, non nelle istruzioni del figlio
+description: "Doppio messaggio e label MMD mancante: risolti il 09/10 nel Response formatting dell'orchestratore, RIAPERTI il 15/10 dopo lo spostamento della ricerca sul padre"
 metadata:
   type: project
 ---
@@ -31,3 +31,6 @@ e' tornato: "MMD per manutenzione degli edifici..." in F&O produce **due blocchi
 separati**, uno per articolo, piu' un terzo paragrafo di commento. Il task DevOps 2333 era stato
 messo a Done il 09/10 e va riaperto.
 
+**Nota del 10/12/2026:** i task 2313 e 2333 erano stati portati a Done da noi il 09/10, contro la
+regola di [[rina-devops-significato-stati]] (Done lo mette il business). Il 2333 andava riaperto
+il 15/10: verificarne lo stato su DevOps.

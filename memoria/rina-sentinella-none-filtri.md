@@ -73,3 +73,5 @@ Punto di ripristino: `scratchpad/ROLLBACK_search_items_seleziona_categorie.md`.
 Due tentativi di chiudere il difetto dalle istruzioni erano falliti; una riga nel flusso l'ha
 chiuso al primo colpo. Quando il dato sbagliato e' *costruito* da un'azione del flusso, cercarlo
 nelle istruzioni e' tempo perso.
+
+**Nota del 10/12/2026:** i file `scratchpad/ROLLBACK_*` citati qui **non sono nel repo** (scratchpad di sessione, persi). Il punto di ripristino reale e' la cronologia versioni del flusso in Power Automate.

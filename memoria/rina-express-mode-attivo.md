@@ -1,6 +1,6 @@
 ---
 name: rina-express-mode-attivo
-description: "Dal 21/10/2026 Express mode e' attivo sul flusso RINA - Search Items: taglia ~23s ma consuma capacita'"
+description: "Express mode su RINA - Search Items: storia contraddittoria (acceso, spento il 15/10, riacceso il 21/10) e tetto rigido di 2 minuti - stato attuale da verificare"
 metadata:
   node_type: memory
   type: project
@@ -27,3 +27,24 @@ chiaro prima che qualcuno la scopra in bolletta.
 **Non e' la soluzione definitiva.** 1m16s resta vicino al limite che si vede scattare intorno a
 1m40s. Il collo di bottiglia vero resta il connettore: vedi
 [[rina-search-items-query-sequenziali]] e [[rina-timeout-search-items]].
+
+## RETTIFICA del 10/12/2026 (audit del repo): questa nota contraddice altre due
+
+Le memorie raccontano tre storie incompatibili:
+
+| data | fonte | cosa dice |
+|---|---|---|
+| 06/10 | [[rina-loop-contabilizzazione-servizi]] | il flusso e' **gia'** in Express mode |
+| 15/10 | [[rina-search-items-query-sequenziali]] | Express mode impone un tetto di **2 minuti netti**; ricerca ampia TimedOut a 02:00 con Express, 00:51 Succeeded senza. **Disattivato. "Non riattivarlo."** |
+| 19/10 | [[rina-timeout-search-items]] | "non attivabile, serve una licenza" |
+| 21/10 | questa nota | "si e' attivato davvero", -23s |
+| 29/10 | [[rina-ricerca-parole-italiano-iniziaper]] | run in **TimedOut a 00:02:00**, "tetto di Express mode" |
+
+Il guadagno di 23s del 21/10 e' misurato su **una** coppia di run, mentre il 15/10 la misura
+diceva il contrario. Il TimedOut a 2:00 esatti del 29/10 e' la firma del tetto di Express mode,
+cioe' del rischio gia' documentato il 15/10.
+
+**Da fare prima di toccare altro:** verificare in Power Automate se oggi il toggle e' ON, e
+decidere con una misura ripetuta (almeno tre run per lato, stessa domanda, ricerca ampia
+compresa) se tenerlo. Finche' non e' deciso, **non riattivarlo in produzione** (la guida di
+rilascio del 11/11 lo prevedeva: corretta il 10/12).

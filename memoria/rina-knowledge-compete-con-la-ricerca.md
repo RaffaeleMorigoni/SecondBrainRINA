@@ -1,6 +1,6 @@
 ---
 name: rina-knowledge-compete-con-la-ricerca
-description: "I file Excel dei codici in Knowledge facevano rispondere l'agente senza interrogare F&O: causa vera del difetto 2418"
+description: "I file Excel dei codici in Knowledge facevano rispondere l'agente senza interrogare F&O: una delle concause del 2418"
 metadata:
   node_type: memory
   type: project
@@ -55,3 +55,11 @@ server MCP** (vedi [[rina-mcp-dynamics-solo-nel-test]]). In **F&O** pero' l'MCP 
 non viene mai invocato, quindi li' la correzione descritta sopra resta valida e verificata.
 Il peso della Knowledge come fonte alternativa **in F&O** va considerato dimostrato solo dal
 cambiamento di comportamento osservato dopo la modifica, non dal log del pannello di test.
+
+## Nota del 10/12/2026: il 2418 ha piu' cause, non una
+
+Tre note dichiarano ciascuna la "causa vera" del 2418: [[rina-currentuserrequest-non-aggiornato]]
+(input del secondo turno), [[rina-knowledge-compete-con-la-ricerca]] (Excel in Knowledge) e
+[[rina-permesso-dati-pagina]] (ramo libero sui dati di pagina). Sono **concause in sequenza**,
+non alternative: ognuna ha spiegato una parte del sintomo, e la prova a freddo superata e' solo
+quella del 29/10 sul permesso. Leggerle insieme, nell'ordine 21/10 -> 22/10 -> 28-29/10.

@@ -1,6 +1,6 @@
 ---
 name: rina-timeout-search-items
-description: il timeout client su Search Items scatta intorno ai 60 secondi, non ai 2 minuti
+description: "Timeout di Search Items: la soglia del client non e' stabilita (run riuscite fino a 1m16s); con Express mode c'e' anche il tetto rigido di 2 minuti"
 metadata:
   type: project
 ---
@@ -66,3 +66,15 @@ capacita' dedicata. Il salvataggio viene accettato ma lo stato torna `Disabled`.
 **Come usarlo**: e' una **decisione commerciale di RINA**, da portare al cliente. E' il modo piu'
 efficace e meno invasivo di chiudere il timeout, perche' agisce sulla causa vera senza toccare
 la logica. Non spendere altro tempo a ottimizzare le query.
+
+## RETTIFICA del 10/12/2026 (audit del repo)
+
+1. **La soglia "intorno al minuto" e' smentita dalle misure successive**: 1m16s Succeeded e
+   1m01s Succeeded il 21/10 ([[rina-express-mode-attivo]], [[rina-traduzioni-LE-costano-20s]]),
+   e la stessa nota del 21/10 parla di un limite "intorno a 1m40s". Su RSPA a 1m41s il flusso
+   riesce ma il client molla. Dato onesto: **la soglia del client non e' nota**, sta fra ~1m16s
+   (riuscita) e ~1m40s (fallita). Il tetto di 2 minuti esatti e' un'altra cosa: e' quello di
+   Express mode.
+2. **La sezione "Express mode: non attivabile, serve una licenza" e' superata**: Express mode era
+   gia' attivo il 06/10 e il 15/10, e risulta riattivato il 21/10. Vedi la tabella in
+   [[rina-express-mode-attivo]].

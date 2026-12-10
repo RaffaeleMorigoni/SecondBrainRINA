@@ -6,7 +6,7 @@ metadata:
 ---
 
 Flusso **`RINA - Item Purchase History`**, id `25dfc123-bac1-f111-aaaf-7ced8d12eeda`, creato il
-06/10/2026 con Save As da `RINA - Get Item Accounting Types`. **In bozza, mai pubblicato, non
+06/10/2026 con Save As da `RINA - Get Item Accounting Types`. *(Stato al 06/10 mattina, superato: vedi sotto e la nota del 10/12 in fondo.)* **In bozza, mai pubblicato, non
 collegato all'agente.** Serve il capitolo 2 del BRD: ultimi ordini, fornitore principale, conto
 piu usato.
 
@@ -243,3 +243,13 @@ l'articolo Npassi111 risultano..."), contro la regola che vieta di esporre ident
 vecchia nomenclatura - qui lo ripete perche' l'ha fornito l'utente, ma va deciso se e' accettabile.
 E lo storico comprende **ordini di test** (`TestImpPO3`, `test11111`, `test222222`): l'agente lo
 dichiara spontaneamente in fondo alla risposta, il che e' corretto ma va spiegato a chi guarda.
+
+## Nota del 10/12/2026 (audit del repo): stato reale
+
+- E' stato pubblicato e collegato il 06/10, ma sullo **standalone** `dfd051a3`, non
+  sull'agente connesso `b4a1f29d` che risponde in F&O ([[rina-tre-agenti]]).
+- `UserEmail` = `System.User.Email` e' la causa del ramo `USER_NOT_RESOLVED` visto in chat: va
+  `User.PrincipalName` ([[rina-upn-non-email]]). Il ramo `OK` in chat non e' mai stato visto
+  per questo.
+- **All'11/11 il flusso non e' registrato su nessun agente** (`plans/20261111_inventario_solution.md`):
+  in F&O il capitolo 2 del BRD non e' raggiungibile, anche se il flusso e' nella solution e acceso.

@@ -103,3 +103,5 @@ Misure sulla stessa ricerca ampia "articoli per il laboratorio":
 Express mode non stava accelerando nulla: il caso di regressione girava in 01:09 con Express
 e la ricerca ampia in 00:51 senza. **Non riattivarlo.** Vedi [[rina-suite-regressione]]: i
 tempi sono cambiati, la suite va rilanciata.
+
+**Nota del 10/12/2026:** i file `scratchpad/ROLLBACK_*` citati qui **non sono nel repo** (scratchpad di sessione, persi). Il punto di ripristino reale e' la cronologia versioni del flusso in Power Automate.

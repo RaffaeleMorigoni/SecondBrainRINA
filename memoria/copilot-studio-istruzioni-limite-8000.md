@@ -27,3 +27,14 @@ operations apps` (`679d8694`), oggi a **7.989 / 8.000**. L'agente connesso `b4a1
 istruzioni da **29.550** caratteri, e le modifiche a posizione ~13.200 hanno avuto effetto: per
 lui il limite non e' questo. **Il limite reale del figlio e il suo margine non sono documentati**:
 da verificare (coda delle istruzioni presente dopo il salvataggio) prima della prossima modifica.
+
+## 04/12/2026 - un conteggio che non torna (aggiunto il 10/12)
+
+La formula `caratteri + newline` (fine riga contati come CRLF) e' confermata il 04/12
+(`plans/20261204_istruzioni_secondo_giro.md`: due troncamenti in un giorno per averla
+dimenticata). Ma lo stesso giorno `plans/20261204_correzione_due_difetti_q10.md` riporta per
+**DOPO6** il contatore dell'editor a **7.966/8.000**, mentre il file
+`plans/backup/20261204_istruzioni_agente_DOPO6_PROPOSTA.txt` ha 7.967 caratteri e 131 a capo,
+cioe' **8.098** con la formula. O il file non e' il testo dell'editor, o il testo salvato e'
+troncato. DOPO6 risulta **salvato e non pubblicato**: prima di pubblicare, controllare che la
+coda ci sia.

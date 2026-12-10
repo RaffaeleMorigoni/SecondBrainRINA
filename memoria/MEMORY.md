@@ -8,10 +8,10 @@
 - [Search Items: etichette disponibilita](rina-search-items-etichette-disponibilita.md) — due liste (disponibile / da richiedere) e il tranello del parametro Cross Company
 - [Tassonomia nuova senza descrizioni](rina-tassonomia-nuova-senza-descrizioni.md) — 591 categorie nuove esistono ma sono mute: la ricerca trova solo le legacy
 - [Test di regressione: manutenzione attrezzature](rina-test-regressione-manutenzione.md) — il caso da rilanciare dopo ogni modifica alle istruzioni
-- [Utenze tester e societa](rina-utenze-tester-societa.md) — i permessi non contano; la predefinita conta solo come fallback dal 12/10. Roberto ed Enrico sono su RSPA, che e vuota
+- [Utenze tester e societa](rina-utenze-tester-societa.md) — dal 27/11 i permessi contano (run-only user); la predefinita conta solo come fallback dal 12/10. Roberto ed Enrico sono su RSPA, che e vuota
 - [Suite di regressione](rina-suite-regressione.md) — i casi da rilanciare dopo ogni modifica o aggiornamento, con gli attesi
 - [Mapping vecchio-nuovo: e' knowledge, non somiglianza](rina-knowledge-mapping-oldnew.md) — guardare la scheda Knowledge prima di dire che un dato manca
-- [DLP sulle knowledge: rientrato](rina-dlp-knowledge-bloccata.md) — dal 07/10 sono Ready: non usarlo piu per spiegare i fallimenti da codice vecchio
+- [DLP: knowledge rientrato, flussi no](rina-dlp-knowledge-bloccata.md) — knowledge Ready dal 07/10; il DLP e' tornato il 18-27/11 sui flussi con credenziali dell'utente finale
 - [Doppio messaggio: risolto e poi riaperto](rina-doppio-messaggio-architettura.md) — risolto il 09/10 nel Response formatting del padre, riaperto il 15/10 con la ricerca sul padre
 - [Espressioni Power Automate: l'editor fx non salva](power-automate-espressioni-non-si-salvano.md) — scriverle a mano nel campo con la @, poi Save draft + reload + Publish
 - [Sentinella #none# nei filtri](rina-sentinella-none-filtri.md) — rompeva le ricerche da codice vecchio: ora ZZNONEZZ, restano i 4 Lista prodotti
@@ -42,8 +42,8 @@
 - [Commenti DevOps: corti e in prima persona](rina-stile-commenti-devops.md) — niente tabelle ne' relazioni: il dettaglio sta nei file di plans/, non sul task
 - [La Knowledge compete con la ricerca](rina-knowledge-compete-con-la-ricerca.md) — gli Excel dei codici facevano rispondere senza interrogare F&O: una delle concause del 2418
 - [Il secondo turno riceve la domanda del primo](rina-currentuserrequest-non-aggiornato.md) — CurrentUserRequest e' AI-filled e non si aggiorna: causa del 2418 e della lingua persa sul follow-up
-- [Il server MCP vive solo nel pannello di test](rina-mcp-dynamics-solo-nel-test.md) — sola lettura e Not connected: in F&O non viene mai usato, ma falsa i test
-- [Cambio modello fatto: GPT Chat Latest](rina-ritiro-gpt55-30-ottobre.md) — provati tre modelli: e' l'unico col formato giusto, ma perde il filo al secondo turno
+- [Il server MCP: spento il 18/11](rina-mcp-dynamics-solo-nel-test.md) — Not connected, bloccava gli utenti con la richiesta di connessione; resta On quello verso RDA Creation
+- [Modello: GPT Chat Latest](rina-ritiro-gpt55-30-ottobre.md) — scelto il 30/10; il 04/12 solo dfd051a3 su Nov 2026, il padre risulta su Oct 2026 che si ritira il 23/12
 - [Monitoring: dove guardare davvero](rina-monitoring-sessioni-dove-guardare.md) — Analytics > Sessions, non Activity: e l'esito "Resolved" puo' nascondere una sessione fallita
 - [Accesso all'agente vs accesso a F&O](rina-accesso-agente-vs-ambiente.md) — due autorizzazioni distinte: senza la condivisione in Copilot Studio esce "You don't have access to talk to this bot"
 - [Condividere l'agente: omonimie e picker](rina-condivisione-agente-omonimie.md) — il campo cerca solo per nome proprio, e di Joao Vitor ce ne sono tre
@@ -63,3 +63,5 @@
 - [Timeout di Search Items](rina-timeout-search-items.md) — soglia del client non nota (riuscite fino a 1m16s); il tetto di 2 minuti e' di Express mode
 - [Search Items era intestato al padre](rina-search-items-padre.md) — causa dei feedback tester del 12/11, corretta il 17/11; controllare sempre a quale agente è intestato lo strumento
 - [Tre agenti con nomi simili](rina-tre-agenti.md) — tre id in gioco (679d8694, b4a1f29d, dfd051a3): dire sempre quale si tocca, ma l'attribuzione dei ruoli e' da riverificare
+- [Flussi con l'utenza dell'utente finale](rina-flussi-utenza-finale-privilegi.md) — dal 27/11 run-only user: servono privilegi F&O e consenso DLP, la suite Evaluation non regge
+- [Metadati OData da 63 MB](rina-metadati-odata-63mb.md) — il costo fisso di 20-29s per azione del connettore: non e' la query, rimisurare in produzione

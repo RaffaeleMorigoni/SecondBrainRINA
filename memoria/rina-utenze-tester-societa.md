@@ -92,3 +92,11 @@ non quella selezionata.
   `SystemUsers` prima di interpretare una run di test.
 - **Societa' di Emanuela**: qui `EF005` e' RSSE; [[rina-rspa-anagrafica-mmd-vuota]] la cita come
   tester su RSPA. Vale la tabella di questa nota (verificata via OData il 29/09).
+
+## Dal 27/11/2026 i permessi dei tester contano (aggiunto il 10/12)
+
+La frase in apertura ("i flussi girano con la connessione dell'autore, i permessi dei tester non
+contano") **non vale piu'**: dal 27/11 i cinque flussi sono su *Provided by run-only user*. Ogni
+lettura arriva a F&O con l'identita' di chi chatta, e chi non ha i privilegi riceve
+`User is not authorized to read view DirPersonUserEntity` / `EcoResProductV2Entity`.
+Vedi [[rina-flussi-utenza-finale-privilegi]].

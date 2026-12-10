@@ -1,6 +1,6 @@
 ---
 name: rina-ritiro-gpt55-30-ottobre
-description: "Cambio fatto il 30/10: provati tre modelli, scelto GPT Chat Latest su entrambi gli agenti - e'l'unico col formato giusto, ma perde il filo al secondo turno"
+description: "Modello: GPT Chat Latest dal 30/10; il 04/12 solo dfd051a3 passato a Nov 2026, il padre risulta su Oct 2026 che si ritira il 23/12"
 metadata:
   type: project
 ---
@@ -86,3 +86,14 @@ confrontare due agenti diversi. E' successo con la tabella dei casi Dafne/Alba
 
 **Regola**: prima di aprire un difetto da una segnalazione, controllare **se e' precedente al
 cambio di modello**. La data di ritiro da tenere a mente e' il **30/10/2026**.
+
+## 04/12/2026 - cambiato solo lo standalone (aggiunto il 10/12)
+
+`GPT Chat Latest (Oct 2026)` va in ritiro il **23/12/2026**. Il 04/12 e' stato portato a
+`GPT Chat Latest (Nov 2026)` **solo** l'agente `dfd051a3`
+(`plans/20261204_cambio_modello_agente.md`). La baseline del padre `679d8694` del 17/11
+(`agent/20261117_baseline_istruzioni_padre.md`) lo dava su **Oct 2026**, e nel repo non c'e'
+traccia di un cambio sul padre. Gli agenti connessi ereditano dal padre.
+
+**Da verificare prima del 23/12:** il modello del padre. Se e' ancora Oct 2026, alla scadenza
+lo cambiera' Microsoft, con lo stesso rischio di regressione visto il 30/10.

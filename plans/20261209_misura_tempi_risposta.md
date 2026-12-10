@@ -112,5 +112,6 @@ all'inconsistenza gia' vista sulla ricerca articoli (Q13 del report della batter
 2. La latenza OData di UAT e' instabile di un fattore 40. Prima di promettere
    qualunque SLA va misurata in produzione, dove l'ambiente non e' condiviso.
 3. L'utenza usata non incide: le letture girano sulla connessione del flusso.
+   *(Nota del 10/12: contraddice `20261202_resoconto_test_utenza_non_admin.md`, secondo cui dal 27/11 i flussi sono su* Provided by run-only user *e leggono con l'utenza di chi chatta. Verificare in Power Automate prima di ripeterlo al SAL. Vedi `memoria/rina-flussi-utenza-finale-privilegi.md`.)*
 4. Il problema vero non e' la lentezza ma la non determinismo: stessa domanda,
    risposte diverse e strumenti chiamati o non chiamati.

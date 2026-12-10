@@ -47,3 +47,19 @@ fatti la contraddicono:
 **Non usare questa tabella per decidere dove intervenire** finche' non e' verificata in Copilot
 Studio, aprendo la lista Tools dell'orchestratore e confrontando i bot id. La regola utile
 resta una sola: scrivere sempre su quale id si sta lavorando.
+
+## Nota del 10/12/2026 (ricontrollo sullo stato di dicembre): una prova c'e'
+
+`plans/20261129_flusso_puo_ricavare_societa.md`, **Addendum 4** (29/11 sera), dice in modo
+esplicito che l'agente che risponde in F&O e' la **copia incorporata** nel sidecar
+(`bots/679d8694…/agents/b4a1f29d…`), con istruzioni e tool propri (quattro: MCP Procurement,
+Category Ledger Accounts, Get Item Accounting Types, Search Items) e diversi da quelli dello
+standalone `dfd051a3`, che "non e' nel giro". Il lavoro di dicembre (modello Nov 2026,
+istruzioni a ~7.9k, Item Purchase History, batteria 33) e' su `dfd051a3` e le prove dicono che
+in F&O partono i suoi flussi.
+
+Le due cose sono compatibili solo se fra il 29/11 e il 04/12 il collegamento padre->figlio e'
+stato cambiato, e nel repo non c'e' traccia. **Controllo da fare in Copilot Studio**:
+orchestratore > Agents > figlio Procurement & MMD, leggere l'id e il numero di caratteri delle
+istruzioni (29k = copia incorporata, ~7,9k = standalone). Il risultato decide su quale agente
+vanno le prossime modifiche e quale va in solution.

@@ -26,9 +26,11 @@ Sui tempi quello che ti ho detto resta: nelle cinque ripetizioni non ho visto di
 confronto vero fra Admin e utenza normale non esiste, perche' con l'Admin il pulsante Copilot in
 F&O non compare nemmeno e tutti i test li ho fatti con l'utenza di Chiara.
 
-Mi prendo la verifica: controllo in Power Automate con quale identita' girano davvero le letture
-e ripeto un giro con un'utenza rappresentativa, non amministrativa. Prima del go-live serve
-comunque, perche' e' la condizione in cui lavoreranno i tester.
+L'ho verificato in Power Automate: su Item Purchase History e su Search Items il connettore
+Dynamics e' impostato su "Provided by run-only user", e la spunta per usare la connessione
+dell'autore non c'e'. Quindi e' confermato, legge con la connessione di chi invoca. Quello che
+manca e' un giro di prova con un'utenza rappresentativa, non amministrativa: prima del go-live
+serve comunque, perche' e' la condizione in cui lavoreranno i tester.
 
 Il resto del recap tiene: i ~32 secondi, i due terzi di orchestrazione, e il fatto che il
 problema vero sia la non determinismo e non la velocita'.

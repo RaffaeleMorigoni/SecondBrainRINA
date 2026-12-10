@@ -52,11 +52,15 @@ niente ha impiegato 32 secondi, la stessa che trova un fornitore ne ha impiegati
 Prima di promettere qualunque tempo di risposta va rimisurato in produzione, dove
 l'ambiente non e' condiviso.
 
-Rispondo anche alla domanda diretta di Giorgio sull'utenza Admin: non fa
-differenza, e non potrebbe farla. Le letture girano sulla connessione configurata
-nel flusso, non su quella di chi sta chattando. Tra l'altro con l'utenza Admin il
-pulsante Copilot in F&O non compare nemmeno, quindi tutti i test li ho fatti con
-l'utenza di Chiara.
+Rispondo anche alla domanda diretta di Giorgio sull'utenza Admin: sui tempi non
+ho visto differenze, ma non posso dire che l'utenza non conti. Con l'utenza Admin
+il pulsante Copilot in F&O non compare nemmeno, quindi tutti i test li ho fatti
+con l'utenza di Chiara e un confronto vero non esiste. E l'utenza conta altrove:
+dal 28/11 quattro strumenti sono registrati con le credenziali dell'utente
+finale, e a inizio dicembre abbiamo visto errori di autorizzazione su due entita'
+con un'utenza non amministrativa. Quindi la risposta onesta e' che sulla
+latenza non incide per quel che ho misurato, sui permessi incide e va provato con
+un'utenza rappresentativa.
 
 Restano tre cose da discutere domani, e nessuna riguarda la velocita'.
 

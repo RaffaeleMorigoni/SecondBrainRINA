@@ -56,3 +56,35 @@ sono falsati.
 dell'agente contenga tutti e cinque i flussi. Copilot Studio **non eredita la descrizione del
 flusso**: ogni riaggancio richiede di riscriverla a mano, altrimenti l'orchestratore non sa quando
 usare lo strumento.
+
+## RETTIFICA del 10/12/2026 (audit del repo)
+
+- **`UserEmail` = `User.Email` era sbagliato**: va `User.PrincipalName`, vedi
+  [[rina-upn-non-email]] (scoperto lo stesso 07/10).
+- **L'MCP non e' di Chiara**: l'abbiamo configurato noi (HUDi), il suo nome stava solo in
+  *Last modified*. Vedi [[rina-mcp-dynamics-solo-nel-test]]. La domanda "li ha scollegati
+  Chiara introducendo l'MCP?" parte quindi da una premessa sbagliata.
+- **Quale agente**: il riaggancio del 07/10 e' stato fatto sull'agente `RINA Procurement & MMD
+  Assistant` con bot id `dfd051a3` ([[rina-flusso-storico-acquisti]]), cioe' lo **standalone**,
+  non l'agente connesso `b4a1f29d` usato in F&O. Vedi [[rina-tre-agenti]].
+- **Stato all'11/11** (`plans/20261111_inventario_solution.md`): sul figlio connesso risultano
+  solo Search Items (Off), Get Item Accounting Types, Category Ledger Accounts e l'MCP.
+  Check Vendor e' registrato solo verso RDA Creation Assistant (spento), **Item Purchase History
+  su nessun agente**.
+
+## La sequenza completa, al 10/12/2026
+
+Ne' lo snapshot dell'11/11 dell'audit ne' la mia prima controrettifica raccontano la storia.
+Le registrazioni sono state cambiate **quattro volte**:
+
+| data | cosa e' stato fatto | fonte |
+|---|---|---|
+| 11/11 | Search Items registrato 4 volte con stati incoerenti; Item Purchase History su nessun agente | `plans/20261111_inventario_solution.md` |
+| 17/11 | invertiti gli interruttori: accesa quella verso il figlio, spente le due sul padre | [[rina-search-items-padre]] |
+| 28/11 | **riattivata una registrazione sul padre** e aggiunti quattro strumenti all'orchestratore (Check Vendor, Item Purchase History, Get Category Accounts, Search Items) con *End user credentials* | `plans/20261128_altri_quattro_tool_sul_sidecar.md` |
+| 29-30/11 | distinta la copia incorporata `b4a1f29d` dallo standalone `dfd051a3`; le chiamate risultano attribuite sia al padre sia al figlio | `plans/20261129_flusso_puo_ricavare_societa.md` |
+
+**Quindi il 17/11 non e' lo stato finale** e nessuna delle due note puo' essere usata per
+decidere dove intervenire: va guardata la lista Tools dell'orchestratore oggi, con le date.
+
+**Regola che resta valida:** prima di fidarsi di una tabella di registrazioni, guardarne la data.

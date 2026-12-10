@@ -8,19 +8,19 @@
 - [Search Items: etichette disponibilita](rina-search-items-etichette-disponibilita.md) — due liste (disponibile / da richiedere) e il tranello del parametro Cross Company
 - [Tassonomia nuova senza descrizioni](rina-tassonomia-nuova-senza-descrizioni.md) — 591 categorie nuove esistono ma sono mute: la ricerca trova solo le legacy
 - [Test di regressione: manutenzione attrezzature](rina-test-regressione-manutenzione.md) — il caso da rilanciare dopo ogni modifica alle istruzioni
-- [Utenze tester e societa](rina-utenze-tester-societa.md) — i permessi non contano, conta la societa predefinita: Roberto ed Enrico sono su RSPA, che e vuota
+- [Utenze tester e societa](rina-utenze-tester-societa.md) — Roberto, Andrea ed Enrico sono tutti e tre su RSPA, che e vuota; dal 27/11 i permessi contano (run-only user), quindi la vecchia conclusione e' superata
 - [Suite di regressione](rina-suite-regressione.md) — i casi da rilanciare dopo ogni modifica o aggiornamento, con gli attesi
 - [Mapping vecchio-nuovo: e' knowledge, non somiglianza](rina-knowledge-mapping-oldnew.md) — guardare la scheda Knowledge prima di dire che un dato manca
-- [DLP sulle knowledge: rientrato](rina-dlp-knowledge-bloccata.md) — dal 07/10 sono Ready: non usarlo piu per spiegare i fallimenti da codice vecchio
-- [Doppio messaggio: risolto sull'orchestratore](rina-doppio-messaggio-architettura.md) — il Response formatting del padre, non le istruzioni del figlio
+- [DLP: knowledge rientrato, flussi no](rina-dlp-knowledge-bloccata.md) — knowledge Ready dal 07/10; il DLP e' tornato il 18-27/11 sui flussi con credenziali dell'utente finale
+- [Doppio messaggio: risolto e poi riaperto](rina-doppio-messaggio-architettura.md) — risolto il 09/10 nel Response formatting del padre, riaperto il 15/10 con la ricerca sul padre
 - [Espressioni Power Automate: l'editor fx non salva](power-automate-espressioni-non-si-salvano.md) — scriverle a mano nel campo con la @, poi Save draft + reload + Publish
 - [Sentinella #none# nei filtri](rina-sentinella-none-filtri.md) — rompeva le ricerche da codice vecchio: ora ZZNONEZZ, restano i 4 Lista prodotti
 - [Loop sulla contabilizzazione dei servizi](rina-loop-contabilizzazione-servizi.md) — InfiniteLoopDetected riprodotto: il figlio non chiude il turno e il padre ridelega
-- [Flusso storico acquisti](rina-flusso-storico-acquisti.md) — capitolo 2 del BRD: stato di costruzione, cosa manca
-- [Flussi scollegati dall'agente](rina-flussi-scollegati-dall-agente.md) — i 4 flussi non erano collegati: da chiedere spiegazioni a Chiara
+- [Flusso storico acquisti](rina-flusso-storico-acquisti.md) — capitolo 2 del BRD: registrato sul padre il 28/11 e invocato da F&O, ma la societa' di sessione non arriva sempre
+- [Flussi scollegati dall'agente](rina-flussi-scollegati-dall-agente.md) — le registrazioni sono cambiate quattro volte (11/11, 17/11, 28/11, 29-30/11): guardare sempre la data, nessuna tabella e' definitiva
 - [UPN non email](rina-upn-non-email.md) — gli strumenti vogliono User.PrincipalName: con User.Email la catena F&O si rompe in silenzio
 - [Descrizioni degli strumenti: cosa reggono](rina-descrizioni-strumenti-limiti.md) — governano lo strumento, non l'orchestrazione; limite 1024 caratteri troncati in silenzio
-- [Istruzioni: limite 8000 che tronca in silenzio](copilot-studio-istruzioni-limite-8000.md) — caratteri + newline, nessun avviso: e la causa dei blocchi mutilati
+- [Istruzioni: limite 8000 che tronca in silenzio](copilot-studio-istruzioni-limite-8000.md) — vale per l'orchestratore (caratteri + newline); il limite del figlio a 29.550 non e' documentato
 - [Il "Mi dispiace" e un artefatto della suite](rina-fallback-generico-orchestratore.md) — in F&O le stesse domande rispondono bene: riprodurre sempre prima di correggere
 - [Search Items: il collo di bottiglia e Lista nature](rina-search-items-query-sequenziali.md) — 50s su 96 per un filtro su campo custom; le 4 query sono gia parallele
 - [Guida CAPEX/OPEX nella knowledge](rina-capex-opex-knowledge.md) — caricata l'08/10: copre le categorie, non e policy AFC e non ha soglie
@@ -35,15 +35,15 @@
 - [Le traduzioni delle descrizioni esistono gia](rina-traduzioni-prodotto-esistono.md) — ProductTranslations in 7 lingue, copertura piena sui codici nuovi: e la via d'uscita sul problema lingua
 - [Il padre copia, non traduce](rina-padre-copia-non-traduce.md) — la vera causa della prosa italiana: divieto esplicito nelle istruzioni del padre
 - [Lingua: l'italiano ha la precedenza](rina-lingua-interfaccia-fo.md) — basta un segnale italiano (locale o domanda): rotto solo il caso locale it + domanda inglese
-- [Express mode attivo dal 21/10](rina-express-mode-attivo.md) — taglia 23s ma consuma capacita': toggle sul trigger card, resta ON se ha preso
+- [Express mode: stato da verificare](rina-express-mode-attivo.md) — spento il 15/10 per il tetto di 2 minuti, riacceso il 21/10: note in contraddizione, decidere con misure
 - [Traduzioni LE: da serie a parallelo](rina-traduzioni-LE-costano-20s.md) — avevano riaperto il timeout, risolte agganciandole a Componi clausole: 1m42 fallita → 1m01 riuscita
 - [Non chiedere la lingua](rina-non-chiedere-la-lingua.md) — l'input era gia' opzionale: era orchestrazione, risolto con una riga nel blocco LANGUAGE del padre
 - [Stati DevOps: cosa vuol dire Ready for testing](rina-devops-significato-stati.md) — testato da noi e pronto per il cliente, non in attesa di un nostro test: Done lo mette il business
 - [Commenti DevOps: corti e in prima persona](rina-stile-commenti-devops.md) — niente tabelle ne' relazioni: il dettaglio sta nei file di plans/, non sul task
-- [La Knowledge compete con la ricerca](rina-knowledge-compete-con-la-ricerca.md) — gli Excel dei codici facevano rispondere senza interrogare F&O: causa vera del 2418, risolta dicendo a cosa servono
+- [La Knowledge compete con la ricerca](rina-knowledge-compete-con-la-ricerca.md) — gli Excel dei codici facevano rispondere senza interrogare F&O: una delle concause del 2418
 - [Il secondo turno riceve la domanda del primo](rina-currentuserrequest-non-aggiornato.md) — CurrentUserRequest e' AI-filled e non si aggiorna: causa del 2418 e della lingua persa sul follow-up
-- [Il server MCP vive solo nel pannello di test](rina-mcp-dynamics-solo-nel-test.md) — sola lettura e Not connected: in F&O non viene mai usato, ma falsa i test
-- [Cambio modello fatto: GPT Chat Latest](rina-ritiro-gpt55-30-ottobre.md) — provati tre modelli: e' l'unico col formato giusto, ma perde il filo al secondo turno
+- [Il server MCP: spento il 18/11](rina-mcp-dynamics-solo-nel-test.md) — Not connected, bloccava gli utenti con la richiesta di connessione; resta On quello verso RDA Creation
+- [Modello: GPT Chat Latest](rina-ritiro-gpt55-30-ottobre.md) — scelto il 30/10; il 04/12 solo dfd051a3 su Nov 2026, il padre risulta su Oct 2026 che si ritira il 23/12
 - [Monitoring: dove guardare davvero](rina-monitoring-sessioni-dove-guardare.md) — Analytics > Sessions, non Activity: e l'esito "Resolved" puo' nascondere una sessione fallita
 - [Accesso all'agente vs accesso a F&O](rina-accesso-agente-vs-ambiente.md) — due autorizzazioni distinte: senza la condivisione in Copilot Studio esce "You don't have access to talk to this bot"
 - [Condividere l'agente: omonimie e picker](rina-condivisione-agente-omonimie.md) — il campo cerca solo per nome proprio, e di Joao Vitor ce ne sono tre
@@ -60,5 +60,8 @@
 - [Casi Dafne e Alba: tabella non confrontabile](rina-casi-dafne-alba.md) — sei casi di natura diversa, e prodotti sul modello vecchio ritirato il 30/10
 - [Onsite: elencava tutto perche glielo dicevamo](rina-onsite-elenca-tutto.md) — i codici venivano dalla ricerca, non inventati: era "all items". Risolto, ma la rosa si e ristretta
 - [Rilascio: il padre non si pacchettizza](rina-rilascio-padre-managed.md) — managed di Microsoft con unmanaged layer Active: la solution porta solo figlio e flussi
-- [Timeout di Search Items](rina-timeout-search-items.md) — il timeout client scatta intorno ai 60 secondi, non ai 2 minuti
+- [Timeout di Search Items](rina-timeout-search-items.md) — soglia del client non nota (riuscite fino a 1m16s); il tetto di 2 minuti e' di Express mode
 - [Search Items era intestato al padre](rina-search-items-padre.md) — causa dei feedback tester del 12/11, corretta il 17/11; controllare sempre a quale agente è intestato lo strumento
+- [Tre agenti con nomi simili](rina-tre-agenti.md) — in F&O risponde b4a1f29d, con quattro strumenti e senza Item Purchase History (verificato in ambiente il 10/12): dire sempre su quale id si lavora
+- [Flussi con l'utenza dell'utente finale](rina-flussi-utenza-finale-privilegi.md) — dal 27/11 run-only user: servono privilegi F&O e consenso DLP, la suite Evaluation non regge
+- [Metadati OData da 63 MB](rina-metadati-odata-63mb.md) — il documento esiste ed e' enorme, ma il costo fisso per azione e' stato ritirato: la latenza del connettore oscilla, rimisurare in produzione

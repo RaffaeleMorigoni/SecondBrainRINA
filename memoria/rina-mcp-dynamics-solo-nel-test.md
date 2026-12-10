@@ -68,3 +68,18 @@ quella card tre volte, nessuna risposta. La sessione risulta **"Resolved"**.
 **Non connesso non vuol dire ignorato.** Finche' i due MCP restano attivi, qualunque utente puo'
 sbatterci contro. Sono in sola lettura e non servono a nessuna funzione: **da disattivare o
 connettere**, e la decisione e' nostra perche' li abbiamo messi noi.
+
+## 18/11/2026 - MCP Procurement spento (aggiunto il 10/12)
+
+Il 18/11 l'MCP verso `RINA Procurement & MMD Assistant` era di nuovo **On** (ultima modifica di
+Chiara) e bloccava Emanuela con la richiesta di connessione: **spento** e agente ripubblicato con
+*Force newest version* (`plans/20261118_messaggi_errore_teams.md`). Il 04/12 risulta ancora Off.
+
+**Resta acceso l'MCP verso `RDA Creation Assistant`** (tabella del 28/11 in
+`plans/20261128_strada_A_esito_funziona.md`): innocuo finche' quell'agente e' spento, da
+spegnere prima di riaccenderlo. Lo spegnimento dell'MCP **non** ha chiuso il DLP: vedi
+[[rina-dlp-knowledge-bloccata]].
+
+**Verificato il 10/12/2026:** `MCP Dynamics 365 ERP Procurement & MMD` e' **ancora registrato**
+fra i quattro strumenti del figlio collegato `b4a1f29d`. Il punto 1.6 della guida di rilascio
+resta aperto: spegnerlo o connetterlo consapevolmente prima del go-live.

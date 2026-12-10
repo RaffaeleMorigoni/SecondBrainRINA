@@ -6,7 +6,7 @@ metadata:
 ---
 
 Flusso **`RINA - Item Purchase History`**, id `25dfc123-bac1-f111-aaaf-7ced8d12eeda`, creato il
-06/10/2026 con Save As da `RINA - Get Item Accounting Types`. **In bozza, mai pubblicato, non
+06/10/2026 con Save As da `RINA - Get Item Accounting Types`. *(Stato al 06/10 mattina, superato: vedi sotto e la nota del 10/12 in fondo.)* **In bozza, mai pubblicato, non
 collegato all'agente.** Serve il capitolo 2 del BRD: ultimi ordini, fornitore principale, conto
 piu usato.
 
@@ -243,3 +243,43 @@ l'articolo Npassi111 risultano..."), contro la regola che vieta di esporre ident
 vecchia nomenclatura - qui lo ripete perche' l'ha fornito l'utente, ma va deciso se e' accettabile.
 E lo storico comprende **ordini di test** (`TestImpPO3`, `test11111`, `test222222`): l'agente lo
 dichiara spontaneamente in fondo alla risposta, il che e' corretto ma va spiegato a chi guarda.
+
+## Nota del 10/12/2026 (audit del repo): stato reale
+
+- E' stato pubblicato e collegato il 06/10, ma sullo **standalone** `dfd051a3`, non
+  sull'agente connesso `b4a1f29d` che risponde in F&O ([[rina-tre-agenti]]).
+- `UserEmail` = `System.User.Email` e' la causa del ramo `USER_NOT_RESOLVED` visto in chat: va
+  `User.PrincipalName` ([[rina-upn-non-email]]). Il ramo `OK` in chat non e' mai stato visto
+  per questo.
+- **All'11/11 il flusso non e' registrato su nessun agente** (`plans/20261111_inventario_solution.md`):
+  in F&O il capitolo 2 del BRD non e' raggiungibile, anche se il flusso e' nella solution e acceso.
+
+## Stato al 10/12/2026, con le tre cose tenute distinte
+
+La nota dell'audit qui sopra si fermava all'11/11 e non vedeva il lavoro di dicembre. La mia
+prima controrettifica, invece, concludeva troppo. Distinguendo i tre livelli:
+
+- **Registrazione pubblicata: si.** Non sullo standalone, come avevo scritto, ma
+  **sull'orchestratore `679d8694`** il 28/11, con `UserEmail` = `User.PrincipalName` e
+  *Credentials to use: End user credentials*
+  (`plans/20261128_altri_quattro_tool_sul_sidecar.md`). Cade quindi sia l'"11/11 non registrato
+  su nessun agente" dell'audit, sia la mia attribuzione a `dfd051a3` (vedi [[rina-tre-agenti]]).
+- **Invocazione osservata da F&O: si, ma non sempre.** Due run del 09/12 partono da F&O
+  (`08584047882893253655392818532CU11` 1m04s, `08584047788394467031685738596CU20` 9s). La terza
+  che avevo citato, `08584047937293751255530610865CU17` (47s), e' la **prova manuale** con RSSE
+  passata a mano: non e' una prova del percorso F&O. E su cinque ripetizioni identiche, **tre non
+  hanno avviato il flusso**: `plans/20261209_misura_tempi_risposta.md`.
+- **Dato restituito: dimostrato solo nella prova manuale.** Nella batteria del 09/12 la Q33
+  risponde con la sentinella `COMPANY_NOT_PROVIDED`
+  (`plans/20261209_report_batteria_33_fo.md`): l'acquisizione automatica della societa' di
+  sessione **resta un punto aperto**, non chiuso.
+
+Su `UserEmail`: nelle run osservate l'utenza viene risolta, e la registrazione del 28/11 usa gia'
+`User.PrincipalName`. La conclusione vale **per quelle registrazioni e quelle run**; se lo
+standalone ha ancora `System.User.Email`, la segnalazione dell'audit resta valida la' dove e'
+nata ([[rina-upn-non-email]]).
+
+Le quattro cause corrette l'08-09/12 erano altre: `dataAreaId` dalla societa' predefinita invece
+che dalla sessione (parametro `CompanyId` -> `text_2`), `cross-company` mancante sul connettore,
+`text_2` `required` che dava HTTP 400 `FlowActionBadRequest`, e `trim(null)` risolto con
+`coalesce(..., '')`. Vedi `plans/20261207_diagnosi_item_purchase_history.md`.

@@ -1,6 +1,6 @@
 ---
 name: rina-dlp-knowledge-bloccata
-description: "Il blocco DLP sulle knowledge file RINA e' rientrato; dal 07/10/2026 sono Ready e i fallimenti da codice vecchio hanno un'altra causa"
+description: "DLP: sulle knowledge rientrato il 07/10, ma tornato il 18-27/11 sui flussi con credenziali dell'utente finale"
 metadata:
   node_type: memory
   type: project
@@ -28,3 +28,15 @@ F&O dove per definizione non esiste, e **non consulta mai la knowledge**. Vedi
 **Come applicarlo:** prima di dire che una domanda fallisce per la knowledge, aprire la
 traccia nel pannello di test e guardare quali nodi sono stati eseguiti davvero. Lo stato
 delle knowledge si legge in un secondo nella scheda Knowledge. Vedi [[rina-suite-regressione]].
+
+## 18-27/11/2026 - il DLP e' tornato, sui flussi (aggiunto il 10/12)
+
+Non riguarda piu' le knowledge. Il 18/11 e il 20/11 Emanuela riceve
+`DataLossPreventionViolation` in Teams. Spegnere l'MCP non basta: la causa e' che i cinque
+strumenti sono su **End user credentials**, ogni utente deve creare la propria connessione a
+Dynamics e la policy DLP dell'ambiente non la consente. Il flusso, quando parte, non fallisce
+mai: il blocco avviene prima, quando Copilot Studio lo invoca per conto dell'utente. Il 27/11
+risultano modificate le due policy rilevanti.
+
+Dettaglio: `plans/20261120_dlp_confermato_non_era_mcp.md`,
+`plans/20261127_dlp_indagine_connettori.md`. Vedi anche [[rina-flussi-utenza-finale-privilegi]].

@@ -74,5 +74,7 @@ request"* -> *"the items that answer the request, from the closest down"*).
 
 Conteggio finale: **7.989 / 8.000**, 11 caratteri liberi.
 
+*Nota del 10/12/2026: sopra il conteggio dopo la modifica è 7.966; i 23 caratteri in più del conteggio finale non sono spiegati in questo file. Ricontare dall'editor prima della prossima modifica.*
+
 Prove: `prove_uat/20261110_DOPO_onsite_nessun_articolo.png`,
 `prove_uat/20261110_DOPO_non_regressione_manutenzione.png`.

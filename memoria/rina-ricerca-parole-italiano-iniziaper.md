@@ -120,3 +120,22 @@ affermino qualcosa di **falso sui dati**. Stessa famiglia di [[rina-permesso-dat
 il modello eseguiva, non sbagliava.
 
 Ripristino: `plans/backup/20261029_ROLLBACK_child_keyword_italiane.md`.
+
+## Attenzione, 10/12/2026: la regola sta nell'agente che non fa la ricerca
+
+La riga "keywords must always be Italian" e' nelle istruzioni del **figlio** `b4a1f29d`. Ma
+all'11/11 la registrazione di Search Items verso il figlio e' **Off** e quella accesa e' sul
+**padre** (`plans/20261111_inventario_solution.md`, coerente con lo stato lasciato il 15/10 in
+[[rina-company-sessione-dataareaid]]). Il 30/10 si e' visto infatti che "il padre passa le parole
+nella lingua dell'utente" ([[rina-ricerca-francese-non-trova]]). L'esito positivo del 29/10 va
+quindi riletto alla luce di [[rina-keyword-non-deterministiche]]: con la ricerca sul padre, la
+regola del figlio non puo' agire. Se serve, va portata nella descrizione di `Keywords` dello
+strumento sul padre (gia' fatto il 30/10) o nelle istruzioni del padre, che pero' sono a 7.989/8.000.
+
+**Rettifica del 10/12/2026 (seconda versione).** Avevo scritto che l'inversione del 17/11
+chiudeva la questione e che la ricerca la fa il figlio. **Troppo forte:** il 28/11 una
+registrazione di Search Items e' stata riattivata sul padre e il 29/11 risultano chiamate
+attribuite a entrambi. Quindi ne' l'inventario dell'11/11 (ricerca sul padre) ne' il 17/11
+(ricerca sul figlio) descrivono lo stato attuale. **Prima di spostare la regola sulle parole
+chiave, verificare quale registrazione viene effettivamente scelta.** Vale comunque la cautela
+di non portare quella regola nelle istruzioni del padre senza necessita': sono a 7.989/8.000.

@@ -10,7 +10,7 @@ Verificato il 2026-09-29 su rina-uat-clm via OData (ReleasedProductsV2): la lega
 nuovo MMD** (`MA101009.0001`). Confronto con le altre LE: RSSE 1100 articoli / 572 nuovi MMD,
 RBST 151/121, RENT 281/42, APPO 346/2.
 
-**Why:** i tester che lavorano su RSPA (es. Emanuela) vedono l'agente proporre codici che nella
+**Why:** i tester che lavorano su RSPA (Roberto Mantese `RM018`, Andrea Maggiora `AM015` ed Enrico Cogorno `ECG`: tutti e tre su RSPA; Emanuela `EF005` e' su RSSE - tabella verificata via OData il 29/09 in [[rina-utenze-tester-societa]]) vedono l'agente proporre codici che nella
 loro societa non esistono. Non e un difetto dell'agente: l'anagrafica MMD non e stata estesa a
 RSPA in UAT. Un filtro rigido per legal entity renderebbe l'agente muto su RSPA.
 

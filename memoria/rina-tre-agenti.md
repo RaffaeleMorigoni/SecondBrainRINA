@@ -48,5 +48,10 @@ il **28/11 direttamente sull'orchestratore** `679d8694`
 
 **Resta aperto, e va verificato in ambiente:** il rapporto della batteria di dicembre riporta
 nome visualizzato e canale, non l'id dell'agente ne' quello della registrazione che ha invocato
-il flusso. Serve una traccia F&O con i tre id. Fino a quel momento l'attribuzione delle chiamate
-di dicembre e' **DA VERIFICARE IN AMBIENTE**, non decisa in nessuno dei due sensi.
+il flusso. Fino a quando non c'e' una traccia F&O con i tre id, l'attribuzione delle chiamate di
+dicembre e' **DA VERIFICARE IN AMBIENTE**, non decisa in nessuno dei due sensi.
+
+**Il controllo piu' rapido**, in Copilot Studio: orchestratore > Agents > figlio
+`Procurement & MMD`, leggere l'id e il numero di caratteri delle istruzioni. **~29.000 caratteri
+= copia incorporata `b4a1f29d`; ~7.900 = standalone `dfd051a3`.** Il risultato decide su quale
+agente vanno le prossime modifiche e quale va in solution.

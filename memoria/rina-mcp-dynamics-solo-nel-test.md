@@ -79,3 +79,7 @@ Chiara) e bloccava Emanuela con la richiesta di connessione: **spento** e agente
 `plans/20261128_strada_A_esito_funziona.md`): innocuo finche' quell'agente e' spento, da
 spegnere prima di riaccenderlo. Lo spegnimento dell'MCP **non** ha chiuso il DLP: vedi
 [[rina-dlp-knowledge-bloccata]].
+
+**Verificato il 10/12/2026:** `MCP Dynamics 365 ERP Procurement & MMD` e' **ancora registrato**
+fra i quattro strumenti del figlio collegato `b4a1f29d`. Il punto 1.6 della guida di rilascio
+resta aperto: spegnerlo o connetterlo consapevolmente prima del go-live.

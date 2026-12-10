@@ -55,3 +55,17 @@ dicembre e' **DA VERIFICARE IN AMBIENTE**, non decisa in nessuno dei due sensi.
 `Procurement & MMD`, leggere l'id e il numero di caratteri delle istruzioni. **~29.000 caratteri
 = copia incorporata `b4a1f29d`; ~7.900 = standalone `dfd051a3`.** Il risultato decide su quale
 agente vanno le prossime modifiche e quale va in solution.
+
+## Confermato in ambiente il 10/12/2026
+
+Letto in Copilot Studio con l'utenza `C_110912`: l'orchestratore
+`679d8694-1250-4780-946e-6db1c2109ae1` ha due figli, `RDA Creation Assistant` (Off) e
+`RINA Procurement & MMD Assistant` (On), quest'ultimo con id
+**`b4a1f29d-c9f8-4c8d-889c-f1906ea65b5f`**. I suoi strumenti sono **quattro**: MCP Procurement
+& MMD, Category Ledger Accounts, Get Item Accounting Types, Search Items. **Item Purchase
+History non c'e'.** La tabella sopra e' quindi verificata, non piu' solo ricostruita.
+
+Una precisazione che cambia la regola pratica: le istruzioni di `b4a1f29d` **contengono gia' la
+regola generica sulla lingua scritta a dicembre**. Le modifiche di dicembre non sono andate
+tutte sullo standalone: prima di dire "quella modifica e' sull'altro agente", aprire e leggere.
+Dettaglio in `plans/20261210_verifica_agente_fo.md`.

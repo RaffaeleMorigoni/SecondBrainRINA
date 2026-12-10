@@ -62,6 +62,6 @@
 - [Rilascio: il padre non si pacchettizza](rina-rilascio-padre-managed.md) — managed di Microsoft con unmanaged layer Active: la solution porta solo figlio e flussi
 - [Timeout di Search Items](rina-timeout-search-items.md) — soglia del client non nota (riuscite fino a 1m16s); il tetto di 2 minuti e' di Express mode
 - [Search Items era intestato al padre](rina-search-items-padre.md) — causa dei feedback tester del 12/11, corretta il 17/11; controllare sempre a quale agente è intestato lo strumento
-- [Tre agenti con nomi simili](rina-tre-agenti.md) — in F&O risponde la copia incorporata b4a1f29d, non lo standalone dfd051a3 (verificato il 29/11): dire sempre su quale id si lavora
+- [Tre agenti con nomi simili](rina-tre-agenti.md) — in F&O risponde b4a1f29d, con quattro strumenti e senza Item Purchase History (verificato in ambiente il 10/12): dire sempre su quale id si lavora
 - [Flussi con l'utenza dell'utente finale](rina-flussi-utenza-finale-privilegi.md) — dal 27/11 run-only user: servono privilegi F&O e consenso DLP, la suite Evaluation non regge
 - [Metadati OData da 63 MB](rina-metadati-odata-63mb.md) — il documento esiste ed e' enorme, ma il costo fisso per azione e' stato ritirato: la latenza del connettore oscilla, rimisurare in produzione

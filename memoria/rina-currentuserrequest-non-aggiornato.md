@@ -95,3 +95,11 @@ Tre note dichiarano ciascuna la "causa vera" del 2418: [[rina-currentuserrequest
 [[rina-permesso-dati-pagina]] (ramo libero sui dati di pagina). Sono **concause in sequenza**,
 non alternative: ognuna ha spiegato una parte del sintomo, e la prova a freddo superata e' solo
 quella del 29/10 sul permesso. Leggerle insieme, nell'ordine 21/10 -> 22/10 -> 28-29/10.
+
+## Nota del 10/12/2026: la configurazione e' cambiata
+
+Nella scheda **Inputs** del figlio `b4a1f29d`, il primo input (`CurrentUs...`) risulta oggi
+impostato su **Custom value = `Activity.Text`**, non su *Dynamically fill with AI*. Se e'
+`CurrentUserRequest`, il meccanismo descritto qui sopra potrebbe non essere piu' attivo.
+**Riprovare il caso del secondo turno prima di continuare a citare questa causa.**
+Vedi `plans/20261210_verifica_agente_fo.md`.

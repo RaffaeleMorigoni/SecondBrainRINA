@@ -1,6 +1,6 @@
 ---
 name: rina-utenze-tester-societa
-description: "I permessi F&O dei tester non incidono sulle risposte; fino al 12/10 incideva la societa predefinita (poi sostituita da dataAreaId della sessione), e i tester chiave sono su RSPA che e vuota"
+description: "Societa' dei tester (tabella OData del 29/09): i tester chiave sono su RSPA, che e' vuota. L'affermazione che i permessi non incidano e' superata: da dicembre sono documentati errori di autorizzazione con utenze non amministrative"
 metadata:
   type: project
 ---

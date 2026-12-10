@@ -8,7 +8,7 @@
 - [Search Items: etichette disponibilita](rina-search-items-etichette-disponibilita.md) — due liste (disponibile / da richiedere) e il tranello del parametro Cross Company
 - [Tassonomia nuova senza descrizioni](rina-tassonomia-nuova-senza-descrizioni.md) — 591 categorie nuove esistono ma sono mute: la ricerca trova solo le legacy
 - [Test di regressione: manutenzione attrezzature](rina-test-regressione-manutenzione.md) — il caso da rilanciare dopo ogni modifica alle istruzioni
-- [Utenze tester e societa](rina-utenze-tester-societa.md) — i permessi non contano; la predefinita conta solo come fallback dal 12/10. Roberto ed Enrico sono su RSPA, che e vuota
+- [Utenze tester e societa](rina-utenze-tester-societa.md) — Roberto, Andrea ed Enrico sono su RSPA, che e vuota; sui permessi la vecchia conclusione e' superata dagli errori di autorizzazione di dicembre
 - [Suite di regressione](rina-suite-regressione.md) — i casi da rilanciare dopo ogni modifica o aggiornamento, con gli attesi
 - [Mapping vecchio-nuovo: e' knowledge, non somiglianza](rina-knowledge-mapping-oldnew.md) — guardare la scheda Knowledge prima di dire che un dato manca
 - [DLP sulle knowledge: rientrato](rina-dlp-knowledge-bloccata.md) — dal 07/10 sono Ready: non usarlo piu per spiegare i fallimenti da codice vecchio
@@ -16,8 +16,8 @@
 - [Espressioni Power Automate: l'editor fx non salva](power-automate-espressioni-non-si-salvano.md) — scriverle a mano nel campo con la @, poi Save draft + reload + Publish
 - [Sentinella #none# nei filtri](rina-sentinella-none-filtri.md) — rompeva le ricerche da codice vecchio: ora ZZNONEZZ, restano i 4 Lista prodotti
 - [Loop sulla contabilizzazione dei servizi](rina-loop-contabilizzazione-servizi.md) — InfiniteLoopDetected riprodotto: il figlio non chiude il turno e il padre ridelega
-- [Flusso storico acquisti](rina-flusso-storico-acquisti.md) — capitolo 2 del BRD: funzionante da F&O dal 09/12, quattro cause corrette
-- [Flussi scollegati dall'agente](rina-flussi-scollegati-dall-agente.md) — ricollegati il 07/10; il buco dell'11/11 su Item Purchase History e' chiuso: a dicembre risponde da F&O
+- [Flusso storico acquisti](rina-flusso-storico-acquisti.md) — capitolo 2 del BRD: registrato sul padre il 28/11 e invocato da F&O, ma la societa' di sessione non arriva sempre
+- [Flussi scollegati dall'agente](rina-flussi-scollegati-dall-agente.md) — le registrazioni sono cambiate quattro volte (11/11, 17/11, 28/11, 29-30/11): guardare sempre la data, nessuna tabella e' definitiva
 - [UPN non email](rina-upn-non-email.md) — gli strumenti vogliono User.PrincipalName: con User.Email la catena F&O si rompe in silenzio
 - [Descrizioni degli strumenti: cosa reggono](rina-descrizioni-strumenti-limiti.md) — governano lo strumento, non l'orchestrazione; limite 1024 caratteri troncati in silenzio
 - [Istruzioni: limite 8000 che tronca in silenzio](copilot-studio-istruzioni-limite-8000.md) — vale per l'orchestratore (caratteri + newline); il limite del figlio a 29.550 non e' documentato
@@ -62,4 +62,4 @@
 - [Rilascio: il padre non si pacchettizza](rina-rilascio-padre-managed.md) — managed di Microsoft con unmanaged layer Active: la solution porta solo figlio e flussi
 - [Timeout di Search Items](rina-timeout-search-items.md) — soglia del client non nota (riuscite fino a 1m16s); il tetto di 2 minuti e' di Express mode
 - [Search Items era intestato al padre](rina-search-items-padre.md) — causa dei feedback tester del 12/11, corretta il 17/11; controllare sempre a quale agente è intestato lo strumento
-- [Tre agenti con nomi simili](rina-tre-agenti.md) — tre id in gioco (679d8694, b4a1f29d, dfd051a3): dire sempre quale si tocca, ma l'attribuzione dei ruoli e' da riverificare
+- [Tre agenti con nomi simili](rina-tre-agenti.md) — in F&O risponde la copia incorporata b4a1f29d, non lo standalone dfd051a3 (verificato il 29/11): dire sempre su quale id si lavora

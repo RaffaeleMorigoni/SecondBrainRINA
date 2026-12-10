@@ -80,11 +80,11 @@ flusso ripiega sulla società predefinita. **Quindi la suite non è il collaudo 
 produzione**: i passi 3 e 15 vanno fatti anche in F&O, con i casi canonici — come si è fatto il
 09/12 con la batteria delle 33 domande (`plans/20261209_report_batteria_33_fo.md`).
 
-*Attenzione (10/12):* l'attribuzione dei ruoli fra `dfd051a3` e `b4a1f29d` in
-`memoria/rina-tre-agenti.md` **non è verificata** e le prove di dicembre la contraddicono (le
-domande in F&O hanno fatto partire i flussi agganciati a `dfd051a3`). Prima di decidere che cosa
-portare in produzione, aprire la lista Tools dell'orchestratore e stabilire quale id risponde
-davvero in F&O.
+*Precisazione (10/12):* in F&O risponde la **copia incorporata `b4a1f29d`**, verificato il 29/11
+(`plans/20261129_flusso_puo_ricavare_societa.md`, Addendum 4). Quello che resta da verificare è
+**quale registrazione** invochi i flussi: dal 28/11 quattro strumenti sono registrati anche
+sull'orchestratore. Il rapporto della batteria di dicembre non riporta gli id, quindi serve una
+traccia F&O con id di agente, registrazione e flusso prima di decidere cosa portare in prod.
 
 ### 1.9 Express mode — decidere prima, non riattivare per default
 
@@ -98,10 +98,12 @@ impone un tetto di **2 minuti netti** (ricerca ampia TimedOut a 02:00 con Expres
 All'11/11 `RINA - Item Purchase History` era nella solution e acceso ma **non registrato su nessun
 agente**; `Check Vendor` solo verso RDA Creation Assistant, che è spento. Search Items è
 registrato quattro volte con stati incoerenti (`plans/20261111_inventario_solution.md`).
-Due di queste voci sono state sistemate dopo: i due interruttori di Search Items sono stati
-invertiti il **17/11** (`memoria/rina-search-items-padre.md`) e Item Purchase History **risponde
-da F&O** nelle prove del 09/12 (`plans/20261209_misura_tempi_risposta.md`). Resta da rifare il
-censimento aggiornato delle registrazioni: quello dell'11/11 non è più lo stato attuale.
+Lo stato è poi cambiato due volte: i due interruttori di Search Items sono stati invertiti il
+**17/11** (`memoria/rina-search-items-padre.md`), e il **28/11** una registrazione è stata
+riattivata sul padre insieme ad altri quattro strumenti, Item Purchase History compreso, con
+*End user credentials* (`plans/20261128_altri_quattro_tool_sul_sidecar.md`). Quello dell'11/11
+non è lo stato attuale, ma **nemmeno il 17/11 lo è**: il censimento va rifatto oggi, voce per
+voce, prima di decidere cosa portare in prod.
 Decidere quali registrazioni portare in prod e scriverle nella baseline: in produzione si
 ricreano a mano.
 
@@ -126,7 +128,7 @@ Questi sono i veri fallimenti silenziosi: tutto si installa, niente funziona, e 
 
 1. **Congelare UAT.** Dal momento in cui si fa l'export, nessuna modifica in UAT: ogni ritocco successivo è una divergenza da riportare a mano.
 2. **Baseline documentata.** Snapshot di: istruzioni del padre (testo integrale), istruzioni del figlio, descrizioni di tutti gli strumenti e del trigger, **registrazioni degli strumenti con destinatario, stato e valori degli input**, descrizione del connected agent, elenco knowledge con l'agente su cui stanno, modello selezionato, stato Express mode. Questo è l'unico modo per ricostruire la configurazione manuale senza dimenticare pezzi.
-   **Attenzione (10/12):** nel repo oggi non c'è una copia integrale aggiornata. L'ultima del padre è del 28/10 (`plans/backup/20261028_istruzioni_padre_PRIMA_fix_invocazione.txt`) e non è fedele all'editor: 8.030 caratteri nel file contro 7.775 dichiarati, per apostrofi e accenti resi dalla pagina. Incollarla in prod rischierebbe il troncamento silenzioso. Quella del figlio è del 21/10 (29.009 contro 29.550). Lo snapshot va preso **copiando dall'editor**, con il conteggio dell'editor annotato, e versionato in `plans/backup/`. Già che ci sei: nel padre il blocco `PROCUREMENT RESULTS` è attaccato al precedente senza a capo (`…before or after it.PROCUREMENT RESULTS`).
+   **Attenzione (10/12, corretta):** le copie più recenti **non** sono quelle di ottobre: il repo contiene le baseline del **17/11** in `agent/` (`20261117_baseline_istruzioni_padre.md`, 7.989/8.000, e `20261117_baseline_istruzioni_figlio_procurement_mmd.txt`), più i testi `_v2` dello stesso giorno. Vanno usate quelle. Resta però il problema del conteggio: la copia del 28/10 ha 8.030 caratteri nel file contro 7.775 dichiarati, e lo stato pubblicato a fine 17/11 risulta 7.408 sul padre e 31.085 sul figlio — numeri che non tornano con nessuna delle copie. La punteggiatura resa dalla pagina è un'ipotesi, non una causa dimostrata. Lo snapshot va preso **copiando dall'editor**, con il conteggio dell'editor annotato, e versionato in `plans/backup/`. Già che ci sei: nel padre il blocco `PROCUREMENT RESULTS` è attaccato al precedente senza a capo (`…before or after it.PROCUREMENT RESULTS`).
 3. **Suite di regressione eseguita in UAT** e esiti registrati: è il metro di confronto, altrimenti in prod non sai distinguere un difetto nuovo da uno preesistente.
 4. **Solution.** Esiste già: *Dynamics 365 F&O Procurement Expert*, unmanaged, publisher HUDi, versione 1.0.0.2 (`plans/20261111_verifica_solution_UAT.md`). Va **ripulita** prima dell'export: contiene l'orchestratore managed di Microsoft e due connection reference `msdyn_fnocopilot`, che in prod andrebbero a toccare l'app Microsoft. Aprire lo zip 1.0.0.2 per capire se l'export porta con sé le istruzioni del padre.
 5. **Connection reference.** Tenere solo le nostre (le due `msdyn_fnocopilot` non vanno portate). Censire le connessioni usate dai flussi e decidere **con quale utenza di servizio** gireranno in produzione. Questa è una decisione da prendere con RINA, non da noi: in UAT girano sull'utenza `C_110912`, in prod serve un'utenza di servizio dedicata con i permessi F&O corretti e una password che non scade.

@@ -72,15 +72,19 @@ usare lo strumento.
   Check Vendor e' registrato solo verso RDA Creation Assistant (spento), **Item Purchase History
   su nessun agente**.
 
-## Controrettifica del 10/12/2026 (sessione di dicembre)
+## La sequenza completa, al 10/12/2026
 
-La "Stato all'11/11" qui sopra e' uno **snapshot di novembre**, non il presente:
+Ne' lo snapshot dell'11/11 dell'audit ne' la mia prima controrettifica raccontano la storia.
+Le registrazioni sono state cambiate **quattro volte**:
 
-- **Item Purchase History e' agganciato e risponde da F&O** (tre run del 09/12 in
-  `plans/20261209_misura_tempi_risposta.md`). Il buco e' chiuso.
-- **Search Items verso il figlio non e' piu' Off:** i due interruttori sono stati invertiti il
-  17/11, vedi [[rina-search-items-padre]]. La ricerca la fa il figlio, non il padre.
-- `UserEmail`: nelle run di dicembre l'utenza viene risolta, vedi la controrettifica in
-  [[rina-flusso-storico-acquisti]].
+| data | cosa e' stato fatto | fonte |
+|---|---|---|
+| 11/11 | Search Items registrato 4 volte con stati incoerenti; Item Purchase History su nessun agente | `plans/20261111_inventario_solution.md` |
+| 17/11 | invertiti gli interruttori: accesa quella verso il figlio, spente le due sul padre | [[rina-search-items-padre]] |
+| 28/11 | **riattivata una registrazione sul padre** e aggiunti quattro strumenti all'orchestratore (Check Vendor, Item Purchase History, Get Category Accounts, Search Items) con *End user credentials* | `plans/20261128_altri_quattro_tool_sul_sidecar.md` |
+| 29-30/11 | distinta la copia incorporata `b4a1f29d` dallo standalone `dfd051a3`; le chiamate risultano attribuite sia al padre sia al figlio | `plans/20261129_flusso_puo_ricavare_societa.md` |
+
+**Quindi il 17/11 non e' lo stato finale** e nessuna delle due note puo' essere usata per
+decidere dove intervenire: va guardata la lista Tools dell'orchestratore oggi, con le date.
 
 **Regola che resta valida:** prima di fidarsi di una tabella di registrazioni, guardarne la data.

@@ -30,20 +30,23 @@ Ricostruito il 10/12/2026 dall'audit del repo. Nell'ambiente `rina-uat-clm` gli 
 rilascio decidere che cosa fare dello standalone (allinearlo o ritirarlo) e spostare la suite sul
 percorso reale. Collegato a [[rina-rilascio-padre-managed]].
 
-## Controrettifica del 10/12/2026 (sessione di dicembre): l'attribuzione dei ruoli non e' dimostrata
+## Ritiro della controrettifica del 10/12/2026
 
-La tabella sopra e' ricostruita dall'inventario dell'11/11, che **non contiene affatto** Item
-Purchase History fra le 11 registrazioni: non puo' quindi stabilire chi risponde in F&O. Due
-fatti la contraddicono:
+Il 10/12 avevo scritto che l'attribuzione dei ruoli qui sopra era contraddetta dalle prove di
+dicembre. **Era sbagliato, e contraddiceva una mia nota del 29/11.** L'Addendum 4 di
+`plans/20261129_flusso_puo_ricavare_societa.md` dimostra il contrario: dentro il sidecar,
+`bots/679d8694/agents/b4a1f29d/details` contiene una **copia incorporata** del figlio, con
+istruzioni e strumenti propri. Le due prove sono documentate: istruzioni diverse (`scopedRequest`
+contro `Task, GlobalLegalEntity, UserLanguage`) e **strumenti diversi** - la copia nel sidecar ne
+ha quattro (`MCP Procurement & MMD`, `Category Ledger Accounts`, `Get Item Accounting Types`,
+`Search Items`), lo standalone sei. `Item Purchase History` **non e' fra i quattro**.
 
-- Tutto il lavoro di dicembre (quattro correzioni al flusso, batteria delle 33 domande con 26 OK,
-  misura dei tempi) e' stato fatto sull'agente `dfd051a3`, e le prove sono state **eseguite dal
-  pannello Copilot di F&O**: le domande in F&O hanno fatto partire i flussi agganciati a
-  `dfd051a3`. O i ruoli di `dfd051a3` e `b4a1f29d` sono invertiti, o i due nomi uguali sono lo
-  stesso agente visto da due pagine diverse.
-- La riga "la ricerca oggi la esegue il padre" e' superata dal 17/11
-  ([[rina-search-items-padre]]).
+Quindi la tabella sopra regge, e il fatto che in dicembre una domanda in F&O abbia fatto partire
+`Item Purchase History` **non prova** che risponda `dfd051a3`: lo spiega la registrazione fatta
+il **28/11 direttamente sull'orchestratore** `679d8694`
+(`plans/20261128_altri_quattro_tool_sul_sidecar.md`).
 
-**Non usare questa tabella per decidere dove intervenire** finche' non e' verificata in Copilot
-Studio, aprendo la lista Tools dell'orchestratore e confrontando i bot id. La regola utile
-resta una sola: scrivere sempre su quale id si sta lavorando.
+**Resta aperto, e va verificato in ambiente:** il rapporto della batteria di dicembre riporta
+nome visualizzato e canale, non l'id dell'agente ne' quello della registrazione che ha invocato
+il flusso. Serve una traccia F&O con i tre id. Fino a quel momento l'attribuzione delle chiamate
+di dicembre e' **DA VERIFICARE IN AMBIENTE**, non decisa in nessuno dei due sensi.

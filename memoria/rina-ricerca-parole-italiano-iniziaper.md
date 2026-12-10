@@ -132,8 +132,10 @@ quindi riletto alla luce di [[rina-keyword-non-deterministiche]]: con la ricerca
 regola del figlio non puo' agire. Se serve, va portata nella descrizione di `Keywords` dello
 strumento sul padre (gia' fatto il 30/10) o nelle istruzioni del padre, che pero' sono a 7.989/8.000.
 
-**Controrettifica del 10/12/2026:** la nota qui sopra si basa sull'inventario dell'11/11, quando
-Search Items era intestato al padre. **I due interruttori sono stati invertiti il 17/11**
-([[rina-search-items-padre]]): oggi la ricerca la esegue il figlio, quindi la regola sulle
-keyword italiane e' nell'agente giusto e l'esito del 29/10 non va riletto. Soprattutto: **non
-portare quella regola nelle istruzioni del padre**, che sono a 7.989/8.000 e dove non serve.
+**Rettifica del 10/12/2026 (seconda versione).** Avevo scritto che l'inversione del 17/11
+chiudeva la questione e che la ricerca la fa il figlio. **Troppo forte:** il 28/11 una
+registrazione di Search Items e' stata riattivata sul padre e il 29/11 risultano chiamate
+attribuite a entrambi. Quindi ne' l'inventario dell'11/11 (ricerca sul padre) ne' il 17/11
+(ricerca sul figlio) descrivono lo stato attuale. **Prima di spostare la regola sulle parole
+chiave, verificare quale registrazione viene effettivamente scelta.** Vale comunque la cautela
+di non portare quella regola nelle istruzioni del padre senza necessita': sono a 7.989/8.000.

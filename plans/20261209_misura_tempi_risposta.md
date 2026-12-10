@@ -12,10 +12,15 @@ Il tempo non e' colpa del flusso. Due terzi del tempo percepito sono orchestrazi
 dell'agente, e il terzo restante e' latenza OData che oscilla di un fattore 40 sulla
 stessa identica chiamata. Non c'e' niente da ottimizzare nel nostro codice.
 
-E l'utenza non c'entra: le letture OData girano sulla connessione configurata nel
-flusso (intestata a me), non su quella di chi chatta. Lo dimostra il bug di stamattina
-sul `cross-company`, che esisteva proprio perche' il connettore restava nella societa'
-di default del proprietario della connessione.
+Sull'utenza non concludo: nelle cinque ripetizioni non ho visto differenze di tempo, ma
+il bug sul `cross-company` dimostra soltanto che il connettore eredita la **societa'
+predefinita del proprietario della connessione** - e non dice chi sia quel proprietario.
+Dal 28/11 quattro strumenti sono registrati con *End user credentials* e nei file dei tool
+compare `mode: Invoker` (`plans/20261128_altri_quattro_tool_sul_sidecar.md`), quindi la
+lettura puo' girare con l'utenza di chi chatta. **Rettifica del 10/12: l'affermazione
+"l'utenza non incide" era piu' forte delle prove.** Va verificata l'identita' effettiva in
+F&O e rifatta una prova con un'utenza non amministrativa, ricordando gli errori di
+autorizzazione su `DirPersonUserEntity` e `EcoResProductV2Entity` di inizio dicembre.
 
 ## Metodo
 
@@ -111,6 +116,7 @@ all'inconsistenza gia' vista sulla ricerca articoli (Q13 del report della batter
    orchestrazione della piattaforma Copilot Studio, fuori dal nostro controllo.
 2. La latenza OData di UAT e' instabile di un fattore 40. Prima di promettere
    qualunque SLA va misurata in produzione, dove l'ambiente non e' condiviso.
-3. L'utenza usata non incide: le letture girano sulla connessione del flusso.
+3. Sull'utenza non si conclude: nessuna differenza di tempo misurata, ma
+   l'identita' effettiva delle letture va verificata (vedi rettifica del 10/12).
 4. Il problema vero non e' la lentezza ma la non determinismo: stessa domanda,
    risposte diverse e strumenti chiamati o non chiamati.

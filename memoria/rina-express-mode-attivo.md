@@ -62,3 +62,8 @@ rilascio del 11/11 lo prevedeva: corretta il 10/12).
 
 Resta vero il punto dell'audit: **le misure di ottobre non bastano a decidere**, e una
 riattivazione va decisa su tre run per lato indicando flusso, modalita' e data.
+
+**Letto in ambiente il 10/12/2026:** su `RINA - Search Items` la scheda Details riporta
+**Express mode (Preview): Disabled**, con il banner della piattaforma che ne suggerisce
+l'attivazione. Lo stato attuale non e' piu' da verificare: e' spento, coerente con la
+disattivazione del 03/12.

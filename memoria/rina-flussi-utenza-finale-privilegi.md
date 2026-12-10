@@ -36,3 +36,10 @@ Automate, flusso per flusso, *Run-only user > Connections Used*, prima di ripete
 **Why:** cambia la guida di rilascio (utenza di servizio contro ruolo per utente) e il modo di
 leggere ogni prova. **How to apply:** prima di confrontare due prove, annotare con quale utenza
 sono state fatte e in quale modalita' era la connessione.
+
+**Verificato in ambiente il 10/12/2026.** Su `RINA - Item Purchase History` e
+`RINA - Search Items` il pannello *Manage run-only permissions* riporta
+*Use flow author's connection for new actions* **non spuntato** e, sotto *Connections Used*,
+`Fin & Ops Apps (Dynamics 365)` = **Provided by run-only user**. Quindi non e' piu' un'ipotesi:
+le letture girano con la connessione di chi invoca. Dettaglio in
+`plans/20261210_verifica_identita_flussi.md`.

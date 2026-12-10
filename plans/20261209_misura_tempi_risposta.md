@@ -116,11 +116,10 @@ all'inconsistenza gia' vista sulla ricerca articoli (Q13 del report della batter
    orchestrazione della piattaforma Copilot Studio, fuori dal nostro controllo.
 2. La latenza OData di UAT e' instabile di un fattore 40. Prima di promettere
    qualunque SLA va misurata in produzione, dove l'ambiente non e' condiviso.
-3. Sull'utenza non si conclude: nessuna differenza di tempo misurata, ma
-   l'identita' effettiva delle letture va verificata. Dal 27/11 i flussi sono su
-   *Provided by run-only user* e leggerebbero con l'utenza di chi chatta
-   (`20261202_resoconto_test_utenza_non_admin.md`,
-   `memoria/rina-flussi-utenza-finale-privilegi.md`). Da verificare in Power
-   Automate prima di ripeterlo al SAL.
+3. Sull'utenza, rettifica del 10/12: le letture girano con la connessione di
+   **chi invoca**, verificato in Power Automate (*Provided by run-only user* su
+   entrambi i flussi, `20261210_verifica_identita_flussi.md`). Sui tempi non ho
+   misurato differenze, ma sui permessi l'utenza incide e va provata con
+   un'utenza non amministrativa.
 4. Il problema vero non e' la lentezza ma la non determinismo: stessa domanda,
    risposte diverse e strumenti chiamati o non chiamati.

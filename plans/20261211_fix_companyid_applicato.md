@@ -64,3 +64,55 @@ manca, ed e' esattamente il motivo per cui il difetto e' rimasto invisibile per 
 
 Da rieseguire anche le cinque ripetizioni D4 della baseline, visto che la modifica invalida
 quella misura per questa domanda.
+
+## Primo tentativo di verifica (11/12, sera): bloccato dalle connessioni utente
+
+Sessione F&O come Chiara (`C_110910`), societa' **RSSE**, conversazione pulita.
+Alla domanda D4 l'agente non risponde con la sentinella: risponde con una scheda di sistema
+
+> "Let's get you connected first, and then I can find that info for you. **Open connection
+> manager** to verify your credentials. Once the connection is ready, retry your request."
+> [Retry] [Cancel]
+
+Premuto *Retry*: stessa scheda. Ricaricata la pagina per intero e ripetuta la domanda in una
+conversazione nuova: stessa scheda.
+
+**Non e' un difetto del nostro mapping.** Provata anche la D1
+("Che codice devo usare per la manutenzione di attrezzature?"), che usa `Search Items` — uno
+strumento che non abbiamo toccato: stessa identica scheda. Quindi il blocco e' a monte, sulla
+connessione dell'utente, non sul parametro `CompanyId`.
+
+### Perche' succede
+Nella sezione *Additional details* dello strumento, il campo **"Credentials to use"** vale
+**"End user credentials"**. Con questa impostazione ogni utente finale deve autorizzare di
+persona la connessione usata dagli strumenti. Chiara l'aveva gia' fatto — la baseline del 10/12
+ha prodotto 22 run riuscite — e ha smesso di valere oggi.
+
+L'unico evento intermedio noto e' la **ripubblicazione** dell'agente dopo la modifica della
+definizione dello strumento. E' coerente: cambiando la definizione di uno strumento che usa le
+credenziali dell'utente finale, Copilot Studio richiede un nuovo consenso.
+
+**Questa e' una conseguenza operativa da mettere nella lista pre-go-live**: ogni
+ripubblicazione che tocca la definizione di uno strumento puo' costringere *tutti* gli utenti a
+riautorizzare la connessione una volta. Chi testa va avvisato, e va messo in conto nel piano di
+rilascio.
+
+### Perche' non l'ho risolto io
+Il link "Open connection manager" apre
+`copilotstudio.microsoft.com/.../user-connections` **con l'identita' della sessione Copilot
+Studio del browser**, che qui e' `C_110912` (Raffaele). Risultato:
+"User did not have access to the conversation / You don't have permission to manage connections
+of the agent". La riautorizzazione la puo' fare solo l'utente stesso, dalla propria sessione, ed
+e' un consenso su un suo account: non la faccio al posto suo.
+
+### Da fare alla prossima occasione
+1. Chiara apre il pannello Copilot in F&O, clicca "Open connection manager" dalla scheda e
+   riautorizza la connessione; poi *Retry*.
+2. In alternativa, rifare la prova con l'utenza `C_110912`, la cui connessione
+   *Fin & Ops Apps (Dynamics 365)* risulta **Connected** nell'ambiente.
+3. Poi i tre controlli gia' elencati sopra, a partire dagli input della singola run.
+
+### Annotazione a margine
+Nell'elenco connessioni dell'ambiente due connessioni **Microsoft Copilot Studio** risultano in
+stato **"Reconnect"** (ultima modifica 4 giorni fa). Non risultano intestate a `C_110912`. Non
+e' dimostrato che c'entrino con quanto sopra, ma sono da sistemare comunque.

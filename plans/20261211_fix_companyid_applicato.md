@@ -116,3 +116,29 @@ e' un consenso su un suo account: non la faccio al posto suo.
 Nell'elenco connessioni dell'ambiente due connessioni **Microsoft Copilot Studio** risultano in
 stato **"Reconnect"** (ultima modifica 4 giorni fa). Non risultano intestate a `C_110912`. Non
 e' dimostrato che c'entrino con quanto sopra, ma sono da sistemare comunque.
+
+### Perche' non si riesce nemmeno ad aggiungere le credenziali
+
+Provato anche da parte di Raffaele: stesso muro. La pagina "Manage your connections" si apre
+sempre come `C_110912@rina.org` e risponde
+
+> "User did not have access to the conversation."
+> "You don't have permission to manage connections of the agent"
+
+La causa e' un **disallineamento di identita' nel browser**: la sessione web di
+`copilotstudio.microsoft.com` e' quella di Raffaele (`C_110912`), mentre la conversazione
+Copilot da riautorizzare appartiene alla sessione F&O di Chiara (`C_110910`). La pagina delle
+connessioni vuole la stessa identita' della conversazione. Finche' le due non coincidono non
+compare nessun pulsante per aggiungere la connessione: non e' un permesso mancante, e' la
+conversazione sbagliata.
+
+Vie d'uscita, in ordine di praticita':
+1. **Allineare le due identita'**: usare F&O con la stessa utenza con cui il browser e' dentro
+   Copilot Studio (`C_110912`), la cui connessione *Fin & Ops Apps* nell'ambiente e' gia'
+   **Connected**. E' la via piu' rapida per chiudere la verifica del fix.
+2. Far fare la riautorizzazione a Chiara dal **suo** browser, dove la sessione Microsoft e' la
+   sua.
+3. Cambiare, sullo strumento, *Credentials to use* da **End user credentials** a una connessione
+   unica del maker. Toglie il consenso per utente, ma fa agire tutti con le stesse credenziali:
+   si perde la segregazione per utente in F&O. **Non e' una scelta tecnica, e' una scelta di
+   sicurezza**: da non prendere di corsa per sbloccare un test.

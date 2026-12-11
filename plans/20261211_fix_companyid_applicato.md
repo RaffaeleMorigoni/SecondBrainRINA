@@ -242,3 +242,64 @@ indagare a parte.
   nuova inserita, nessuna connessione creata.
 - Ricreata la sessione F&O scaduta scegliendo l'account gia' autenticato.
 - Letture in Power Automate: nessuna modifica ai flussi.
+
+---
+
+## Controllo 3 — la societa' segue la sessione: PASSATO
+
+### Come
+
+Societa' disponibili all'utenza `C_110912` in UAT: **RGET** (RINA CONSULTING – GET S.r.l.),
+**RICH** (RINA CHECK S.r.l.), **RPVS** (RINA Prime Value Services S.p.A.), **RSPA**
+(RINA S.p.A.), **RSSE** (RINA SERVICES S.p.A.), **SSMS** (SSM S.r.l. test update).
+
+Scelta **RSPA**. Sessione aperta con `?cmp=RSPA`, conversazione pulita, stessa utenza, stessa
+domanda D4 (`MA101001.0001`).
+
+### Risposta
+
+> MMD | Per MA101001.0001 — Fornitura materiale cancelleria — non risulta un articolo rilasciato
+> nella societa' RSPA. Di conseguenza non risulta uno storico acquisti dell'articolo disponibile
+> per RSPA nelle informazioni verificate. Il codice esiste in Dynamics, ma deve essere
+> richiesto/rilasciato nella societa' prima di poter essere utilizzato.
+
+Risposta corretta e utile: distingue "il codice non esiste" da "il codice esiste ma non e'
+rilasciato in questa societa'".
+
+### La prova
+
+In RSPA il flusso *Item Purchase History* **non viene chiamato** — e all'inizio sembrava il
+difetto "risponde senza cercare". Non lo e'. Il flusso chiamato e' **`RINA - Search Items`**
+(`ffcf795e-dd0a-a226-157a-615527d451ab`), due run alle 15:43 e alle 15:45, entrambe Succeeded.
+L'agente interroga prima la ricerca articoli, scopre che l'articolo non e' rilasciato in RSPA e
+si ferma li' senza chiedere lo storico. E' una catena **corretta**: non ha senso chiedere lo
+storico di un articolo che nella societa' non esiste.
+
+Input della run delle **15:45:50**:
+
+| Campo | Valore |
+|---|---|
+| Keywords | `MA101001.0001` |
+| UserEmail | `C_110912@rina.org` |
+| **CompanyId** | **`RSPA`** |
+
+Confronto con la run di *Item Purchase History* delle 15:35 (stessa utenza, stessa domanda,
+sessione RSSE): `CompanyId` = **`RSSE`**.
+
+Stesso utente, stessa domanda, due societa' di sessione diverse, due valori diversi:
+**il valore segue la sessione F&O, non la societa' predefinita dell'utente.** Verifica chiusa.
+
+### Due cose emerse per strada
+
+1. Anche `Search Items` ha gia' l'input `CompanyId` e lo riceve valorizzato. Il meccanismo
+   non e' isolato allo storico acquisti.
+2. Il primo tentativo in RSPA (conversazione non pulita) aveva dato una risposta piu' vaga
+   — "non e' disponibile nei dati recuperati" — pur avendo chiamato `Search Items`. Il secondo,
+   da pagina ricaricata, ha dato la risposta precisa sopra. Conferma che **lo stato della
+   conversazione influisce sulla qualita' della risposta**: i tester devono ricaricare la pagina
+   per intero fra un caso e l'altro.
+
+### Cosa ho toccato
+- Cambiata la societa' di sessione F&O da RSSE a RSPA aprendo l'URL con `?cmp=RSPA`. Nessuna
+  impostazione utente modificata.
+- Solo letture in Power Automate.

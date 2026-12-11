@@ -142,3 +142,103 @@ Vie d'uscita, in ordine di praticita':
    unica del maker. Toglie il consenso per utente, ma fa agire tutti con le stesse credenziali:
    si perde la segregazione per utente in F&O. **Non e' una scelta tecnica, e' una scelta di
    sicurezza**: da non prendere di corsa per sbloccare un test.
+
+---
+
+## 11/12/2026, sera — verifica chiusa: il fix funziona
+
+### Cosa bloccava davvero
+
+Con le identita' allineate (Raffaele dentro F&O con la **sua** utenza `C_110912`, la stessa del
+browser su Copilot Studio) la pagina "Manage your connections" si e' aperta correttamente, e ha
+mostrato lo stato **per singolo strumento**:
+
+| Connessione | Stato iniziale |
+|---|---|
+| Fin & Ops Apps (Dynamics 365) | Connected |
+| Fin & Ops Apps (Dynamics 365) | Connected |
+| RINA - Check Vendor | Connected |
+| RINA - Create RDA Draft | Connected |
+| RINA - Search Items | **Stale** |
+| RINA - Item Purchase History | **Stale** |
+| RINA - Get Item Accounting Types | **Stale** |
+| RINA - Get Category Accounts | **Stale** |
+
+Quattro connessioni su otto scadute. **Tre di queste non erano state toccate dalla
+ripubblicazione di stasera** (Search Items, Get Item Accounting Types, Get Category Accounts):
+erano gia' in quello stato. Quindi lo "Stale" non e' un effetto collaterale del fix, e' una
+condizione preesistente che ha mascherato il comportamento dell'agente. Sono esattamente gli
+strumenti che reggono le domande su codici e contabilizzazione.
+
+La riautorizzazione (link *Review* su ogni riga) apre un dialogo **"Create or pick connections"**
+con gia' selezionata la connessione *Fin & Ops Apps (Dynamics 365)* intestata a
+`C_110912@rina.org`, spuntata in verde: non chiede credenziali nuove, chiede conferma. Dopo
+*Submit* e *Refresh* la riga passa a **Connected**. Fatto su tutte e quattro, su autorizzazione
+esplicita di Raffaele. Ora le otto righe sono tutte **Connected**.
+
+### Controllo 1 — la risposta: PASSATO
+
+Sessione F&O ricreata (era scaduta per inattivita'), societa' **RSSE**, utenza `C_110912`,
+conversazione pulita. Domanda D4:
+
+> Qual e' lo storico acquisti dell'articolo MA101001.0001?
+
+Risposta, dopo ~35 secondi di "Operazione in corso...":
+
+> MMD | Per l'articolo MA101001.0001 – Fornitura materiale cancelleria risulta questo storico
+> acquisti in RSSE:
+> - Ordine RSSEPO24020137, data 07/12/2026
+> - Fornitore: ALD AUTOMOTIVE ITALIA SRL (SUP000027050)
+> - Quantita': 25
+> - Prezzo unitario: 12,50
+> - Importo: 312,50
+> - Stato: Backorder
+> - Categoria: MA101001
+
+Dati reali, nessuna sentinella `COMPANY_NOT_PROVIDED`, nessuna scheda di connessione.
+
+### Controllo 2 — gli input della run: PASSATO
+
+Run history del flusso `25dfc123-bac1-f111-aaaf-7ced8d12eeda`, run **Dec 11, 03:35 PM**,
+durata 39s, **Succeeded**. Raw outputs del trigger *When an agent calls the flow*:
+
+```json
+"body": {
+  "text":   "MA101001.0001",
+  "text_1": "C_110912@rina.org",
+  "text_2": "RSSE"
+```
+
+`text_2` e' `CompanyId`: arriva **valorizzato con la societa' di sessione**. E' la prova diretta
+che il mapping su `Global.PA_Copilot_ServerForm_UserContext.dataAreaId` funziona a runtime.
+
+### Controllo 3 — resta aperto
+
+Ripetere entrando con una societa' diversa, per confermare che il valore **segue la sessione** e
+non e' la societa' predefinita dell'utente. Serve scegliere una seconda legal entity su cui
+l'utenza ha accesso e un articolo con storico in quella societa'.
+
+### Conseguenze operative da portare ai colleghi
+
+1. Il difetto della societa' sbagliata nello storico acquisti e' **chiuso**.
+2. Prima del go-live va verificato lo stato connessioni **per ogni tester**, non solo per
+   l'amministratore: lo stato *Stale* e' per utente, e si presenta senza preavviso come una
+   scheda "Prima devi connetterti" che l'utente non sa interpretare.
+3. Ogni ripubblicazione che cambia la definizione di uno strumento puo' richiedere un
+   ri-consenso una tantum a tutti gli utenti. Va messo in conto nelle note di rilascio.
+4. Chiara deve rifare il giro dalla **sua** sessione: la pagina delle connessioni vuole la stessa
+   identita' della conversazione, quindi nessun altro puo' farlo al posto suo.
+
+### Resta valido il difetto "risponde senza cercare"
+
+Al primo tentativo di stasera, prima della riautorizzazione, l'agente aveva prodotto una risposta
+plausibile in italiano che citava RSSE — **senza nessuna run del flusso**. E' un caso pulito del
+difetto gia' noto: risponde senza interrogare la fonte. Da tenere separato da questo fix e da
+indagare a parte.
+
+### Cosa ho toccato
+- Riautorizzate quattro connessioni utente (`C_110912`) dalla pagina delle connessioni
+  dell'agente, confermando la connessione *Fin & Ops Apps* gia' esistente. Nessuna credenziale
+  nuova inserita, nessuna connessione creata.
+- Ricreata la sessione F&O scaduta scegliendo l'account gia' autenticato.
+- Letture in Power Automate: nessuna modifica ai flussi.

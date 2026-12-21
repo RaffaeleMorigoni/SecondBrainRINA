@@ -51,15 +51,52 @@ Restano aperte queste ipotesi, da verificare con l'IT RINA:
 3. I servizi OData dell'istanza di produzione non sono raggiungibili dal
    connettore (restrizioni di rete, servizio non esposto).
 
-## Prossima verifica suggerita
+## Verifica eseguita sugli host (senza autenticazione)
 
-Aprire nel browser, con un'utenza che ha accesso a F&O produzione:
+Confronto delle risposte HTTP tra produzione e collaudo, senza credenziali:
 
-    https://rinafo.operations.dynamics.com/data/PersonUsers?$top=1
+| Percorso | `rinafo.operations.dynamics.com` | `rina-uat-clm.sandbox.operations.eu.dynamics.com` |
+|---|---|---|
+| `/` | 404 | 302 (redirect al login) |
+| `/data` | 404 | 401 |
+| `/data/PersonUsers?$top=1` | 404 | 401 |
+| `/metadata` | 404 | 200 |
 
-Se l'host non risponde, l'ipotesi 1 è confermata e basta correggere il valore
-della variabile `FnO Instance URL` in PROD, senza rifare il pacchetto. Se
-risponde, il problema è sull'utenza della connessione.
+Controllo sul DNS: `rinafo.operations.dynamics.com` risolve
+(57.153.224.129), mentre nomi inventati sotto lo stesso dominio
+(`rinafoprod`, `rinaprod`, `rina`, un nome casuale) danno tutti NXDOMAIN. Il
+DNS non è quindi un wildcard: **il nome `rinafo` è registrato davvero**, l'URL
+che useremo è quello giusto. Esclusa anche l'ipotesi `.eu.`:
+`rinafo.operations.eu.dynamics.com` non esiste.
+
+Il problema è un altro: **a quell'indirizzo non risponde un'applicazione
+F&O**. Un'istanza viva risponde 302 sulla radice e 401 su `/data`, come fa
+UAT. La produzione risponde 404 ovunque, anche su `/metadata`, che in UAT è
+pubblico e restituisce 200. Questo combacia con il `BadGateway` immediato
+ricevuto dal connettore.
+
+Cautela doverosa: il test è stato fatto da rete esterna e senza
+autenticazione. In teoria un'istanza protetta potrebbe restituire 404 a un
+chiamante non autorizzato. Ma il connettore, che chiama da infrastruttura
+Microsoft e con le sue credenziali, ha ricevuto `BadGateway`: i due risultati
+si rinforzano a vicenda.
+
+## Conclusione
+
+Il problema non è nel pacchetto 1.0.0.10 né nei flussi. L'ambiente F&O di
+produzione, all'indirizzo che l'IT ci ha indicato, non serve richieste
+applicative. Le domande da porre all'IT RINA sono:
+
+1. L'ambiente F&O di produzione è attivo e deployato, o è ancora in
+   preparazione / sospeso?
+2. Se è attivo, l'URL applicativo da usare per le integrazioni è davvero
+   `rinafo.operations.dynamics.com`?
+3. L'utenza `DYN_365_ADMIN@rinagroup.com` è abilitata come utente in quella
+   istanza, con gli stessi ruoli che ha in collaudo?
+
+Se la risposta alla 2 fosse un indirizzo diverso, la correzione è immediata e
+non richiede un nuovo pacchetto: basta impostare il valore corrente della
+variabile `FnO Instance URL` in PROD.
 
 ## Nota sul pannello "Run flow"
 

@@ -150,6 +150,54 @@ funziona; è il connettore che non ci arriva.
 L'ordine di verifica suggerito è 2, poi 1, poi 3: il secondo è il più
 diagnostico e si legge senza modificare nulla.
 
+### Esito (22/12): è l'ipotesi 1, la connessione
+
+Test dell'agente dal pannello di Copilot Studio in produzione, con l'utenza
+di Raffaele. Alla richiesta di consenso per creare una connessione a
+*Fin & Ops Apps (Dynamics 365)* con le sue credenziali è stato dato
+l'assenso, e il test è proseguito.
+
+Risultato: **funziona**. L'agente ha risposto con il catalogo MMD reale di
+RSPA, cinque articoli pertinenti alle licenze software, distinguendo quelli
+rilasciati nella società da quelli da richiedere. L'execution summary del
+tool riporta *Completed in 11,19s*.
+
+Lo stesso flusso, sulla stessa istanza, con una connessione valida va a buon
+fine in undici secondi; con la connection reference `DYN_365_ADMIN` dà
+`BadGateway` a 0 secondi. **Il problema è quindi la connection reference**,
+non l'ambiente, non l'URL, non l'utenza F&O.
+
+Conseguenza pratica: il pannello di test usa la connessione di chi testa. Un
+utente finale che usa l'agente dentro F&O userà invece la connessione
+prevista dalla configurazione del tool. Se i tool girano con la connection
+reference della soluzione, per l'utente finale il problema resta finché
+quella connessione non viene riautorizzata in produzione.
+
+## Accesso all'agente in produzione (22/12)
+
+Verificato in Copilot Studio, pannello Share dell'agente:
+
+- `DYN_365_ADMIN` — Owner, unico utente in elenco;
+- *Everyone in organization* — impostato su **"No permissions, unless
+  specified"**, non su "End user access".
+
+L'agente quindi **non è condiviso con l'organizzazione**. Questo spiega il
+"Non so come aiutarti" che Emanuela Ferrari (utenza `EF005`, abilitata in
+F&O) ha ricevuto dal pannello Copilot: non ha accesso all'agente MMD, le
+risponde il Copilot di base. Prima di qualunque test con utenti reali va
+decisa e impostata la condivisione.
+
+Stato dell'agente: **Published**, 21/12/2026. Risolve la verifica che era
+rimasta in sospeso.
+
+## Scadenza ravvicinata
+
+L'agente usa il modello `GPT Chat Latest (Oct 2026)`, che si ritira **il 23
+dicembre 2026**. Oltre quella data Microsoft passa automaticamente a un
+modello più recente, con effetti non verificati sul comportamento
+dell'agente. In Agent status risulta inoltre **1 Warning**, non ancora
+esaminato.
+
 ## Agente in produzione
 
 Nello stesso screenshot il pannello Copilot di F&O produzione, alla domanda

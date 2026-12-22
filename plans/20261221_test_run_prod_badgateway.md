@@ -75,28 +75,52 @@ UAT. La produzione risponde 404 ovunque, anche su `/metadata`, che in UAT è
 pubblico e restituisce 200. Questo combacia con il `BadGateway` immediato
 ricevuto dal connettore.
 
-Cautela doverosa: il test è stato fatto da rete esterna e senza
-autenticazione. In teoria un'istanza protetta potrebbe restituire 404 a un
-chiamante non autorizzato. Ma il connettore, che chiama da infrastruttura
-Microsoft e con le sue credenziali, ha ricevuto `BadGateway`: i due risultati
-si rinforzano a vicenda.
+## RETTIFICA (22/12/2026): l'istanza è attiva
 
-## Conclusione
+La lettura del 404 come "ambiente non deployato" era **sbagliata**. Il 22/12 è
+stato mostrato il browser aperto su
+`rinafo.operations.dynamics.com/?cmp=RSPA&mi=SysUserInfoPage`: l'applicazione
+F&O di produzione risponde e serve le pagine normalmente, società RSPA.
 
-Il problema non è nel pacchetto 1.0.0.10 né nei flussi. L'ambiente F&O di
-produzione, all'indirizzo che l'IT ci ha indicato, non serve richieste
-applicative. Le domande da porre all'IT RINA sono:
+Il 404 misurato dall'esterno senza credenziali era quindi filtraggio
+perimetrale verso chiamanti non autenticati, non assenza dell'applicazione.
+La cautela indicata sopra era fondata; la conclusione che ne avevo tratto no.
 
-1. L'ambiente F&O di produzione è attivo e deployato, o è ancora in
-   preparazione / sospeso?
-2. Se è attivo, l'URL applicativo da usare per le integrazioni è davvero
-   `rinafo.operations.dynamics.com`?
-3. L'utenza `DYN_365_ADMIN@rinagroup.com` è abilitata come utente in quella
-   istanza, con gli stessi ruoli che ha in collaudo?
+Resta valido quanto segue, che non dipendeva da quella lettura:
 
-Se la risposta alla 2 fosse un indirizzo diverso, la correzione è immediata e
-non richiede un nuovo pacchetto: basta impostare il valore corrente della
-variabile `FnO Instance URL` in PROD.
+- l'URL `rinafo.operations.dynamics.com` è corretto (DNS non wildcard,
+  verificato con nomi di controllo);
+- `rinafo.operations.eu.dynamics.com` non esiste, ipotesi `.eu.` esclusa;
+- la variabile si risolve a runtime su quell'host.
+
+## Conclusione aggiornata
+
+Il problema non è nel pacchetto 1.0.0.10, non è nei flussi e non è nell'URL.
+Con l'istanza attiva e l'indirizzo giusto, il `BadGateway` del connettore
+punta all'identità con cui chiama: l'utenza della connection reference,
+`DYN_365_ADMIN@rinagroup.com`, molto probabilmente non è abilitata in F&O
+produzione.
+
+Da verificare in produzione, in quest'ordine:
+
+1. **Amministrazione sistema → Utenti**: esiste un utente con posta
+   elettronica `DYN_365_ADMIN@rinagroup.com`, ed è abilitato? In collaudo
+   esiste; se in produzione manca, è questa la causa.
+2. **Amministrazione sistema → Impostazione → App Microsoft Entra ID**: se
+   l'integrazione passa da un'applicazione registrata invece che da un utente
+   nominale, la registrazione deve esserci anche in produzione.
+3. Ruoli assegnati: gli stessi che l'utenza ha in collaudo.
+
+Nessuna di queste richiede un nuovo pacchetto né modifiche ai flussi.
+
+## Agente in produzione
+
+Nello stesso screenshot il pannello Copilot di F&O produzione, alla domanda
+"dovrei fare una RDA per delle licenze software, qual è l'articolo che più si
+adatta?", risponde "Non so come aiutarti. Puoi provare a riformulare la
+domanda?". L'agente quindi è raggiungibile in produzione, ma non porta a casa
+la risposta — coerente con gli strumenti che falliscono a monte. Da ricontrollare
+una volta sistemata l'utenza del connettore.
 
 ## Nota sul pannello "Run flow"
 

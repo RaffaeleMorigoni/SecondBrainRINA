@@ -113,6 +113,43 @@ Da verificare in produzione, in quest'ordine:
 
 Nessuna di queste richiede un nuovo pacchetto né modifiche ai flussi.
 
+### Esito del punto 1 (22/12): l'utenza c'è, ipotesi caduta
+
+Interrogando OData di produzione dalla sessione del browser:
+
+| Campo | Valore |
+|---|---|
+| UserID | `Admin` |
+| Alias | `DYN_365_ADMIN@rinagroup.onmicrosoft.com` |
+| Enabled | true |
+| AccountType | ClaimsUser |
+
+Il dominio è `onmicrosoft.com`, non `rinagroup.com`: nella connection
+reference il valore appariva troncato (`DYN_365_ADMIN@rinagroup.`) e lo avevo
+completato con il dominio sbagliato. L'utenza esiste, è l'Admin di sistema ed
+è abilitata. **Anche l'ipotesi dell'utenza mancante è quindi da scartare.**
+
+Nota collaterale: OData di produzione risponde correttamente alle query fatte
+dal browser autenticato (5547 utenti, filtri server-side regolari). L'endpoint
+funziona; è il connettore che non ci arriva.
+
+### Ipotesi ancora in piedi
+
+1. La **connessione** in Power Platform produzione ha un token non valido. La
+   spunta verde sulla pagina del flusso indica che la connection reference è
+   mappata, non che il token funzioni. Una riautorizzazione della connessione
+   è la prova più rapida.
+2. Il connettore **non riconosce l'istanza** `rinafo.operations.dynamics.com`
+   fra quelle accessibili alla connessione: in questo caso restituisce 502
+   subito, che è esattamente il comportamento osservato (errore a 0 secondi,
+   non un timeout). Si verifica aprendo il menu a tendina *Instance* di
+   un'azione e guardando quali istanze elenca.
+3. Restrizioni di rete sull'istanza di produzione (IP safe list, Private Link)
+   che bloccano le chiamate in arrivo dal connettore.
+
+L'ordine di verifica suggerito è 2, poi 1, poi 3: il secondo è il più
+diagnostico e si legge senza modificare nulla.
+
 ## Agente in produzione
 
 Nello stesso screenshot il pannello Copilot di F&O produzione, alla domanda

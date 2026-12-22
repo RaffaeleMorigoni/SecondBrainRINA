@@ -190,6 +190,60 @@ decisa e impostata la condivisione.
 Stato dell'agente: **Published**, 21/12/2026. Risolve la verifica che era
 rimasta in sospeso.
 
+## Perché in F&O produzione l'agente non risponde (22/12)
+
+Test dal pannello Copilot di F&O produzione, società RSPA, con l'utenza di
+Raffaele: alla domanda "Quale articolo MMD devo usare per acquistare licenze
+software?" la risposta è *"I'm sorry, I'm not sure how to help with that. Can
+you try rephrasing?"*. In inglese, mentre l'agente MMD risponde in italiano:
+è il fallback del Copilot nativo di F&O, non il nostro agente.
+
+### Causa: manca il trigger sull'agente figlio
+
+Confronto della scheda *Agents* dell'agente padre
+*Copilot for finance and operations apps* nei due ambienti:
+
+| Agente figlio | Trigger in UAT | Trigger in PROD | Enabled |
+|---|---|---|---|
+| RINA Procurement & MMD Assistant | **By agent** | *(vuoto, con warning)* | On in entrambi |
+| RDA Creation Assistant | **By agent** | *(vuoto, con warning)* | Off in entrambi |
+
+Il valore `By agent` è ciò che autorizza l'orchestratore a invocare il figlio
+di propria iniziativa. In produzione non è impostato: il padre riceve la
+domanda, non ha un figlio invocabile e ripiega sulla risposta generica. Il
+figlio è perfettamente funzionante, come dimostra il test diretto riuscito;
+semplicemente nessuno lo chiama.
+
+Questo spiega anche perché Emanuela Ferrari e Raffaele vedono lo stesso
+comportamento: l'instradamento è rotto per tutti, non è una questione di
+utenze o di permessi.
+
+### Ipotesi scartate lungo il percorso
+
+- **Condivisione dell'agente**: in UAT è identica a PROD, *Everyone in
+  organization* su "No permissions, unless specified". Non è la causa.
+  Resta comunque da decidere prima di aprire l'agente a utenti reali.
+- **Agent status "1 Warning"** in PROD: è solo *"No evaluation has been run on
+  this agent"*, categoria Quality. Innocuo.
+- **Owner diverso** (Chiara D'Ambrosio in UAT, DYN_365_ADMIN in PROD):
+  ininfluente.
+
+### Differenza collaterale sui modelli
+
+L'agente padre usa **GPT Chat Latest (Oct 2026)** in UAT e **Nov 2026** in
+produzione. Non è la causa del problema di instradamento, ma è una
+divergenza fra i due ambienti da tenere presente: l'orchestratore gira su un
+modello diverso da quello su cui è stato messo a punto.
+
+### Come correggere
+
+Impostare il trigger `By agent` sull'agente figlio in produzione. Attenzione:
+la scheda *Agents* del padre in PROD mostra l'avviso *"This agent is part of a
+managed solution. You can add new agents, but you can't modify existing agents
+(unless it's allowed by the publisher)"*. Se la modifica diretta risulta
+bloccata, la correzione va fatta in UAT e ridistribuita con un nuovo
+pacchetto.
+
 ## Scadenza ravvicinata
 
 L'agente usa il modello `GPT Chat Latest (Oct 2026)`, che si ritira **il 23
